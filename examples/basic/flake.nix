@@ -193,6 +193,9 @@
         pkgs.lib.mkProcessTree {
           name = "todos";
           packages = [ pkgs.curl ];
+          # process-compose's own API server defaults to port 8080, which the
+          # web frontend uses.
+          environment.PC_PORT_NUM = "8090";
           processes = {
             todos-go = backend "todos-go" 8081;
             todos-python = backend "todos-python" 8082;

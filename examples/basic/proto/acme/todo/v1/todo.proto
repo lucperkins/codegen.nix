@@ -1,0 +1,56 @@
+syntax = "proto3";
+
+package acme.todo.v1;
+
+import "acme/common/v1/priority.proto";
+import "google/protobuf/timestamp.proto";
+
+// Manages a list of todos. Every backend in this example implements it.
+service TodoService {
+  // Returns all todos, oldest first.
+  rpc ListTodos(ListTodosRequest) returns (ListTodosResponse);
+  // Adds a todo.
+  rpc CreateTodo(CreateTodoRequest) returns (CreateTodoResponse);
+  // Marks a todo as completed or not completed.
+  rpc UpdateTodo(UpdateTodoRequest) returns (UpdateTodoResponse);
+  // Removes a todo.
+  rpc DeleteTodo(DeleteTodoRequest) returns (DeleteTodoResponse);
+}
+
+message Todo {
+  string id = 1;
+  string title = 2;
+  bool completed = 3;
+  acme.common.v1.Priority priority = 4;
+  google.protobuf.Timestamp created_at = 5;
+}
+
+message ListTodosRequest {}
+
+message ListTodosResponse {
+  repeated Todo todos = 1;
+}
+
+message CreateTodoRequest {
+  string title = 1;
+  acme.common.v1.Priority priority = 2;
+}
+
+message CreateTodoResponse {
+  Todo todo = 1;
+}
+
+message UpdateTodoRequest {
+  string id = 1;
+  bool completed = 2;
+}
+
+message UpdateTodoResponse {
+  Todo todo = 1;
+}
+
+message DeleteTodoRequest {
+  string id = 1;
+}
+
+message DeleteTodoResponse {}

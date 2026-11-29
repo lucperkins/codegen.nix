@@ -1,0 +1,19 @@
+[package]
+name = "todos"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+# Must match the protoc-gen-buffa and protoc-gen-connect-rust versions in
+# nix/plugins.nix.
+buffa = { version = "0.9.2", features = ["json"] }
+buffa-types = { version = "0.9.2", features = ["json"] }
+# No default features: compression (gzip, zstd) isn't needed here.
+connectrpc = { version = "0.9.1", default-features = false, features = ["axum", "json"] }
+axum = { version = "0.8", default-features = false, features = ["http1", "http2", "tokio"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "sync"] }
+tower-http = { version = "0.6", features = ["cors"] }
+rand = "0.9"

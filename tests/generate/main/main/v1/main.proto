@@ -1,0 +1,9 @@
+syntax = "proto3";
+
+package main.v1;
+
+import "dep/v1/dep.proto";
+
+message Main {
+  dep.v1.Dep dep = 1;
+}

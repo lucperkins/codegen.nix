@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Todos</title>
+    <meta name="description" content="A todo list served by interchangeable Go, Python, and Rust backends." />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body data-backend="go">
+    <main class="page">
+      <header class="masthead">
+        <h1 class="title">Todos</h1>
+        <fieldset class="backends">
+          <legend class="backends-legend">Served by</legend>
+          <div class="backends-options">
+            <label class="backend">
+              <input type="radio" name="backend" value="go" checked />
+              <span>Go</span>
+            </label>
+            <label class="backend">
+              <input type="radio" name="backend" value="python" />
+              <span>Python</span>
+            </label>
+            <label class="backend">
+              <input type="radio" name="backend" value="rust" />
+              <span>Rust</span>
+            </label>
+          </div>
+        </fieldset>
+        <p class="endpoint">
+          Each backend keeps its own list. Talking to
+          <span id="endpoint" class="endpoint-url">127.0.0.1:8081</span>.
+        </p>
+      </header>
+
+      <form id="add" class="add" autocomplete="off">
+        <label class="visually-hidden" for="title">Todo</label>
+        <input id="title" name="title" class="add-title" placeholder="What needs doing?" autocomplete="off" required />
+        <label class="visually-hidden" for="priority">Priority</label>
+        <select id="priority" name="priority" class="add-priority">
+          <option value="1">Low</option>
+          <option value="2" selected>Medium</option>
+          <option value="3">High</option>
+        </select>
+        <button type="submit" class="add-button">Add todo</button>
+      </form>
+
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+      <ul id="list" class="list" aria-label="Todos"></ul>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

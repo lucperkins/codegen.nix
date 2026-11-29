@@ -1,0 +1,11 @@
+syntax = "proto3";
+
+package acme.common.v1;
+
+// How urgent something is.
+enum Priority {
+  PRIORITY_UNSPECIFIED = 0;
+  PRIORITY_LOW = 1;
+  PRIORITY_MEDIUM = 2;
+  PRIORITY_HIGH = 3;
+}

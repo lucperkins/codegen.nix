@@ -41,6 +41,7 @@ class TodoServer:
             title=title,
             priority=request.priority,
             created_at=Timestamp.now(),
+            due_date=request.due_date,
         )
         self._todos[todo.id] = todo
         return CreateTodoResponse(todo=todo)

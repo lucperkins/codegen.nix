@@ -6,6 +6,7 @@ import { createConnectTransport } from "@connectrpc/connect-web";
 
 import { Priority } from "./gen/acme/common/v1/priority_pb";
 import { TodoService, type Todo } from "./gen/acme/todo/v1/todo_pb";
+import type { Date as ProtoDate } from "./gen/google/type/date_pb";
 
 type Backend = "go" | "python" | "rust";
 
@@ -29,6 +30,7 @@ const status = el<HTMLParagraphElement>("status");
 const form = el<HTMLFormElement>("add");
 const titleInput = el<HTMLInputElement>("title");
 const prioritySelect = el<HTMLSelectElement>("priority");
+const dueInput = el<HTMLInputElement>("due");
 const endpoint = el<HTMLSpanElement>("endpoint");
 
 let backend: Backend = "go";
@@ -49,6 +51,27 @@ function showError(err: unknown) {
     return;
   }
   status.textContent = err instanceof ConnectError ? err.rawMessage : String(err);
+}
+
+// google.type.Date <-> the "YYYY-MM-DD" value of a date input.
+function parseDue(value: string): { year: number; month: number; day: number } | undefined {
+  const [year, month, day] = value.split("-").map(Number);
+  return year && month && day ? { year, month, day } : undefined;
+}
+
+function localDate({ year, month, day }: ProtoDate): Date {
+  return new Date(year, month - 1, day);
+}
+
+// "due Fri, Dec 4", or "overdue since Fri, Dec 4" for an open todo past its date.
+function dueText(todo: Todo): { text: string; overdue: boolean } | undefined {
+  if (!todo.dueDate?.year || !todo.dueDate.month || !todo.dueDate.day) return undefined;
+  const due = localDate(todo.dueDate);
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const overdue = !todo.completed && due < today;
+  const date = due.toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" });
+  return { text: overdue ? `overdue since ${date}` : `due ${date}`, overdue };
 }
 
 async function run(action: () => Promise<void>) {
@@ -88,22 +111,31 @@ function render(todos: Todo[]) {
 
       const meta = document.createElement("span");
       meta.className = "todo-meta";
+      meta.append(priorityNames[todo.priority]);
+      const due = dueText(todo);
+      if (due) {
+        const dueSpan = document.createElement("span");
+        dueSpan.className = due.overdue ? "todo-due is-overdue" : "todo-due";
+        dueSpan.textContent = due.text;
+        meta.append(", ", dueSpan);
+      }
       const created = todo.createdAt ? timestampDate(todo.createdAt) : undefined;
-      meta.textContent = created
-        ? `${priorityNames[todo.priority]}, added ${created.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`
-        : priorityNames[todo.priority];
+      if (created) {
+        meta.append(`, added ${created.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`);
+      }
 
       const remove = document.createElement("button");
       remove.type = "button";
       remove.className = "todo-delete";
       remove.textContent = "Delete";
       remove.setAttribute("aria-label", `Delete “${todo.title}”`);
-      remove.addEventListener("click", () =>
-        run(async () => {
+      remove.addEventListener("click", () => {
+        if (!confirm(`Delete “${todo.title}”? This can't be undone.`)) return;
+        void run(async () => {
           await client.deleteTodo({ id: todo.id });
           await refresh();
-        }),
-      );
+        });
+      });
 
       item.append(toggle, label, meta, remove);
       return item;
@@ -141,8 +173,13 @@ form.addEventListener("submit", (event) => {
   const title = titleInput.value.trim();
   if (!title) return;
   void run(async () => {
-    await client.createTodo({ title, priority: Number(prioritySelect.value) as Priority });
+    await client.createTodo({
+      title,
+      priority: Number(prioritySelect.value) as Priority,
+      dueDate: parseDue(dueInput.value),
+    });
     titleInput.value = "";
+    dueInput.value = "";
     await refresh();
   });
 });

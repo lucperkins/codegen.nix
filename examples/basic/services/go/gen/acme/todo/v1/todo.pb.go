@@ -8,6 +8,7 @@ package todov1
 
 import (
 	v1 "example.com/todos/gen/acme/common/v1"
+	_type "example.com/todos/gen/google/type"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
@@ -24,12 +25,14 @@ const (
 )
 
 type Todo struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	Title         string                 `protobuf:"bytes,2,opt,name=title,proto3" json:"title,omitempty"`
-	Completed     bool                   `protobuf:"varint,3,opt,name=completed,proto3" json:"completed,omitempty"`
-	Priority      v1.Priority            `protobuf:"varint,4,opt,name=priority,proto3,enum=acme.common.v1.Priority" json:"priority,omitempty"`
-	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	Id        string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Title     string                 `protobuf:"bytes,2,opt,name=title,proto3" json:"title,omitempty"`
+	Completed bool                   `protobuf:"varint,3,opt,name=completed,proto3" json:"completed,omitempty"`
+	Priority  v1.Priority            `protobuf:"varint,4,opt,name=priority,proto3,enum=acme.common.v1.Priority" json:"priority,omitempty"`
+	CreatedAt *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	// When the todo is due, if it has a due date.
+	DueDate       *_type.Date `protobuf:"bytes,6,opt,name=due_date,json=dueDate,proto3" json:"due_date,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -95,6 +98,13 @@ func (x *Todo) GetPriority() v1.Priority {
 func (x *Todo) GetCreatedAt() *timestamppb.Timestamp {
 	if x != nil {
 		return x.CreatedAt
+	}
+	return nil
+}
+
+func (x *Todo) GetDueDate() *_type.Date {
+	if x != nil {
+		return x.DueDate
 	}
 	return nil
 }
@@ -180,9 +190,11 @@ func (x *ListTodosResponse) GetTodos() []*Todo {
 }
 
 type CreateTodoRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Title         string                 `protobuf:"bytes,1,opt,name=title,proto3" json:"title,omitempty"`
-	Priority      v1.Priority            `protobuf:"varint,2,opt,name=priority,proto3,enum=acme.common.v1.Priority" json:"priority,omitempty"`
+	state    protoimpl.MessageState `protogen:"open.v1"`
+	Title    string                 `protobuf:"bytes,1,opt,name=title,proto3" json:"title,omitempty"`
+	Priority v1.Priority            `protobuf:"varint,2,opt,name=priority,proto3,enum=acme.common.v1.Priority" json:"priority,omitempty"`
+	// Optional.
+	DueDate       *_type.Date `protobuf:"bytes,3,opt,name=due_date,json=dueDate,proto3" json:"due_date,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -229,6 +241,13 @@ func (x *CreateTodoRequest) GetPriority() v1.Priority {
 		return x.Priority
 	}
 	return v1.Priority(0)
+}
+
+func (x *CreateTodoRequest) GetDueDate() *_type.Date {
+	if x != nil {
+		return x.DueDate
+	}
+	return nil
 }
 
 type CreateTodoResponse struct {
@@ -455,20 +474,22 @@ var File_acme_todo_v1_todo_proto protoreflect.FileDescriptor
 
 const file_acme_todo_v1_todo_proto_rawDesc = "" +
 	"\n" +
-	"\x17acme/todo/v1/todo.proto\x12\facme.todo.v1\x1a\x1dacme/common/v1/priority.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xbb\x01\n" +
+	"\x17acme/todo/v1/todo.proto\x12\facme.todo.v1\x1a\x1dacme/common/v1/priority.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x16google/type/date.proto\"\xe9\x01\n" +
 	"\x04Todo\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x14\n" +
 	"\x05title\x18\x02 \x01(\tR\x05title\x12\x1c\n" +
 	"\tcompleted\x18\x03 \x01(\bR\tcompleted\x124\n" +
 	"\bpriority\x18\x04 \x01(\x0e2\x18.acme.common.v1.PriorityR\bpriority\x129\n" +
 	"\n" +
-	"created_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\"\x12\n" +
+	"created_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x12,\n" +
+	"\bdue_date\x18\x06 \x01(\v2\x11.google.type.DateR\adueDate\"\x12\n" +
 	"\x10ListTodosRequest\"=\n" +
 	"\x11ListTodosResponse\x12(\n" +
-	"\x05todos\x18\x01 \x03(\v2\x12.acme.todo.v1.TodoR\x05todos\"_\n" +
+	"\x05todos\x18\x01 \x03(\v2\x12.acme.todo.v1.TodoR\x05todos\"\x8d\x01\n" +
 	"\x11CreateTodoRequest\x12\x14\n" +
 	"\x05title\x18\x01 \x01(\tR\x05title\x124\n" +
-	"\bpriority\x18\x02 \x01(\x0e2\x18.acme.common.v1.PriorityR\bpriority\"<\n" +
+	"\bpriority\x18\x02 \x01(\x0e2\x18.acme.common.v1.PriorityR\bpriority\x12,\n" +
+	"\bdue_date\x18\x03 \x01(\v2\x11.google.type.DateR\adueDate\"<\n" +
 	"\x12CreateTodoResponse\x12&\n" +
 	"\x04todo\x18\x01 \x01(\v2\x12.acme.todo.v1.TodoR\x04todo\"A\n" +
 	"\x11UpdateTodoRequest\x12\x0e\n" +
@@ -514,27 +535,30 @@ var file_acme_todo_v1_todo_proto_goTypes = []any{
 	(*DeleteTodoResponse)(nil),    // 8: acme.todo.v1.DeleteTodoResponse
 	(v1.Priority)(0),              // 9: acme.common.v1.Priority
 	(*timestamppb.Timestamp)(nil), // 10: google.protobuf.Timestamp
+	(*_type.Date)(nil),            // 11: google.type.Date
 }
 var file_acme_todo_v1_todo_proto_depIdxs = []int32{
 	9,  // 0: acme.todo.v1.Todo.priority:type_name -> acme.common.v1.Priority
 	10, // 1: acme.todo.v1.Todo.created_at:type_name -> google.protobuf.Timestamp
-	0,  // 2: acme.todo.v1.ListTodosResponse.todos:type_name -> acme.todo.v1.Todo
-	9,  // 3: acme.todo.v1.CreateTodoRequest.priority:type_name -> acme.common.v1.Priority
-	0,  // 4: acme.todo.v1.CreateTodoResponse.todo:type_name -> acme.todo.v1.Todo
-	0,  // 5: acme.todo.v1.UpdateTodoResponse.todo:type_name -> acme.todo.v1.Todo
-	1,  // 6: acme.todo.v1.TodoService.ListTodos:input_type -> acme.todo.v1.ListTodosRequest
-	3,  // 7: acme.todo.v1.TodoService.CreateTodo:input_type -> acme.todo.v1.CreateTodoRequest
-	5,  // 8: acme.todo.v1.TodoService.UpdateTodo:input_type -> acme.todo.v1.UpdateTodoRequest
-	7,  // 9: acme.todo.v1.TodoService.DeleteTodo:input_type -> acme.todo.v1.DeleteTodoRequest
-	2,  // 10: acme.todo.v1.TodoService.ListTodos:output_type -> acme.todo.v1.ListTodosResponse
-	4,  // 11: acme.todo.v1.TodoService.CreateTodo:output_type -> acme.todo.v1.CreateTodoResponse
-	6,  // 12: acme.todo.v1.TodoService.UpdateTodo:output_type -> acme.todo.v1.UpdateTodoResponse
-	8,  // 13: acme.todo.v1.TodoService.DeleteTodo:output_type -> acme.todo.v1.DeleteTodoResponse
-	10, // [10:14] is the sub-list for method output_type
-	6,  // [6:10] is the sub-list for method input_type
-	6,  // [6:6] is the sub-list for extension type_name
-	6,  // [6:6] is the sub-list for extension extendee
-	0,  // [0:6] is the sub-list for field type_name
+	11, // 2: acme.todo.v1.Todo.due_date:type_name -> google.type.Date
+	0,  // 3: acme.todo.v1.ListTodosResponse.todos:type_name -> acme.todo.v1.Todo
+	9,  // 4: acme.todo.v1.CreateTodoRequest.priority:type_name -> acme.common.v1.Priority
+	11, // 5: acme.todo.v1.CreateTodoRequest.due_date:type_name -> google.type.Date
+	0,  // 6: acme.todo.v1.CreateTodoResponse.todo:type_name -> acme.todo.v1.Todo
+	0,  // 7: acme.todo.v1.UpdateTodoResponse.todo:type_name -> acme.todo.v1.Todo
+	1,  // 8: acme.todo.v1.TodoService.ListTodos:input_type -> acme.todo.v1.ListTodosRequest
+	3,  // 9: acme.todo.v1.TodoService.CreateTodo:input_type -> acme.todo.v1.CreateTodoRequest
+	5,  // 10: acme.todo.v1.TodoService.UpdateTodo:input_type -> acme.todo.v1.UpdateTodoRequest
+	7,  // 11: acme.todo.v1.TodoService.DeleteTodo:input_type -> acme.todo.v1.DeleteTodoRequest
+	2,  // 12: acme.todo.v1.TodoService.ListTodos:output_type -> acme.todo.v1.ListTodosResponse
+	4,  // 13: acme.todo.v1.TodoService.CreateTodo:output_type -> acme.todo.v1.CreateTodoResponse
+	6,  // 14: acme.todo.v1.TodoService.UpdateTodo:output_type -> acme.todo.v1.UpdateTodoResponse
+	8,  // 15: acme.todo.v1.TodoService.DeleteTodo:output_type -> acme.todo.v1.DeleteTodoResponse
+	12, // [12:16] is the sub-list for method output_type
+	8,  // [8:12] is the sub-list for method input_type
+	8,  // [8:8] is the sub-list for extension type_name
+	8,  // [8:8] is the sub-list for extension extendee
+	0,  // [0:8] is the sub-list for field type_name
 }
 
 func init() { file_acme_todo_v1_todo_proto_init() }

@@ -15,16 +15,18 @@ from protobuf import Message
 from protobuf._codegen import file_desc
 from protobuf.wkt.google.protobuf import timestamp_pb
 
+from ....google.type import date_pb
 from ...common.v1 import priority_pb
 
 if TYPE_CHECKING:
     from protobuf import DescFile
     from protobuf.wkt.google.protobuf.timestamp_pb import Timestamp
 
+    from ....google.type.date_pb import Date
     from ...common.v1.priority_pb import Priority
 
 
-_TodoFields: TypeAlias = Literal["id", "title", "completed", "priority", "created_at"]
+_TodoFields: TypeAlias = Literal["id", "title", "completed", "priority", "created_at", "due_date"]
 
 class Todo(Message[_TodoFields]):
     """
@@ -53,9 +55,15 @@ class Todo(Message[_TodoFields]):
             ```proto
             optional google.protobuf.Timestamp created_at = 5;
             ```
+        due_date:
+            When the todo is due, if it has a due date.
+
+            ```proto
+            optional google.type.Date due_date = 6;
+            ```
     """
 
-    __slots__ = ("id", "title", "completed", "priority", "created_at")
+    __slots__ = ("id", "title", "completed", "priority", "created_at", "due_date")
 
     if TYPE_CHECKING:
 
@@ -67,6 +75,7 @@ class Todo(Message[_TodoFields]):
             completed: bool = False,
             priority: Priority | None = None,
             created_at: Timestamp | None = None,
+            due_date: Date | None = None,
         ) -> None:
             pass
 
@@ -75,6 +84,7 @@ class Todo(Message[_TodoFields]):
         completed: bool
         priority: Priority
         created_at: Timestamp | None
+        due_date: Date | None
 
 _ListTodosRequestFields: TypeAlias = NoReturn
 
@@ -122,7 +132,7 @@ class ListTodosResponse(Message[_ListTodosResponseFields]):
 
         todos: list[Todo]
 
-_CreateTodoRequestFields: TypeAlias = Literal["title", "priority"]
+_CreateTodoRequestFields: TypeAlias = Literal["title", "priority", "due_date"]
 
 class CreateTodoRequest(Message[_CreateTodoRequestFields]):
     """
@@ -139,9 +149,15 @@ class CreateTodoRequest(Message[_CreateTodoRequestFields]):
             ```proto
             acme.common.v1.Priority priority = 2;
             ```
+        due_date:
+            Optional.
+
+            ```proto
+            optional google.type.Date due_date = 3;
+            ```
     """
 
-    __slots__ = ("title", "priority")
+    __slots__ = ("title", "priority", "due_date")
 
     if TYPE_CHECKING:
 
@@ -150,11 +166,13 @@ class CreateTodoRequest(Message[_CreateTodoRequestFields]):
             *,
             title: str = "",
             priority: Priority | None = None,
+            due_date: Date | None = None,
         ) -> None:
             pass
 
         title: str
         priority: Priority
+        due_date: Date | None
 
 _CreateTodoResponseFields: TypeAlias = Literal["todo"]
 
@@ -294,10 +312,11 @@ class DeleteTodoResponse(Message[_DeleteTodoResponseFields]):
 
 
 _DESC = file_desc(
-    b'\n\x17acme/todo/v1/todo.proto\x12\x0cacme.todo.v1\x1a\x1dacme/common/v1/priority.proto\x1a\x1fgoogle/protobuf/timestamp.proto"\xbb\x01\n\x04Todo\x12\x0e\n\x02id\x18\x01 \x01(\tR\x02id\x12\x14\n\x05title\x18\x02 \x01(\tR\x05title\x12\x1c\n\tcompleted\x18\x03 \x01(\x08R\tcompleted\x124\n\x08priority\x18\x04 \x01(\x0e2\x18.acme.common.v1.PriorityR\x08priority\x129\n\ncreated_at\x18\x05 \x01(\x0b2\x1a.google.protobuf.TimestampR\tcreatedAt"\x12\n\x10ListTodosRequest"=\n\x11ListTodosResponse\x12(\n\x05todos\x18\x01 \x03(\x0b2\x12.acme.todo.v1.TodoR\x05todos"_\n\x11CreateTodoRequest\x12\x14\n\x05title\x18\x01 \x01(\tR\x05title\x124\n\x08priority\x18\x02 \x01(\x0e2\x18.acme.common.v1.PriorityR\x08priority"<\n\x12CreateTodoResponse\x12&\n\x04todo\x18\x01 \x01(\x0b2\x12.acme.todo.v1.TodoR\x04todo"A\n\x11UpdateTodoRequest\x12\x0e\n\x02id\x18\x01 \x01(\tR\x02id\x12\x1c\n\tcompleted\x18\x02 \x01(\x08R\tcompleted"<\n\x12UpdateTodoResponse\x12&\n\x04todo\x18\x01 \x01(\x0b2\x12.acme.todo.v1.TodoR\x04todo"#\n\x11DeleteTodoRequest\x12\x0e\n\x02id\x18\x01 \x01(\tR\x02id"\x14\n\x12DeleteTodoResponse2\xce\x02\n\x0bTodoService\x12L\n\tListTodos\x12\x1e.acme.todo.v1.ListTodosRequest\x1a\x1f.acme.todo.v1.ListTodosResponse\x12O\n\nCreateTodo\x12\x1f.acme.todo.v1.CreateTodoRequest\x1a .acme.todo.v1.CreateTodoResponse\x12O\n\nUpdateTodo\x12\x1f.acme.todo.v1.UpdateTodoRequest\x1a .acme.todo.v1.UpdateTodoResponse\x12O\n\nDeleteTodo\x12\x1f.acme.todo.v1.DeleteTodoRequest\x1a .acme.todo.v1.DeleteTodoResponseB\x9a\x01\n\x10com.acme.todo.v1B\tTodoProtoP\x01Z)example.com/todos/gen/acme/todo/v1;todov1\xa2\x02\x03ATX\xaa\x02\x0cAcme.Todo.V1\xca\x02\x0cAcme\\Todo\\V1\xe2\x02\x18Acme\\Todo\\V1\\GPBMetadata\xea\x02\x0eAcme::Todo::V1b\x06proto3',
+    b'\n\x17acme/todo/v1/todo.proto\x12\x0cacme.todo.v1\x1a\x1dacme/common/v1/priority.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x16google/type/date.proto"\xe9\x01\n\x04Todo\x12\x0e\n\x02id\x18\x01 \x01(\tR\x02id\x12\x14\n\x05title\x18\x02 \x01(\tR\x05title\x12\x1c\n\tcompleted\x18\x03 \x01(\x08R\tcompleted\x124\n\x08priority\x18\x04 \x01(\x0e2\x18.acme.common.v1.PriorityR\x08priority\x129\n\ncreated_at\x18\x05 \x01(\x0b2\x1a.google.protobuf.TimestampR\tcreatedAt\x12,\n\x08due_date\x18\x06 \x01(\x0b2\x11.google.type.DateR\x07dueDate"\x12\n\x10ListTodosRequest"=\n\x11ListTodosResponse\x12(\n\x05todos\x18\x01 \x03(\x0b2\x12.acme.todo.v1.TodoR\x05todos"\x8d\x01\n\x11CreateTodoRequest\x12\x14\n\x05title\x18\x01 \x01(\tR\x05title\x124\n\x08priority\x18\x02 \x01(\x0e2\x18.acme.common.v1.PriorityR\x08priority\x12,\n\x08due_date\x18\x03 \x01(\x0b2\x11.google.type.DateR\x07dueDate"<\n\x12CreateTodoResponse\x12&\n\x04todo\x18\x01 \x01(\x0b2\x12.acme.todo.v1.TodoR\x04todo"A\n\x11UpdateTodoRequest\x12\x0e\n\x02id\x18\x01 \x01(\tR\x02id\x12\x1c\n\tcompleted\x18\x02 \x01(\x08R\tcompleted"<\n\x12UpdateTodoResponse\x12&\n\x04todo\x18\x01 \x01(\x0b2\x12.acme.todo.v1.TodoR\x04todo"#\n\x11DeleteTodoRequest\x12\x0e\n\x02id\x18\x01 \x01(\tR\x02id"\x14\n\x12DeleteTodoResponse2\xce\x02\n\x0bTodoService\x12L\n\tListTodos\x12\x1e.acme.todo.v1.ListTodosRequest\x1a\x1f.acme.todo.v1.ListTodosResponse\x12O\n\nCreateTodo\x12\x1f.acme.todo.v1.CreateTodoRequest\x1a .acme.todo.v1.CreateTodoResponse\x12O\n\nUpdateTodo\x12\x1f.acme.todo.v1.UpdateTodoRequest\x1a .acme.todo.v1.UpdateTodoResponse\x12O\n\nDeleteTodo\x12\x1f.acme.todo.v1.DeleteTodoRequest\x1a .acme.todo.v1.DeleteTodoResponseB\x9a\x01\n\x10com.acme.todo.v1B\tTodoProtoP\x01Z)example.com/todos/gen/acme/todo/v1;todov1\xa2\x02\x03ATX\xaa\x02\x0cAcme.Todo.V1\xca\x02\x0cAcme\\Todo\\V1\xe2\x02\x18Acme\\Todo\\V1\\GPBMetadata\xea\x02\x0eAcme::Todo::V1b\x06proto3',
     [
         priority_pb.desc(),
         timestamp_pb.desc(),
+        date_pb.desc(),
     ],
     {
         "Todo": Todo,

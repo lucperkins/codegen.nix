@@ -34,7 +34,7 @@
         </p>
       </header>
 
-      <form id="add" class="add" autocomplete="off">
+      <form id="add" class="add">
         <label class="visually-hidden" for="title">Todo</label>
         <input id="title" name="title" class="add-title" placeholder="What needs doing?" autocomplete="off" required />
         <label class="visually-hidden" for="priority">Priority</label>
@@ -43,6 +43,8 @@
           <option value="2" selected>Medium</option>
           <option value="3">High</option>
         </select>
+        <label class="visually-hidden" for="due">Due date (optional)</label>
+        <input id="due" name="due" type="date" class="add-due" autocomplete="off" />
         <button type="submit" class="add-button">Add todo</button>
       </form>
 

@@ -56,6 +56,7 @@ func (s *todoServer) CreateTodo(
 		Title:     title,
 		Priority:  req.Msg.GetPriority(),
 		CreatedAt: timestamppb.Now(),
+		DueDate:   req.Msg.GetDueDate(),
 	}
 	s.mu.Lock()
 	s.todos = append(s.todos, todo)

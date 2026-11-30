@@ -8,13 +8,15 @@ import type { Priority } from "../../common/v1/priority_pb";
 import { file_acme_common_v1_priority } from "../../common/v1/priority_pb";
 import type { Timestamp } from "@bufbuild/protobuf/wkt";
 import { file_google_protobuf_timestamp } from "@bufbuild/protobuf/wkt";
+import type { Date } from "../../../google/type/date_pb";
+import { file_google_type_date } from "../../../google/type/date_pb";
 import type { Message } from "@bufbuild/protobuf";
 
 /**
  * Describes the file acme/todo/v1/todo.proto.
  */
 export const file_acme_todo_v1_todo: GenFile = /*@__PURE__*/
-  fileDesc("ChdhY21lL3RvZG8vdjEvdG9kby5wcm90bxIMYWNtZS50b2RvLnYxIpABCgRUb2RvEgoKAmlkGAEgASgJEg0KBXRpdGxlGAIgASgJEhEKCWNvbXBsZXRlZBgDIAEoCBIqCghwcmlvcml0eRgEIAEoDjIYLmFjbWUuY29tbW9uLnYxLlByaW9yaXR5Ei4KCmNyZWF0ZWRfYXQYBSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIhIKEExpc3RUb2Rvc1JlcXVlc3QiNgoRTGlzdFRvZG9zUmVzcG9uc2USIQoFdG9kb3MYASADKAsyEi5hY21lLnRvZG8udjEuVG9kbyJOChFDcmVhdGVUb2RvUmVxdWVzdBINCgV0aXRsZRgBIAEoCRIqCghwcmlvcml0eRgCIAEoDjIYLmFjbWUuY29tbW9uLnYxLlByaW9yaXR5IjYKEkNyZWF0ZVRvZG9SZXNwb25zZRIgCgR0b2RvGAEgASgLMhIuYWNtZS50b2RvLnYxLlRvZG8iMgoRVXBkYXRlVG9kb1JlcXVlc3QSCgoCaWQYASABKAkSEQoJY29tcGxldGVkGAIgASgIIjYKElVwZGF0ZVRvZG9SZXNwb25zZRIgCgR0b2RvGAEgASgLMhIuYWNtZS50b2RvLnYxLlRvZG8iHwoRRGVsZXRlVG9kb1JlcXVlc3QSCgoCaWQYASABKAkiFAoSRGVsZXRlVG9kb1Jlc3BvbnNlMs4CCgtUb2RvU2VydmljZRJMCglMaXN0VG9kb3MSHi5hY21lLnRvZG8udjEuTGlzdFRvZG9zUmVxdWVzdBofLmFjbWUudG9kby52MS5MaXN0VG9kb3NSZXNwb25zZRJPCgpDcmVhdGVUb2RvEh8uYWNtZS50b2RvLnYxLkNyZWF0ZVRvZG9SZXF1ZXN0GiAuYWNtZS50b2RvLnYxLkNyZWF0ZVRvZG9SZXNwb25zZRJPCgpVcGRhdGVUb2RvEh8uYWNtZS50b2RvLnYxLlVwZGF0ZVRvZG9SZXF1ZXN0GiAuYWNtZS50b2RvLnYxLlVwZGF0ZVRvZG9SZXNwb25zZRJPCgpEZWxldGVUb2RvEh8uYWNtZS50b2RvLnYxLkRlbGV0ZVRvZG9SZXF1ZXN0GiAuYWNtZS50b2RvLnYxLkRlbGV0ZVRvZG9SZXNwb25zZUKaAQoQY29tLmFjbWUudG9kby52MUIJVG9kb1Byb3RvUAFaKWV4YW1wbGUuY29tL3RvZG9zL2dlbi9hY21lL3RvZG8vdjE7dG9kb3YxogIDQVRYqgIMQWNtZS5Ub2RvLlYxygIMQWNtZVxUb2RvXFYx4gIYQWNtZVxUb2RvXFYxXEdQQk1ldGFkYXRh6gIOQWNtZTo6VG9kbzo6VjFiBnByb3RvMw", [file_acme_common_v1_priority, file_google_protobuf_timestamp]);
+  fileDesc("ChdhY21lL3RvZG8vdjEvdG9kby5wcm90bxIMYWNtZS50b2RvLnYxIrUBCgRUb2RvEgoKAmlkGAEgASgJEg0KBXRpdGxlGAIgASgJEhEKCWNvbXBsZXRlZBgDIAEoCBIqCghwcmlvcml0eRgEIAEoDjIYLmFjbWUuY29tbW9uLnYxLlByaW9yaXR5Ei4KCmNyZWF0ZWRfYXQYBSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEiMKCGR1ZV9kYXRlGAYgASgLMhEuZ29vZ2xlLnR5cGUuRGF0ZSISChBMaXN0VG9kb3NSZXF1ZXN0IjYKEUxpc3RUb2Rvc1Jlc3BvbnNlEiEKBXRvZG9zGAEgAygLMhIuYWNtZS50b2RvLnYxLlRvZG8icwoRQ3JlYXRlVG9kb1JlcXVlc3QSDQoFdGl0bGUYASABKAkSKgoIcHJpb3JpdHkYAiABKA4yGC5hY21lLmNvbW1vbi52MS5Qcmlvcml0eRIjCghkdWVfZGF0ZRgDIAEoCzIRLmdvb2dsZS50eXBlLkRhdGUiNgoSQ3JlYXRlVG9kb1Jlc3BvbnNlEiAKBHRvZG8YASABKAsyEi5hY21lLnRvZG8udjEuVG9kbyIyChFVcGRhdGVUb2RvUmVxdWVzdBIKCgJpZBgBIAEoCRIRCgljb21wbGV0ZWQYAiABKAgiNgoSVXBkYXRlVG9kb1Jlc3BvbnNlEiAKBHRvZG8YASABKAsyEi5hY21lLnRvZG8udjEuVG9kbyIfChFEZWxldGVUb2RvUmVxdWVzdBIKCgJpZBgBIAEoCSIUChJEZWxldGVUb2RvUmVzcG9uc2UyzgIKC1RvZG9TZXJ2aWNlEkwKCUxpc3RUb2RvcxIeLmFjbWUudG9kby52MS5MaXN0VG9kb3NSZXF1ZXN0Gh8uYWNtZS50b2RvLnYxLkxpc3RUb2Rvc1Jlc3BvbnNlEk8KCkNyZWF0ZVRvZG8SHy5hY21lLnRvZG8udjEuQ3JlYXRlVG9kb1JlcXVlc3QaIC5hY21lLnRvZG8udjEuQ3JlYXRlVG9kb1Jlc3BvbnNlEk8KClVwZGF0ZVRvZG8SHy5hY21lLnRvZG8udjEuVXBkYXRlVG9kb1JlcXVlc3QaIC5hY21lLnRvZG8udjEuVXBkYXRlVG9kb1Jlc3BvbnNlEk8KCkRlbGV0ZVRvZG8SHy5hY21lLnRvZG8udjEuRGVsZXRlVG9kb1JlcXVlc3QaIC5hY21lLnRvZG8udjEuRGVsZXRlVG9kb1Jlc3BvbnNlQpoBChBjb20uYWNtZS50b2RvLnYxQglUb2RvUHJvdG9QAVopZXhhbXBsZS5jb20vdG9kb3MvZ2VuL2FjbWUvdG9kby92MTt0b2RvdjGiAgNBVFiqAgxBY21lLlRvZG8uVjHKAgxBY21lXFRvZG9cVjHiAhhBY21lXFRvZG9cVjFcR1BCTWV0YWRhdGHqAg5BY21lOjpUb2RvOjpWMWIGcHJvdG8z", [file_acme_common_v1_priority, file_google_protobuf_timestamp, file_google_type_date]);
 
 /**
  * @generated from message acme.todo.v1.Todo
@@ -44,6 +46,13 @@ export type Todo = Message<"acme.todo.v1.Todo"> & {
    * @generated from field: google.protobuf.Timestamp created_at = 5;
    */
   createdAt?: Timestamp | undefined;
+
+  /**
+   * When the todo is due, if it has a due date.
+   *
+   * @generated from field: google.type.Date due_date = 6;
+   */
+  dueDate?: Date | undefined;
 };
 
 /**
@@ -96,6 +105,13 @@ export type CreateTodoRequest = Message<"acme.todo.v1.CreateTodoRequest"> & {
    * @generated from field: acme.common.v1.Priority priority = 2;
    */
   priority: Priority;
+
+  /**
+   * Optional.
+   *
+   * @generated from field: google.type.Date due_date = 3;
+   */
+  dueDate?: Date | undefined;
 };
 
 /**

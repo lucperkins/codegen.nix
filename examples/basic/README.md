@@ -2,7 +2,7 @@
 
 One Protobuf schema, three interchangeable backends, and a web frontend, with no `buf.yaml`, `buf.gen.yaml`, or `buf.lock`.
 
-- [`proto`](./proto) defines `acme.todo.v1.TodoService`. It imports [`common`](./common), a separate module that stands in for a dependency.
+- [`proto`](./proto) defines `acme.todo.v1.TodoService`. It has two dependencies: [`common`](./common), a local module, and `google/type/date.proto` from [googleapis](https://buf.build/googleapis/googleapis), fetched from the Buf Schema Registry with `fetchBsr` and pinned by commit and hash in `flake.nix`.
 - [`services/go`](./services/go) implements it with connect-go.
 - [`services/python`](./services/python) implements it with connect-python.
 - [`services/rust`](./services/rust) implements it with connect-rust and buffa.

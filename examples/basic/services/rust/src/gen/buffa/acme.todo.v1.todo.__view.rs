@@ -15,6 +15,12 @@ pub struct TodoView<'a> {
     pub created_at: ::buffa::MessageFieldView<
         ::buffa_types::google::protobuf::__buffa::view::TimestampView<'a>,
     >,
+    /// When the todo is due, if it has a due date.
+    ///
+    /// Field 6: `due_date`
+    pub due_date: ::buffa::MessageFieldView<
+        super::super::super::super::super::google::r#type::__buffa::view::DateView<'a>,
+    >,
     pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
 }
 impl<'a> ::buffa::MessageView<'a> for TodoView<'a> {
@@ -98,6 +104,27 @@ impl<'a> ::buffa::MessageView<'a> for TodoView<'a> {
                     }
                 }
             }
+            6u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                let __sub_ctx = ctx.descend()?;
+                let sub = ::buffa::types::borrow_bytes(&mut cur)?;
+                match view.due_date.as_mut() {
+                    Some(existing) => {
+                        ::buffa::MessageView::merge_into_view(existing, sub, __sub_ctx)?
+                    }
+                    None => {
+                        view.due_date = ::buffa::MessageFieldView::set(
+                            <super::super::super::super::super::google::r#type::__buffa::view::DateView as ::buffa::MessageView>::decode_view_ctx(
+                                sub,
+                                __sub_ctx,
+                            )?,
+                        );
+                    }
+                }
+            }
             _ => {
                 ::buffa::encoding::skip_field_depth(tag, &mut cur, ctx.depth())?;
                 let span_len = before_tag.len() - cur.len();
@@ -133,6 +160,17 @@ impl<'a> ::buffa::MessageView<'a> for TodoView<'a> {
                 }
                 None => ::buffa::MessageField::none(),
             },
+            due_date: match self.due_date.as_option() {
+                Some(v) => {
+                    ::buffa::MessageField::<
+                        super::super::super::super::super::google::r#type::Date,
+                        ::buffa::Inline<
+                            super::super::super::super::super::google::r#type::Date,
+                        >,
+                    >::some(v.to_owned_from_source(__buffa_src)?)
+                }
+                None => ::buffa::MessageField::none(),
+            },
             __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
             ..::core::default::Default::default()
         })
@@ -162,6 +200,14 @@ impl<'a> ::buffa::ViewEncode<'a> for TodoView<'a> {
         if self.created_at.is_set() {
             let __slot = __cache.reserve();
             let inner_size = self.created_at.compute_size(__cache);
+            __cache.set(__slot, inner_size);
+            size
+                += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
+                    + inner_size as u64;
+        }
+        if self.due_date.is_set() {
+            let __slot = __cache.reserve();
+            let inner_size = self.due_date.compute_size(__cache);
             __cache.set(__slot, inner_size);
             size
                 += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
@@ -201,6 +247,14 @@ impl<'a> ::buffa::ViewEncode<'a> for TodoView<'a> {
             );
             self.created_at.write_to(__cache, buf);
         }
+        if self.due_date.is_set() {
+            ::buffa::types::put_len_delimited_header(
+                6u32,
+                u64::from(__cache.consume_next()),
+                buf,
+            );
+            self.due_date.write_to(__cache, buf);
+        }
         self.__buffa_unknown_fields.write_to(buf);
     }
 }
@@ -237,6 +291,11 @@ impl<'__a> ::serde::Serialize for TodoView<'__a> {
         {
             if let ::core::option::Option::Some(__v) = self.created_at.as_option() {
                 __map.serialize_entry("createdAt", __v)?;
+            }
+        }
+        {
+            if let ::core::option::Option::Some(__v) = self.due_date.as_option() {
+                __map.serialize_entry("dueDate", __v)?;
             }
         }
         __map.end()
@@ -356,6 +415,17 @@ impl TodoOwnedView {
         ::buffa_types::google::protobuf::__buffa::view::TimestampView<'_>,
     > {
         &self.0.reborrow().created_at
+    }
+    /// When the todo is due, if it has a due date.
+    ///
+    /// Field 6: `due_date`
+    #[must_use]
+    pub fn due_date(
+        &self,
+    ) -> &::buffa::MessageFieldView<
+        super::super::super::super::super::google::r#type::__buffa::view::DateView<'_>,
+    > {
+        &self.0.reborrow().due_date
     }
 }
 impl ::core::convert::From<::buffa::OwnedView<TodoView<'static>>> for TodoOwnedView {
@@ -890,6 +960,12 @@ pub struct CreateTodoRequestView<'a> {
     pub title: &'a str,
     /// Field 2: `priority`
     pub priority: ::buffa::EnumValue<super::super::super::super::common::v1::Priority>,
+    /// Optional.
+    ///
+    /// Field 3: `due_date`
+    pub due_date: ::buffa::MessageFieldView<
+        super::super::super::super::super::google::r#type::__buffa::view::DateView<'a>,
+    >,
     pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
 }
 impl<'a> ::buffa::MessageView<'a> for CreateTodoRequestView<'a> {
@@ -938,6 +1014,27 @@ impl<'a> ::buffa::MessageView<'a> for CreateTodoRequestView<'a> {
                     ::buffa::types::decode_int32(&mut cur)?,
                 );
             }
+            3u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                let __sub_ctx = ctx.descend()?;
+                let sub = ::buffa::types::borrow_bytes(&mut cur)?;
+                match view.due_date.as_mut() {
+                    Some(existing) => {
+                        ::buffa::MessageView::merge_into_view(existing, sub, __sub_ctx)?
+                    }
+                    None => {
+                        view.due_date = ::buffa::MessageFieldView::set(
+                            <super::super::super::super::super::google::r#type::__buffa::view::DateView as ::buffa::MessageView>::decode_view_ctx(
+                                sub,
+                                __sub_ctx,
+                            )?,
+                        );
+                    }
+                }
+            }
             _ => {
                 ::buffa::encoding::skip_field_depth(tag, &mut cur, ctx.depth())?;
                 let span_len = before_tag.len() - cur.len();
@@ -962,6 +1059,17 @@ impl<'a> ::buffa::MessageView<'a> for CreateTodoRequestView<'a> {
         ::core::result::Result::Ok(super::super::CreateTodoRequest {
             title: self.title.to_string(),
             priority: self.priority,
+            due_date: match self.due_date.as_option() {
+                Some(v) => {
+                    ::buffa::MessageField::<
+                        super::super::super::super::super::google::r#type::Date,
+                        ::buffa::Inline<
+                            super::super::super::super::super::google::r#type::Date,
+                        >,
+                    >::some(v.to_owned_from_source(__buffa_src)?)
+                }
+                None => ::buffa::MessageField::none(),
+            },
             __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
             ..::core::default::Default::default()
         })
@@ -969,7 +1077,7 @@ impl<'a> ::buffa::MessageView<'a> for CreateTodoRequestView<'a> {
 }
 impl<'a> ::buffa::ViewEncode<'a> for CreateTodoRequestView<'a> {
     #[allow(clippy::needless_borrow, clippy::let_and_return)]
-    fn compute_size(&self, _cache: &mut ::buffa::SizeCache) -> u32 {
+    fn compute_size(&self, __cache: &mut ::buffa::SizeCache) -> u32 {
         #[allow(unused_imports)]
         use ::buffa::Enumeration as _;
         let mut size = 0u64;
@@ -982,13 +1090,21 @@ impl<'a> ::buffa::ViewEncode<'a> for CreateTodoRequestView<'a> {
                 size += 1u64 + ::buffa::types::int32_encoded_len(val) as u64;
             }
         }
+        if self.due_date.is_set() {
+            let __slot = __cache.reserve();
+            let inner_size = self.due_date.compute_size(__cache);
+            __cache.set(__slot, inner_size);
+            size
+                += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
+                    + inner_size as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
     #[allow(clippy::needless_borrow)]
     fn write_to(
         &self,
-        _cache: &mut ::buffa::SizeCache,
+        __cache: &mut ::buffa::SizeCache,
         buf: &mut impl ::buffa::EncodeSink,
     ) {
         #[allow(unused_imports)]
@@ -1001,6 +1117,14 @@ impl<'a> ::buffa::ViewEncode<'a> for CreateTodoRequestView<'a> {
             if val != 0 {
                 ::buffa::types::put_int32_field(2u32, val, buf);
             }
+        }
+        if self.due_date.is_set() {
+            ::buffa::types::put_len_delimited_header(
+                3u32,
+                u64::from(__cache.consume_next()),
+                buf,
+            );
+            self.due_date.write_to(__cache, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -1028,6 +1152,11 @@ impl<'__a> ::serde::Serialize for CreateTodoRequestView<'__a> {
         }
         if !::buffa::json_helpers::skip_if::is_default_enum_value(&self.priority) {
             __map.serialize_entry("priority", &self.priority)?;
+        }
+        {
+            if let ::core::option::Option::Some(__v) = self.due_date.as_option() {
+                __map.serialize_entry("dueDate", __v)?;
+            }
         }
         __map.end()
     }
@@ -1135,6 +1264,17 @@ impl CreateTodoRequestOwnedView {
         &self,
     ) -> ::buffa::EnumValue<super::super::super::super::common::v1::Priority> {
         self.0.reborrow().priority
+    }
+    /// Optional.
+    ///
+    /// Field 3: `due_date`
+    #[must_use]
+    pub fn due_date(
+        &self,
+    ) -> &::buffa::MessageFieldView<
+        super::super::super::super::super::google::r#type::__buffa::view::DateView<'_>,
+    > {
+        &self.0.reborrow().due_date
     }
 }
 impl ::core::convert::From<::buffa::OwnedView<CreateTodoRequestView<'static>>>

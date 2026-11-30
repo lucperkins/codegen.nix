@@ -1,0 +1,14 @@
+/Users/lucperkins/oss/nuf/examples/basic/services/rust/target/debug/deps/thiserror-be9fcc51b6b8a901.d: /Users/lucperkins/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.21/src/lib.rs /Users/lucperkins/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.21/src/aserror.rs /Users/lucperkins/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.21/src/display.rs /Users/lucperkins/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.21/src/var.rs /Users/lucperkins/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.21/src/private.rs /Users/lucperkins/oss/nuf/examples/basic/services/rust/target/debug/build/thiserror-6b84abda490f26b7/out/private.rs
+
+/Users/lucperkins/oss/nuf/examples/basic/services/rust/target/debug/deps/libthiserror-be9fcc51b6b8a901.rlib: /Users/lucperkins/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.21/src/lib.rs /Users/lucperkins/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.21/src/aserror.rs /Users/lucperkins/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.21/src/display.rs /Users/lucperkins/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.21/src/var.rs /Users/lucperkins/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.21/src/private.rs /Users/lucperkins/oss/nuf/examples/basic/services/rust/target/debug/build/thiserror-6b84abda490f26b7/out/private.rs
+
+/Users/lucperkins/oss/nuf/examples/basic/services/rust/target/debug/deps/libthiserror-be9fcc51b6b8a901.rmeta: /Users/lucperkins/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.21/src/lib.rs /Users/lucperkins/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.21/src/aserror.rs /Users/lucperkins/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.21/src/display.rs /Users/lucperkins/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.21/src/var.rs /Users/lucperkins/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.21/src/private.rs /Users/lucperkins/oss/nuf/examples/basic/services/rust/target/debug/build/thiserror-6b84abda490f26b7/out/private.rs
+
+/Users/lucperkins/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.21/src/lib.rs:
+/Users/lucperkins/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.21/src/aserror.rs:
+/Users/lucperkins/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.21/src/display.rs:
+/Users/lucperkins/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.21/src/var.rs:
+/Users/lucperkins/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.21/src/private.rs:
+/Users/lucperkins/oss/nuf/examples/basic/services/rust/target/debug/build/thiserror-6b84abda490f26b7/out/private.rs:
+
+# env-dep:OUT_DIR=/Users/lucperkins/oss/nuf/examples/basic/services/rust/target/debug/build/thiserror-6b84abda490f26b7/out

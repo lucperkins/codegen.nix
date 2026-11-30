@@ -43,6 +43,18 @@ pub struct Todo {
         ::buffa_types::google::protobuf::Timestamp,
         ::buffa::Inline<::buffa_types::google::protobuf::Timestamp>,
     >,
+    /// When the todo is due, if it has a due date.
+    ///
+    /// Field 6: `due_date`
+    #[serde(
+        rename = "dueDate",
+        alias = "due_date",
+        skip_serializing_if = "::buffa::json_helpers::skip_if::is_unset_message_field"
+    )]
+    pub due_date: ::buffa::MessageField<
+        super::super::super::google::r#type::Date,
+        ::buffa::Inline<super::super::super::google::r#type::Date>,
+    >,
     #[serde(skip)]
     #[doc(hidden)]
     pub __buffa_unknown_fields: ::buffa::UnknownFields,
@@ -55,6 +67,7 @@ impl ::core::fmt::Debug for Todo {
             .field("completed", &self.completed)
             .field("priority", &self.priority)
             .field("created_at", &self.created_at)
+            .field("due_date", &self.due_date)
             .finish()
     }
 }
@@ -108,6 +121,14 @@ impl ::buffa::Message for Todo {
                 += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
                     + inner_size as u64;
         }
+        if self.due_date.is_set() {
+            let __slot = __cache.reserve();
+            let inner_size = self.due_date.compute_size(__cache);
+            __cache.set(__slot, inner_size);
+            size
+                += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
+                    + inner_size as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -140,6 +161,14 @@ impl ::buffa::Message for Todo {
                 buf,
             );
             self.created_at.write_to(__cache, buf);
+        }
+        if self.due_date.is_set() {
+            ::buffa::types::put_len_delimited_header(
+                6u32,
+                u64::from(__cache.consume_next()),
+                buf,
+            );
+            self.due_date.write_to(__cache, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -195,6 +224,17 @@ impl ::buffa::Message for Todo {
                     ctx,
                 )?;
             }
+            6u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::Message::merge_length_delimited(
+                    self.due_date.get_or_insert_default(),
+                    buf,
+                    ctx,
+                )?;
+            }
             _ => {
                 self.__buffa_unknown_fields
                     .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
@@ -208,6 +248,7 @@ impl ::buffa::Message for Todo {
         self.completed = false;
         self.priority = ::buffa::EnumValue::from(0);
         self.created_at = ::buffa::MessageField::none();
+        self.due_date = ::buffa::MessageField::none();
         self.__buffa_unknown_fields.clear();
     }
 }
@@ -500,6 +541,18 @@ pub struct CreateTodoRequest {
         skip_serializing_if = "::buffa::json_helpers::skip_if::is_default_enum_value"
     )]
     pub priority: ::buffa::EnumValue<super::super::common::v1::Priority>,
+    /// Optional.
+    ///
+    /// Field 3: `due_date`
+    #[serde(
+        rename = "dueDate",
+        alias = "due_date",
+        skip_serializing_if = "::buffa::json_helpers::skip_if::is_unset_message_field"
+    )]
+    pub due_date: ::buffa::MessageField<
+        super::super::super::google::r#type::Date,
+        ::buffa::Inline<super::super::super::google::r#type::Date>,
+    >,
     #[serde(skip)]
     #[doc(hidden)]
     pub __buffa_unknown_fields: ::buffa::UnknownFields,
@@ -509,6 +562,7 @@ impl ::core::fmt::Debug for CreateTodoRequest {
         f.debug_struct("CreateTodoRequest")
             .field("title", &self.title)
             .field("priority", &self.priority)
+            .field("due_date", &self.due_date)
             .finish()
     }
 }
@@ -535,7 +589,7 @@ impl ::buffa::Message for CreateTodoRequest {
     /// above [`::buffa::MAX_MESSAGE_BYTES`] that the encode entry
     /// points reject, never a silently wrapped size.
     #[allow(clippy::let_and_return)]
-    fn compute_size(&self, _cache: &mut ::buffa::SizeCache) -> u32 {
+    fn compute_size(&self, __cache: &mut ::buffa::SizeCache) -> u32 {
         #[allow(unused_imports)]
         use ::buffa::Enumeration as _;
         let mut size = 0u64;
@@ -548,12 +602,20 @@ impl ::buffa::Message for CreateTodoRequest {
                 size += 1u64 + ::buffa::types::int32_encoded_len(val) as u64;
             }
         }
+        if self.due_date.is_set() {
+            let __slot = __cache.reserve();
+            let inner_size = self.due_date.compute_size(__cache);
+            __cache.set(__slot, inner_size);
+            size
+                += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
+                    + inner_size as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
     fn write_to(
         &self,
-        _cache: &mut ::buffa::SizeCache,
+        __cache: &mut ::buffa::SizeCache,
         buf: &mut impl ::buffa::EncodeSink,
     ) {
         #[allow(unused_imports)]
@@ -566,6 +628,14 @@ impl ::buffa::Message for CreateTodoRequest {
             if val != 0 {
                 ::buffa::types::put_int32_field(2u32, val, buf);
             }
+        }
+        if self.due_date.is_set() {
+            ::buffa::types::put_len_delimited_header(
+                3u32,
+                u64::from(__cache.consume_next()),
+                buf,
+            );
+            self.due_date.write_to(__cache, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -596,6 +666,17 @@ impl ::buffa::Message for CreateTodoRequest {
                     ::buffa::types::decode_int32(buf)?,
                 );
             }
+            3u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                ::buffa::Message::merge_length_delimited(
+                    self.due_date.get_or_insert_default(),
+                    buf,
+                    ctx,
+                )?;
+            }
             _ => {
                 self.__buffa_unknown_fields
                     .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
@@ -606,6 +687,7 @@ impl ::buffa::Message for CreateTodoRequest {
     fn clear(&mut self) {
         self.title.clear();
         self.priority = ::buffa::EnumValue::from(0);
+        self.due_date = ::buffa::MessageField::none();
         self.__buffa_unknown_fields.clear();
     }
 }

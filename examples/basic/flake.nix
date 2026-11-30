@@ -56,17 +56,30 @@
             src = ./common;
           };
 
+          # A buf.yaml dependency on the Buf Schema Registry, plus its buf.lock
+          # pin. To update it, set `hash = pkgs.lib.fakeHash;`, change
+          # `commit`, build, and copy the hash from the error.
+          googleapis = pkgs.nuf.fetchBsr {
+            module = "buf.build/googleapis/googleapis";
+            commit = "8ac61b9e502343289c8c42b17aa5b245";
+            hash = "sha256-cZ9d9pqFhfuaDB1NszBcr5HEKNGy0fp/B/VLz9B03Sw=";
+          };
+
           # buf.yaml (this module)
           todo = pkgs.nuf.module {
             name = "acme-todo";
             src = ./proto;
-            deps = [ common ];
+            deps = [
+              common
+              googleapis
+            ];
             lint.use = [ "STANDARD" ];
             breaking.use = [ "FILE" ];
           };
 
           # buf.gen.yaml. Each language's generated code lives next to the code
-          # that uses it. `includeImports` also generates `acme-common`, which
+          # that uses it. `includeImports` also generates the dependencies the
+          # schema imports (`acme-common` and `google/type/date.proto`), which
           # the services need in order to compile.
           generated = pkgs.nuf.generate {
             module = todo;

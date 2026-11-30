@@ -1,10 +1,10 @@
 //! A TodoService backend in Rust, using connect-rust and the code nuf
 //! generates into ./gen.
 
-#[path = "gen/buffa/mod.rs"]
-pub mod proto;
 #[path = "gen/connect/mod.rs"]
 pub mod connect;
+#[path = "gen/buffa/mod.rs"]
+pub mod proto;
 
 use std::sync::{Arc, Mutex};
 
@@ -13,9 +13,10 @@ use buffa_types::google::protobuf::Timestamp;
 use connect::acme::todo::v1::TodoService;
 use connectrpc::{ConnectError, RequestContext, Response, Router, ServiceRequest, ServiceResult};
 use proto::acme::todo::v1::{
-    CreateTodoRequest, CreateTodoResponse, DeleteTodoRequest, DeleteTodoResponse,
-    ListTodosRequest, ListTodosResponse, Todo, UpdateTodoRequest, UpdateTodoResponse,
+    CreateTodoRequest, CreateTodoResponse, DeleteTodoRequest, DeleteTodoResponse, ListTodosRequest,
+    ListTodosResponse, Todo, UpdateTodoRequest, UpdateTodoResponse,
 };
+use proto::google::r#type::Date;
 use tower_http::cors::{Any, CorsLayer};
 
 /// Keeps todos in memory, in creation order.
@@ -59,6 +60,16 @@ impl TodoService for TodoServer {
             title: title.to_string(),
             priority: request.priority,
             created_at: Timestamp::now().into(),
+            due_date: match request.due_date.as_option() {
+                Some(date) => Date {
+                    year: date.year,
+                    month: date.month,
+                    day: date.day,
+                    ..Default::default()
+                }
+                .into(),
+                None => Default::default(),
+            },
             ..Default::default()
         };
         self.todos.lock().unwrap().push(todo.clone());

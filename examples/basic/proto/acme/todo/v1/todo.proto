@@ -4,6 +4,7 @@ package acme.todo.v1;
 
 import "acme/common/v1/priority.proto";
 import "google/protobuf/timestamp.proto";
+import "google/type/date.proto";
 
 // Manages a list of todos. Every backend in this example implements it.
 service TodoService {
@@ -23,6 +24,8 @@ message Todo {
   bool completed = 3;
   acme.common.v1.Priority priority = 4;
   google.protobuf.Timestamp created_at = 5;
+  // When the todo is due, if it has a due date.
+  google.type.Date due_date = 6;
 }
 
 message ListTodosRequest {}
@@ -34,6 +37,8 @@ message ListTodosResponse {
 message CreateTodoRequest {
   string title = 1;
   acme.common.v1.Priority priority = 2;
+  // Optional.
+  google.type.Date due_date = 3;
 }
 
 message CreateTodoResponse {

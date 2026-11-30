@@ -263,7 +263,9 @@ let
   #             Only attribute names are converted to snake_case; values such
   #             as "go_package_prefix" stay exactly as buf spells them.
   #
-  # The result is a directory containing every plugin's `out`. Use `syncApp` to
+  # Each plugin runs in its own derivation, so editing one plugin doesn't rerun
+  # the others; they're available as `passthru.plugins`. The result merges
+  # them into a directory containing every plugin's `out`. Use `syncApp` to
   # copy it into your working tree, and `checkGenerated` to verify it in CI.
   generate =
     {
@@ -295,28 +297,67 @@ let
               throw "nuf.generate: each plugin needs either `package` or `protocBuiltin` (out = ${p.out or "?"})";
         in
         source // snakeKeys extra;
-      template = {
-        version = "v2";
-        plugins = map pluginEntry specs;
-      }
-      // lib.optionalAttrs (managed != null) { managed = snakeKeys managed; };
+      templateFor =
+        entries:
+        {
+          version = "v2";
+          plugins = entries;
+        }
+        // lib.optionalAttrs (managed != null) { managed = snakeKeys managed; };
+
+      # A readable, store-path-safe label for a plugin, e.g.
+      # "protoc-gen-go-services_go_gen".
+      label =
+        p:
+        let
+          plugin =
+            if p ? protocBuiltin then
+              "protoc-${p.protocBuiltin}"
+            else
+              baseNameOf (p.bin or (lib.getExe p.package));
+        in
+        "${plugin}-${sanitize p.out}";
+
+      # One derivation per plugin, so changing one plugin (or its options)
+      # only reruns that plugin.
+      runPlugin =
+        p:
+        pkgs.runCommand "nuf-gen-${sanitize m.name}-${label p}"
+          {
+            nativeBuildInputs = [ buf ];
+            passAsFile = [ "template" ];
+            template = json (templateFor [ (pluginEntry p) ]);
+          }
+          ''
+            ${bufEnv}
+            # buf only reads --template as a file when it has a known extension.
+            cp "$templatePath" "$TMPDIR/buf.gen.json"
+            cd ${workspace m}
+            buf generate ${mainPath m} --template "$TMPDIR/buf.gen.json" -o "$out"
+            mkdir -p "$out"
+          '';
+      perPlugin = map runPlugin specs;
     in
+    # Merge the plugins' outputs, failing if two plugins write the same file.
     pkgs.runCommand (if name != null then name else "nuf-generated-${sanitize m.name}")
       {
-        nativeBuildInputs = [ buf ];
-        passAsFile = [ "template" ];
-        template = json template;
         passthru = {
           outs = lib.unique (map (p: p.out) specs);
-          inherit template;
+          plugins = perPlugin;
+          template = templateFor (map pluginEntry specs);
         };
       }
       ''
-        ${bufEnv}
-        # buf only reads --template as a file when it has a known extension.
-        cp "$templatePath" "$TMPDIR/buf.gen.json"
-        cd ${workspace m}
-        buf generate ${mainPath m} --template "$TMPDIR/buf.gen.json" -o "$out"
+        mkdir -p "$out"
+        for dir in ${lib.escapeShellArgs perPlugin}; do
+          (cd "$dir" && find . -type f) | while read -r file; do
+            if [ -e "$out/$file" ]; then
+              echo "nuf.generate: more than one plugin wrote ''${file#./}" >&2
+              exit 1
+            fi
+          done || exit 1
+          cp -R --no-preserve=mode "$dir/." "$out/"
+        done
       '';
 
   # Check derivation running `buf lint` with the module's `lint` config.

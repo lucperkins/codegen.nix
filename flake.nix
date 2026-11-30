@@ -208,6 +208,17 @@
             }
           )) "should be PascalCase";
 
+          generate-rejects-overlapping-plugins = expectFailure (nuf.generate {
+            module = generateMain;
+            plugins = [
+              (nuf.plugins.python { out = "gen"; })
+              (nuf.plugins.python {
+                out = "gen";
+                opt = [ "pyi_out" ];
+              })
+            ];
+          }) "more than one plugin wrote gen/main/v1/main_pb2.py";
+
           breaking-detects-changes = expectFailure (nuf.breaking {
             module = nuf.module {
               name = "thing";

@@ -90,6 +90,8 @@ Config attribute names use camelCase (`ignoreOnly`, `enumZeroValueSuffix`, `file
 | Rust | `connectRust { buffaModule; packaging ? true; }` | protoc-gen-connect-rust, plus protoc-gen-buffa-packaging |
 | JavaScript, TypeScript | `es { target ? "ts"; }` | protoc-gen-es (protobuf-es and connect-es) |
 
+Each plugin runs in its own derivation, so changing one plugin or its options reruns only that plugin. The per-plugin results are available as `generated.plugins`, and `generate` fails if two plugins write the same file.
+
 Plugins that Nixpkgs doesn't have are built by nuf and exposed as `packages` (for example `nix build github:lucperkins/nuf#protoc-gen-buffa`). Any other plugin works as a raw spec: `{ package = pkgs.protoc-gen-foo; out = "gen/foo"; }`, or `{ protocBuiltin = "cpp"; out = "gen/cpp"; }` for one built into protoc. Presets and raw specs can be mixed in one list.
 
 ## Dependencies from the Buf Schema Registry

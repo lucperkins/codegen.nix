@@ -70,7 +70,6 @@ You can also apply `inputs.nuf.overlays.default` to Nixpkgs and use `pkgs.nuf` i
 | `buf breaking --against ...`          | `breaking { module; against; }` (a module or an image)      |
 | `buf format --diff --exit-code`       | `formatCheck module`                                        |
 | `buf format --write`                  | `formatApp { paths; }`                                      |
-| `buf push`                            | `nix run .#push` via `pushApp { module; labels; create; ... }` |
 
 Config attribute names use camelCase (`ignoreOnly`, `enumZeroValueSuffix`, `fileOption`, `includeImports`) and are converted to buf's snake_case. Values such as rule IDs and option names stay as buf spells them. Paths in `excludes`, `ignore`, and `ignoreOnly` are relative to the module's `src`.
 
@@ -133,24 +132,6 @@ api = n.module { name = "acme"; src = ./proto; deps = [ protovalidate ]; };
 ```
 
 To add or update a dependency, set `hash = pkgs.lib.fakeHash;`, build, and copy the hash from the error. A BSR module's own dependencies aren't fetched for you: fetch each one and pass it as that module's `deps`. Only public modules work, because the build has no `BUF_TOKEN`.
-
-## Pushing to the Buf Schema Registry
-
-`pushApp` replaces `buf push`. It's a program, not a build, because pushing changes the outside world:
-
-```nix
-apps.aarch64-darwin.push = {
-  type = "app";
-  program = pkgs.lib.getExe (n.pushApp { module = api; labels = [ "main" ]; create = true; });
-};
-```
-
-- **Credentials:** it runs as you, so buf finds them as usual, from `BUF_TOKEN` or `buf registry login`. They never enter the Nix store.
-- **Dependencies:** the BSR resolves them itself. Dependencies from `fetchBsr` become `deps` pinned to their commit, with `buf.lock` resolved when you push. Local dependencies are pushed with the module.
-- **Names:** the module and every local dependency need a `bsrName`, and nuf tells you which one is missing.
-- **Dry run:** `nix run .#push -- --dry-run` resolves dependencies and builds exactly what would be pushed, without pushing. For public dependencies, it needs no credentials.
-- **Extra flags:** other arguments go to `buf push`, for example `nix run .#push -- --label "$(git rev-parse HEAD)"`.
-- **Left out of the push:** check plugins and policies, which point into the Nix store.
 
 ## Breaking changes against main
 

@@ -54,9 +54,6 @@
           common = pkgs.nuf.module {
             name = "acme-common";
             src = ./common;
-            # Where `nix run .#push` pushes it. Replace with your own BSR
-            # organization.
-            bsrName = "buf.build/acme/common";
           };
 
           # A buf.yaml dependency on the Buf Schema Registry, plus its buf.lock
@@ -72,7 +69,6 @@
           todo = pkgs.nuf.module {
             name = "acme-todo";
             src = ./proto;
-            bsrName = "buf.build/acme/todo";
             deps = [
               common
               googleapis
@@ -237,18 +233,6 @@
         {
           # Everything at once: nix run
           default = app (pkgs.lib.getExe inputs.self.processTrees.${system}.default);
-
-          # `buf push`: nix run .#push (or `nix run .#push -- --dry-run` to
-          # check without pushing). Also pushes acme-common, which acme-todo
-          # depends on; googleapis is a BSR dependency, so it's referenced.
-          push = app (
-            pkgs.lib.getExe (
-              pkgs.nuf.pushApp {
-                module = p.todo;
-                create = true;
-              }
-            )
-          );
 
           # `buf generate`: nix run .#generate
           generate = app (

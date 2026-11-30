@@ -115,35 +115,35 @@ let
     }
     // lib.optionalAttrs (p.options or { } != { }) { inherit (p) options; };
 
-  # buf v2 resolves `excludes` and lint/breaking `ignore` paths against
-  # the workspace root, but users write them relative to the module's
-  # `src`, so prefix them with the module's directory in the workspace.
-  under = path: p: if p == "." || p == "" then path else "${path}/${lib.removePrefix "./" p}";
-  checkConfig =
-    path: cfg:
-    let
-      c = snakeTopKeys cfg;
-    in
-    c
-    // lib.optionalAttrs (c ? ignore) { ignore = map (under path) c.ignore; }
-    // lib.optionalAttrs (c ? ignore_only) {
-      ignore_only = lib.mapAttrs (_: map (under path)) c.ignore_only;
-    };
-  moduleEntry =
-    path: mod:
-    {
-      inherit path;
-    }
-    // lib.optionalAttrs (mod.bsrName != null) { name = mod.bsrName; }
-    // lib.optionalAttrs (mod.includes != [ ]) { includes = map (under path) mod.includes; }
-    // lib.optionalAttrs (mod.excludes != [ ]) { excludes = map (under path) mod.excludes; };
-
   # Lay out a module and its dependency closure as a buf v2 workspace, with a
   # buf.yaml generated from Nix. JSON is valid YAML, so we write JSON.
   workspace =
     m:
     let
       deps = depClosure m;
+      # buf v2 resolves `excludes` and lint/breaking `ignore` paths against
+      # the workspace root, but users write them relative to the module's
+      # `src`, so prefix them with the module's directory in the workspace.
+      under = path: p: if p == "." || p == "" then path else "${path}/${lib.removePrefix "./" p}";
+      checkConfig =
+        path: cfg:
+        let
+          c = snakeTopKeys cfg;
+        in
+        c
+        // lib.optionalAttrs (c ? ignore) { ignore = map (under path) c.ignore; }
+        // lib.optionalAttrs (c ? ignore_only) {
+          ignore_only = lib.mapAttrs (_: map (under path)) c.ignore_only;
+        };
+      moduleEntry =
+        path: mod:
+        {
+          inherit path;
+        }
+        // lib.optionalAttrs (mod.bsrName != null) { name = mod.bsrName; }
+        // lib.optionalAttrs (mod.includes != [ ]) { includes = map (under path) mod.includes; }
+        // lib.optionalAttrs (mod.excludes != [ ]) { excludes = map (under path) mod.excludes; };
+
       # Policies are written as buf.policy.yaml files inside the workspace.
       policyPath = i: "_policies/policy-${toString i}.yaml";
       policyFile =
@@ -621,149 +621,6 @@ let
       '';
     };
 
-  # The layout `buf push` needs. Unlike `workspace`, the BSR resolves
-  # dependencies itself, so BSR modules (from `fetchBsr`) become buf.yaml
-  # `deps` pinned to their commit, and local dependencies are pushed alongside
-  # the module, which means each of them needs a `bsrName` too. Check plugins
-  # and policies are left out, since they point into the Nix store.
-  pushWorkspace =
-    m:
-    let
-      isBsr = d: d ? bsr;
-      # Dependencies reachable without going through a BSR module; a BSR
-      # module's own dependencies are the BSR's business.
-      reachable = map (x: x.mod) (
-        builtins.genericClosure {
-          startSet = map (d: {
-            key = d.name;
-            mod = d;
-          }) m.deps;
-          operator =
-            x:
-            lib.optionals (!isBsr x.mod) (
-              map (d: {
-                key = d.name;
-                mod = d;
-              }) x.mod.deps
-            );
-        }
-      );
-      bsrDeps = lib.filter isBsr reachable;
-      localDeps = lib.filter (d: !isBsr d) reachable;
-      requireName =
-        mod:
-        if mod.bsrName != null then
-          mod
-        else
-          throw "nuf.pushApp: module `${mod.name}` needs a `bsrName` to be pushed${
-            lib.optionalString (
-              mod != m
-            ) ", because `${m.name}` depends on it and the BSR doesn't accept unnamed dependencies"
-          }";
-      config = {
-        version = "v2";
-        modules = [
-          (
-            moduleEntry (mainPath (requireName m)) m
-            // lib.optionalAttrs (m.lint != { }) { lint = checkConfig (mainPath m) m.lint; }
-            // lib.optionalAttrs (m.breaking != { }) { breaking = checkConfig (mainPath m) m.breaking; }
-          )
-        ]
-        ++ map (d: moduleEntry (depPath (requireName d)) d) localDeps;
-      }
-      // lib.optionalAttrs (bsrDeps != [ ]) {
-        deps = map (d: "${d.bsr.ref}:${d.bsr.commit}") bsrDeps;
-      };
-    in
-    pkgs.runCommand "nuf-push-workspace-${sanitize m.name}"
-      {
-        passAsFile = [ "config" ];
-        config = json config;
-        passthru = {
-          names = map (x: x.bsrName) ([ m ] ++ localDeps);
-          hasBsrDeps = bsrDeps != [ ];
-        };
-      }
-      ''
-        mkdir -p "$out/_deps"
-        cp -rL --no-preserve=mode ${m.src} "$out/${mainPath m}"
-        ${lib.concatMapStrings (d: ''
-          cp -rL --no-preserve=mode ${d.src} "$out/${depPath d}"
-        '') localDeps}
-        cp "$configPath" "$out/buf.yaml"
-      '';
-
-  # A program that pushes a module (and its local dependencies) to the Buf
-  # Schema Registry, like `buf push`. It runs as you, outside the sandbox, so
-  # buf finds your credentials as usual: BUF_TOKEN, or `buf registry login`.
-  # The module and its local dependencies need a `bsrName`.
-  #
-  #   labels              --label for each
-  #   create              --create, to create modules that don't exist yet
-  #   createVisibility    --create-visibility: "public" or "private"
-  #   createDefaultLabel  --create-default-label
-  #   sourceControlUrl    --source-control-url
-  #
-  # Extra arguments go to `buf push`, e.g. a label for the current commit:
-  #   nix run .#push -- --label "$(git rev-parse HEAD)"
-  # With `--dry-run` as the first argument, it resolves dependencies and
-  # builds what it would push, without pushing (or needing credentials for
-  # public dependencies).
-  pushApp =
-    {
-      module,
-      labels ? [ ],
-      create ? false,
-      createVisibility ? null,
-      createDefaultLabel ? null,
-      sourceControlUrl ? null,
-    }:
-    let
-      m = toModule module;
-      ws = pushWorkspace m;
-      flags =
-        lib.concatMap (l: [
-          "--label"
-          l
-        ]) labels
-        ++ lib.optional create "--create"
-        ++ lib.optionals (createVisibility != null) [
-          "--create-visibility"
-          createVisibility
-        ]
-        ++ lib.optionals (createDefaultLabel != null) [
-          "--create-default-label"
-          createDefaultLabel
-        ]
-        ++ lib.optionals (sourceControlUrl != null) [
-          "--source-control-url"
-          sourceControlUrl
-        ];
-    in
-    pkgs.writeShellApplication {
-      name = "nuf-push";
-      runtimeInputs = [ buf ];
-      text = ''
-        dry_run=false
-        if [ "''${1:-}" = "--dry-run" ]; then
-          dry_run=true
-          shift
-        fi
-        dir="$(mktemp -d)"
-        trap 'rm -rf "$dir"' EXIT
-        cp -R ${ws}/. "$dir/"
-        chmod -R u+w "$dir"
-        cd "$dir"
-        ${lib.optionalString ws.hasBsrDeps "buf dep update"}
-        if [ "$dry_run" = true ]; then
-          buf build
-          echo "nuf: dry run: would push ${lib.concatStringsSep ", " ws.names}"
-          exit 0
-        fi
-        buf push ${lib.escapeShellArgs flags} "$@"
-      '';
-    };
-
   # A program that copies the output of `generate` into the working tree,
   # replacing each plugin's `out` directory (unless `clean = false`). Each `out`
   # is relative to the git root plus `subdir` (set `subdir` when the flake lives
@@ -825,8 +682,6 @@ in
     formatCheck
     formatApp
     syncApp
-    pushApp
-    pushWorkspace
     checkGenerated
     workspace
     ;

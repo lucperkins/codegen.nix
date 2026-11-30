@@ -1,5 +1,43 @@
 {
   "nodes": {
+    "buf": {
+      "inputs": {
+        "flake-schemas": [
+          "flake-schemas"
+        ],
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "path": "./buf",
+        "type": "path"
+      },
+      "original": {
+        "path": "./buf",
+        "type": "path"
+      },
+      "parent": []
+    },
+    "capnp": {
+      "inputs": {
+        "flake-schemas": [
+          "flake-schemas"
+        ],
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "path": "./capnp",
+        "type": "path"
+      },
+      "original": {
+        "path": "./capnp",
+        "type": "path"
+      },
+      "parent": []
+    },
     "flake-schemas": {
       "locked": {
         "lastModified": 1780327564,
@@ -30,6 +68,8 @@
     },
     "root": {
       "inputs": {
+        "buf": "buf",
+        "capnp": "capnp",
         "flake-schemas": "flake-schemas",
         "nixpkgs": "nixpkgs"
       }

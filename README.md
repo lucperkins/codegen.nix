@@ -2,10 +2,14 @@
 
 Schema-driven code generation tools, configured with Nix instead of their own config files.
 
-Each tool has its own attribute:
+Each tool is its own flake, in a subdirectory of this repo:
 
-- `buf`: replaces `buf.yaml`, `buf.gen.yaml`, and `buf.lock`.
-- `capnp`: replaces scripted `capnp compile` invocations for Cap'n Proto.
+| Tool | Flake | Replaces |
+| --- | --- | --- |
+| `buf` | `github:lucperkins/codegen.nix?dir=buf` | `buf.yaml`, `buf.gen.yaml`, and `buf.lock` |
+| `capnp` | `github:lucperkins/codegen.nix?dir=capnp` | scripted `capnp compile` invocations for Cap'n Proto |
+
+Use a tool's flake to depend on just that tool, or `github:lucperkins/codegen.nix` for all of them. Either way, `lib.mkCodegen pkgs` returns one attribute per tool (`(inputs.codegen.lib.mkCodegen pkgs).buf`), and `overlays.default` adds them to `pkgs.codegen`. Each tool's overlay keeps what other tools' overlays added, so you can apply several.
 
 ## buf
 
@@ -17,7 +21,7 @@ codegen.nix turns plain Nix values into buf v2 configuration inside the build sa
 {
   inputs = {
     nixpkgs.url = "https://flakehub.com/f/NixOS/nixpkgs/0.1";
-    codegen.url = "github:lucperkins/codegen.nix";
+    codegen.url = "github:lucperkins/codegen.nix?dir=buf";
     googleapis = { url = "github:googleapis/googleapis"; flake = false; };
   };
 
@@ -150,6 +154,8 @@ Cap'n Proto has no config file. Projects usually script `capnp compile` instead,
 
 ### Usage
 
+With `inputs.codegen.url = "github:lucperkins/codegen.nix?dir=capnp";`:
+
 ```nix
 let
   c = (inputs.codegen.lib.mkCodegen pkgs).capnp;
@@ -212,7 +218,13 @@ The plugins have their own requirements:
 
 ## Development
 
+The root flake runs every tool's checks, prefixed with the tool's name (`buf-lint-detects-violations`, `capnp-eval`). Each tool's flake runs its own. Code that every tool shares lives in `lib/`.
+
 ```shell
 nix flake check
+nix flake check ./buf
+nix flake check ./capnp
 nix flake check ./examples/basic
 ```
+
+The tool flakes pin the same Nixpkgs as the root flake. After `nix flake update` at the root, update them too (`nix flake update --flake ./buf`, and the same for `./capnp`).

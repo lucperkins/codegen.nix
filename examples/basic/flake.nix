@@ -3,10 +3,13 @@
 
   inputs = {
     nixpkgs.url = "https://flakehub.com/f/NixOS/nixpkgs/0.1";
-    # Outside this repo, use e.g. "github:lucperkins/codegen.nix".
+    # Just the buf tool. Outside this repo, use e.g.
+    # "github:lucperkins/codegen.nix?dir=buf", or "github:lucperkins/codegen.nix"
+    # for every tool.
     codegen = {
-      url = "path:../..";
+      url = "path:../../buf";
       inputs.nixpkgs.follows = "nixpkgs";
+      inputs.flake-schemas.follows = "flake-schemas";
     };
     # Runs every service together as a process-compose process tree.
     up = {

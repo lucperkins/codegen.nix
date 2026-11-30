@@ -1,23 +1,23 @@
-# Checks for codegen.capnp, merged into the flake's `checks`.
+# Checks for codegen.capnp, the capnp flake's `checks`.
 { pkgs, expectFailure }:
 
 let
   inherit (pkgs.codegen) capnp;
   dep = capnp.module {
     name = "dep";
-    src = ../capnp/dep;
+    src = ./dep;
   };
   # The fixtures carry Go and Java annotations. The Go and Java presets add
   # those schemas' import paths, so `main` only needs `dep`; other uses need
   # the schemas in `deps`.
   main = capnp.module {
     name = "main";
-    src = ../capnp/main;
+    src = ./main;
     deps = [ dep ];
   };
   mainWithSchemas = capnp.module {
     name = "main";
-    src = ../capnp/main;
+    src = ./main;
     deps = [
       dep
       capnp.schemas.go
@@ -38,7 +38,7 @@ in
 {
   # Every preset runs, finds its annotation schemas without `deps`, and only
   # generates the module's own files.
-  capnp-plugin-presets = pkgs.runCommand "capnp-plugin-presets" { } ''
+  plugin-presets = pkgs.runCommand "capnp-plugin-presets" { } ''
     cd ${presets}
     for f in \
       cpp/acme/todo.capnp.h cpp/acme/todo.capnp.c++ cpp/acme/list.capnp.h \
@@ -61,12 +61,12 @@ in
   # capnpc-js and capnpc-dts typecheck their output, so they need to find the
   # capnp-es runtime, and (since capnp-es mishandles absolute imports) a module
   # whose files don't import other modules' types.
-  capnp-es-js =
+  es-js-dts =
     let
       generated = capnp.generate {
         module = capnp.module {
           name = "dep";
-          src = ../capnp/dep;
+          src = ./dep;
           deps = [
             capnp.schemas.go
             capnp.schemas.java
@@ -85,22 +85,22 @@ in
     '';
 
   # A module that imports annotation schemas checks once they're in `deps`.
-  capnp-check = capnp.check mainWithSchemas;
+  check = capnp.check mainWithSchemas;
 
-  capnp-check-detects-errors = expectFailure (capnp.check (
+  check-detects-errors = expectFailure (capnp.check (
     capnp.module {
       name = "bad";
-      src = ../capnp/bad;
+      src = ./bad;
     }
   )) "Not defined: NoSuchType";
 
   # `files` limits what's compiled and generated.
-  capnp-files =
+  files =
     let
       generated = capnp.generate {
         module = capnp.module {
           name = "main";
-          src = ../capnp/main;
+          src = ./main;
           # The schemas also import java.capnp, which no plugin here provides.
           deps = [
             dep
@@ -119,7 +119,7 @@ in
 
   # A raw plugin gets its `args` and the request on stdin, running in `out`,
   # and `importPaths` reach the compiler.
-  capnp-raw-plugin =
+  raw-plugin =
     let
       plugin = pkgs.writeShellScriptBin "capnpc-test" ''
         echo "$@" > args.txt
@@ -128,7 +128,7 @@ in
       generated = capnp.generate {
         module = capnp.module {
           name = "main";
-          src = ../capnp/main;
+          src = ./main;
           deps = [
             dep
             capnp.schemas.java
@@ -154,7 +154,7 @@ in
       touch "$out"
     '';
 
-  capnp-generate-rejects-overlapping-plugins = expectFailure (capnp.generate {
+  generate-rejects-overlapping-plugins = expectFailure (capnp.generate {
     module = mainWithSchemas;
     plugins = with capnp.plugins; [
       (ts { out = "gen"; })
@@ -162,7 +162,7 @@ in
     ];
   }) "more than one plugin wrote gen/acme/todo.ts";
 
-  capnp-eval =
+  eval =
     let
       evalMain =
         format:

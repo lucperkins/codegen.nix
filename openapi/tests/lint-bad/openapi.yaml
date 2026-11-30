@@ -1,0 +1,15 @@
+openapi: 3.0.3
+info:
+  title: Bad API
+  version: 1.0.0
+paths:
+  /todos:
+    get:
+      responses:
+        "200":
+          description: OK
+  /todos/{id}:
+    get:
+      responses:
+        "200":
+          description: OK

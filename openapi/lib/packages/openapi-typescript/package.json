@@ -1,0 +1,10 @@
+{
+  "name": "codegen-openapi-typescript",
+  "version": "7.13.0",
+  "private": true,
+  "description": "Pins openapi-typescript and its dependencies for Nix",
+  "dependencies": {
+    "openapi-typescript": "7.13.0",
+    "typescript": "5.9.3"
+  }
+}

@@ -66,12 +66,32 @@
         "url": "https://flakehub.com/f/NixOS/nixpkgs/0.1"
       }
     },
+    "openapi": {
+      "inputs": {
+        "flake-schemas": [
+          "flake-schemas"
+        ],
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "path": "./openapi",
+        "type": "path"
+      },
+      "original": {
+        "path": "./openapi",
+        "type": "path"
+      },
+      "parent": []
+    },
     "root": {
       "inputs": {
         "buf": "buf",
         "capnp": "capnp",
         "flake-schemas": "flake-schemas",
-        "nixpkgs": "nixpkgs"
+        "nixpkgs": "nixpkgs",
+        "openapi": "openapi"
       }
     }
   },

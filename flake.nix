@@ -17,6 +17,11 @@
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.flake-schemas.follows = "flake-schemas";
     };
+    openapi = {
+      url = "path:./openapi";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.flake-schemas.follows = "flake-schemas";
+    };
   };
 
   outputs =
@@ -28,6 +33,7 @@
       tools = [
         "buf"
         "capnp"
+        "openapi"
       ];
       eachTool = f: map (name: f name inputs.${name}) tools;
     in
@@ -36,7 +42,7 @@
         The `lib` output provides codegen.nix's system-independent Nix functions.
 
         `lib.mkCodegen pkgs` (also available as `pkgs.codegen` via `overlays.default`) returns codegen.nix for a given Nixpkgs, with one attribute per tool:
-        `buf` for Protobuf with buf, and `capnp` for Cap'n Proto. Each tool is also its own flake, in the subdirectory of the same name.
+        `buf` for Protobuf with buf, `capnp` for Cap'n Proto, and `openapi` for OpenAPI. Each tool is also its own flake, in the subdirectory of the same name.
       '';
 
       # Usage: codegen = inputs.codegen.lib.mkCodegen pkgs;

@@ -1,0 +1,10 @@
+type: object
+description: A todo.
+required: [id, title]
+properties:
+  id:
+    type: string
+    description: The todo's ID.
+  title:
+    type: integer
+    description: What to do.

@@ -18,14 +18,14 @@ Start all three backends and the web frontend together as a [process-compose](ht
 nix run
 ```
 
-Then open http://127.0.0.1:8080. The frontend starts once every backend answers its readiness probe.
+Then open <http://127.0.0.1:8080>. The frontend starts once every backend answers its readiness probe.
 
 | Process        | Address               |
 | -------------- | --------------------- |
-| `todos-go`     | http://127.0.0.1:8081 |
-| `todos-python` | http://127.0.0.1:8082 |
-| `todos-rust`   | http://127.0.0.1:8083 |
-| `todos-web`    | http://127.0.0.1:8080 |
+| `todos-go`     | <http://127.0.0.1:8081> |
+| `todos-python` | <http://127.0.0.1:8082> |
+| `todos-rust`   | <http://127.0.0.1:8083> |
+| `todos-web`    | <http://127.0.0.1:8080> |
 
 Each backend keeps its own list in memory, so switching backends in the page switches lists. To run one process on its own, use its name, e.g. `nix run .#todos-go`.
 

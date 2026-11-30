@@ -4,10 +4,10 @@ Schema-driven code generation tools, configured with Nix instead of their own co
 
 Each tool is its own flake, in a subdirectory of this repo:
 
-| Tool | Flake | Replaces |
-| --- | --- | --- |
-| `buf` | `github:lucperkins/codegen.nix?dir=buf` | `buf.yaml`, `buf.gen.yaml`, and `buf.lock` |
-| `capnp` | `github:lucperkins/codegen.nix?dir=capnp` | scripted `capnp compile` invocations for Cap'n Proto |
+| Tool      | Flake                                       | Replaces                                                     |
+| --------- | ------------------------------------------- | ------------------------------------------------------------ |
+| `buf`     | `github:lucperkins/codegen.nix?dir=buf`     | `buf.yaml`, `buf.gen.yaml`, and `buf.lock`                   |
+| `capnp`   | `github:lucperkins/codegen.nix?dir=capnp`   | scripted `capnp compile` invocations for Cap'n Proto         |
 | `openapi` | `github:lucperkins/codegen.nix?dir=openapi` | config files for OpenAPI generators, linters, and diff tools |
 
 Use a tool's flake to depend on just that tool, or `github:lucperkins/codegen.nix` for all of them. Either way, `lib.mkCodegen pkgs` returns one attribute per tool (`(inputs.codegen.lib.mkCodegen pkgs).buf`), and `overlays.default` adds them to `pkgs.codegen`. Each tool's overlay keeps what other tools' overlays added, so you can apply several.
@@ -69,19 +69,19 @@ You can also apply `inputs.codegen.overlays.default` to Nixpkgs and use `pkgs.co
 
 ### From buf to codegen.nix
 
-| buf                                   | codegen.nix                                                 |
-| ------------------------------------- | ----------------------------------------------------------- |
-| `buf.yaml` module entry               | `module { name; src; deps; bsrName; includes; excludes; lint; breaking; }` |
-| `buf.yaml` `plugins`, `policies`      | `module { plugins; policies; }`, with policies written as Nix |
-| `buf.yaml` `deps` + `buf.lock`        | `deps = [ (fetchBsr { module; commit; hash; }) ]`, or flake inputs |
-| `buf.gen.yaml`                        | `generate { module or inputs; plugins; managed; }`, with `plugins` presets |
-| `buf build`                           | `image { module; format; excludeImports; ... }`             |
-| `buf generate`                        | `nix run .#generate` via `syncApp`                          |
-| `buf generate && git diff --exit-code`| `checkGenerated { generated; src; }`                        |
-| `buf lint`                            | `lint module`                                               |
-| `buf breaking --against ...`          | `breaking { module; against; }` (a module or an image)      |
-| `buf format --diff --exit-code`       | `formatCheck module`                                        |
-| `buf format --write`                  | `formatApp { paths; }`                                      |
+| buf                                    | codegen.nix                                                                |
+| -------------------------------------- | -------------------------------------------------------------------------- |
+| `buf.yaml` module entry                | `module { name; src; deps; bsrName; includes; excludes; lint; breaking; }` |
+| `buf.yaml` `plugins`, `policies`       | `module { plugins; policies; }`, with policies written as Nix              |
+| `buf.yaml` `deps` + `buf.lock`         | `deps = [ (fetchBsr { module; commit; hash; }) ]`, or flake inputs         |
+| `buf.gen.yaml`                         | `generate { module or inputs; plugins; managed; }`, with `plugins` presets |
+| `buf build`                            | `image { module; format; excludeImports; ... }`                            |
+| `buf generate`                         | `nix run .#generate` via `syncApp`                                         |
+| `buf generate && git diff --exit-code` | `checkGenerated { generated; src; }`                                       |
+| `buf lint`                             | `lint module`                                                              |
+| `buf breaking --against ...`           | `breaking { module; against; }` (a module or an image)                     |
+| `buf format --diff --exit-code`        | `formatCheck module`                                                       |
+| `buf format --write`                   | `formatApp { paths; }`                                                     |
 
 Config attribute names use camelCase (`ignoreOnly`, `enumZeroValueSuffix`, `fileOption`, `includeImports`) and are converted to buf's snake_case. Values such as rule IDs and option names stay as buf spells them. Paths in `excludes`, `ignore`, and `ignoreOnly` are relative to the module's `src`.
 
@@ -113,17 +113,17 @@ Everything in a v2 `buf.gen.yaml` has a codegen.nix equivalent, except where not
 
 `plugins` has presets for common plugins. Each one fills in the plugin package and its usual options, and takes the same attributes as a raw plugin spec (`out`, `opt`, `includeImports`, `strategy`, and so on). `opt` is added to the preset's defaults.
 
-| Language | Preset | Plugin |
-| --- | --- | --- |
-| Go | `go { paths ? "source_relative"; }` | protoc-gen-go |
-| Go | `connectGo { paths ? "source_relative"; }` | protoc-gen-connect-go |
-| Go | `goGrpc { paths ? "source_relative"; }` | protoc-gen-go-grpc |
-| Python | `python`, `pyi` | protoc's built-in generators (Google's protobuf runtime) |
-| Python | `protobufPy` | protoc-gen-py (protobuf-py runtime) |
-| Python | `connectPython` | protoc-gen-connectrpc (connect-python) |
-| Rust | `buffa { packaging ? true; }` | protoc-gen-buffa, plus protoc-gen-buffa-packaging for `mod.rs` |
-| Rust | `connectRust { buffaModule; packaging ? true; }` | protoc-gen-connect-rust, plus protoc-gen-buffa-packaging |
-| JavaScript, TypeScript | `es { target ? "ts"; }` | protoc-gen-es (protobuf-es and connect-es) |
+| Language               | Preset                                           | Plugin                                                         |
+| ---------------------- | ------------------------------------------------ | -------------------------------------------------------------- |
+| Go                     | `go { paths ? "source_relative"; }`              | protoc-gen-go                                                  |
+| Go                     | `connectGo { paths ? "source_relative"; }`       | protoc-gen-connect-go                                          |
+| Go                     | `goGrpc { paths ? "source_relative"; }`          | protoc-gen-go-grpc                                             |
+| Python                 | `python`, `pyi`                                  | protoc's built-in generators (Google's protobuf runtime)       |
+| Python                 | `protobufPy`                                     | protoc-gen-py (protobuf-py runtime)                            |
+| Python                 | `connectPython`                                  | protoc-gen-connectrpc (connect-python)                         |
+| Rust                   | `buffa { packaging ? true; }`                    | protoc-gen-buffa, plus protoc-gen-buffa-packaging for `mod.rs` |
+| Rust                   | `connectRust { buffaModule; packaging ? true; }` | protoc-gen-connect-rust, plus protoc-gen-buffa-packaging       |
+| JavaScript, TypeScript | `es { target ? "ts"; }`                          | protoc-gen-es (protobuf-es and connect-es)                     |
 
 Each plugin runs in its own derivation, so changing one plugin or its options reruns only that plugin. The per-plugin results are available as `generated.plugins`, and `generate` fails if two plugins write the same file.
 
@@ -182,15 +182,15 @@ in {
 }
 ```
 
-| capnp | codegen.nix |
-| --- | --- |
-| `-I<dir>` | `deps = [ ... ]`, other modules or plain source trees |
-| `--src-prefix=<dir>` | a module's `src`: output paths are relative to it |
-| the files you pass | `files`, defaulting to every `.capnp` file under `src` |
-| `capnp compile -o<lang>:<dir>` | `generate { module; plugins; }` with `plugins` presets |
-| `capnp compile -o-` | `request { module; }`, the CodeGeneratorRequest |
-| `capnp compile` with no output | `check module` |
-| `capnp eval file.capnp name -o<format>` | `eval { module; file; name; format; }` |
+| capnp                                   | codegen.nix                                            |
+| --------------------------------------- | ------------------------------------------------------ |
+| `-I<dir>`                               | `deps = [ ... ]`, other modules or plain source trees  |
+| `--src-prefix=<dir>`                    | a module's `src`: output paths are relative to it      |
+| the files you pass                      | `files`, defaulting to every `.capnp` file under `src` |
+| `capnp compile -o<lang>:<dir>`          | `generate { module; plugins; }` with `plugins` presets |
+| `capnp compile -o-`                     | `request { module; }`, the CodeGeneratorRequest        |
+| `capnp compile` with no output          | `check module`                                         |
+| `capnp eval file.capnp name -o<format>` | `eval { module; file; name; format; }`                 |
 
 The standard import paths (`/usr/include`, `/usr/local/include`) are replaced by the module's `src`, its `deps`, and Cap'n Proto's own schemas, so `import "/capnp/c++.capnp"` and `import "/capnp/schema.capnp"` resolve without a dependency. Every file in `src` can import the others with absolute paths such as `"/acme/todo.capnp"`. Only `src`'s files are generated, not those of its dependencies.
 
@@ -198,13 +198,13 @@ The standard import paths (`/usr/include`, `/usr/local/include`) are replaced by
 
 ### Plugins
 
-| Language | Preset | Plugin |
-| --- | --- | --- |
-| C++ | `cpp` | capnpc-c++, from the same release as the compiler |
-| Rust | `rust` | capnpc-rust (capnproto-rust) |
-| Java | `java` | capnpc-java (capnproto-java) |
-| Go | `go` | capnpc-go (go-capnp) |
-| TypeScript, JavaScript | `ts`, `js`, `dts` | capnpc-ts, capnpc-js, capnpc-dts (capnp-es) |
+| Language               | Preset            | Plugin                                            |
+| ---------------------- | ----------------- | ------------------------------------------------- |
+| C++                    | `cpp`             | capnpc-c++, from the same release as the compiler |
+| Rust                   | `rust`            | capnpc-rust (capnproto-rust)                      |
+| Java                   | `java`            | capnpc-java (capnproto-java)                      |
+| Go                     | `go`              | capnpc-go (go-capnp)                              |
+| TypeScript, JavaScript | `ts`, `js`, `dts` | capnpc-ts, capnpc-js, capnpc-dts (capnp-es)       |
 
 A preset adds the import path of its plugin's annotation schema, so a schema can `import "/go.capnp"`, `"/capnp/rust.capnp"`, or `"/capnp/java.capnp"` without a dependency. To use those schemas with `check`, `eval`, or another plugin, add `c.schemas.go`, `c.schemas.rust`, or `c.schemas.java` to `deps`. A raw spec is `{ package; out; args ? [ ]; importPaths ? [ ]; }`, plus `bin` to choose a binary.
 
@@ -250,15 +250,15 @@ in {
 }
 ```
 
-| Function | Tool | Does |
-| --- | --- | --- |
-| `spec { name; src; entry ? "openapi.yaml"; }` | | A spec file, or a directory with an entry file |
-| `bundle { spec; composed ? true; format ? "yaml"; }` | vacuum | Joins a multi-file spec into one document |
-| `validate spec` | openapi-generator (swagger-parser) | Fails unless the spec is valid OpenAPI |
-| `lint { spec; ruleset; failSeverity ? "error"; hardMode ? false; }` | vacuum | Lints with a Spectral-style ruleset written in Nix |
-| `breaking { spec; against; failOn ? "ERR"; }` | oasdiff | Fails if `spec` breaks clients of `against` |
-| `changelog { spec; against; format ? "markdown"; }` | oasdiff | Writes the changes between two versions |
-| `generate { spec; generators; }` | see below | Generates code from the composed bundle |
+| Function                                                            | Tool                               | Does                                               |
+| ------------------------------------------------------------------- | ---------------------------------- | -------------------------------------------------- |
+| `spec { name; src; entry ? "openapi.yaml"; }`                       |                                    | A spec file, or a directory with an entry file     |
+| `bundle { spec; composed ? true; format ? "yaml"; }`                | vacuum                             | Joins a multi-file spec into one document          |
+| `validate spec`                                                     | openapi-generator (swagger-parser) | Fails unless the spec is valid OpenAPI             |
+| `lint { spec; ruleset; failSeverity ? "error"; hardMode ? false; }` | vacuum                             | Lints with a Spectral-style ruleset written in Nix |
+| `breaking { spec; against; failOn ? "ERR"; }`                       | oasdiff                            | Fails if `spec` breaks clients of `against`        |
+| `changelog { spec; against; format ? "markdown"; }`                 | oasdiff                            | Writes the changes between two versions            |
+| `generate { spec; generators; }`                                    | see below                          | Generates code from the composed bundle            |
 
 `generate` bundles the spec first, so every generator gets the same single document. Composed mode turns each referenced file into a named component (`schemas/todo.yaml` becomes `#/components/schemas/todo`), so generated types get proper names. Each generator runs in its own derivation. `syncApp` and `checkGenerated` work as they do for buf.
 
@@ -266,12 +266,12 @@ in {
 
 ### Generators
 
-| Preset | Tool | Replaces |
-| --- | --- | --- |
+| Preset                                                                                              | Tool                                                                  | Replaces                                                                          |
+| --------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
 | `openapiGenerator { generator; additionalProperties; globalProperties; typeMappings; ignore; ... }` | openapi-generator, with 50+ generators (`openapi-generator-cli list`) | its config file, `--global-property` and friends, and `.openapi-generator-ignore` |
-| `oapiCodegen { package; generate; outputFile; outputOptions; compatibility; importMapping; }` | oapi-codegen (Go types, clients, and servers) | `oapi-codegen.yaml` |
-| `pythonClient { config; meta; }` | openapi-python-client | its config file |
-| `openapiTypescript { outputFile ? "schema.d.ts"; args; }` | openapi-typescript (for openapi-fetch) | command-line flags |
+| `oapiCodegen { package; generate; outputFile; outputOptions; compatibility; importMapping; }`       | oapi-codegen (Go types, clients, and servers)                         | `oapi-codegen.yaml`                                                               |
+| `pythonClient { config; meta; }`                                                                    | openapi-python-client                                                 | its config file                                                                   |
+| `openapiTypescript { outputFile ? "schema.d.ts"; args; }`                                           | openapi-typescript (for openapi-fetch)                                | command-line flags                                                                |
 
 Attribute names are camelCase and are converted to the case each tool expects: kebab-case for oapi-codegen and snake_case for openapi-python-client. openapi-generator's `additionalProperties` are passed as the generator spells them. A raw generator is `{ out; script; packages ? [ ]; }`, where `script` is a shell snippet that turns `"$spec"` (the bundled spec) into files under `"$dest"`.
 

@@ -1,4 +1,4 @@
-// A TodoService backend in Go, using connect-go and the code nuf generates
+// A TodoService backend in Go, using connect-go and the code codegen.nix generates
 // into ./gen.
 package main
 

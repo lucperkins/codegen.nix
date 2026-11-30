@@ -1,5 +1,5 @@
 # protoc plugins that aren't in Nixpkgs, pinned and built from source or
-# published artifacts. nuf's plugin presets use these alongside the plugins
+# published artifacts. codegen.nix's plugin presets use these alongside the plugins
 # Nixpkgs already has.
 { pkgs }:
 

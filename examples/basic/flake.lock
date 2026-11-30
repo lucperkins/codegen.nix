@@ -1,5 +1,22 @@
 {
   "nodes": {
+    "codegen": {
+      "inputs": {
+        "flake-schemas": "flake-schemas",
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "path": "../..",
+        "type": "path"
+      },
+      "original": {
+        "path": "../..",
+        "type": "path"
+      },
+      "parent": []
+    },
     "flake-schemas": {
       "locked": {
         "lastModified": 1780327564,
@@ -56,28 +73,11 @@
         "url": "https://flakehub.com/f/NixOS/nixpkgs/0.1"
       }
     },
-    "nuf": {
-      "inputs": {
-        "flake-schemas": "flake-schemas_2",
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "path": "../..",
-        "type": "path"
-      },
-      "original": {
-        "path": "../..",
-        "type": "path"
-      },
-      "parent": []
-    },
     "root": {
       "inputs": {
-        "flake-schemas": "flake-schemas",
+        "codegen": "codegen",
+        "flake-schemas": "flake-schemas_2",
         "nixpkgs": "nixpkgs",
-        "nuf": "nuf",
         "up": "up"
       }
     },

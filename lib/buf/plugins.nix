@@ -5,8 +5,8 @@
 # `generate` flattens the list, so presets and raw specs mix freely:
 #
 #   plugins = [
-#     (nuf.plugins.go { out = "gen/go"; })
-#     (nuf.plugins.connectGo { out = "gen/go"; })
+#     (codegen.buf.plugins.go { out = "gen/go"; })
+#     (codegen.buf.plugins.connectGo { out = "gen/go"; })
 #     { package = pkgs.protoc-gen-foo; out = "gen/foo"; }
 #   ];
 #

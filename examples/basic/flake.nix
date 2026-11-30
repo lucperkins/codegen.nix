@@ -1,10 +1,10 @@
 {
-  description = "A nuf example: a TODO service in Go, Python, and Rust, plus a TypeScript web frontend, all from one Protobuf schema";
+  description = "A codegen.nix example: a TODO service in Go, Python, and Rust, plus a TypeScript web frontend, all from one Protobuf schema";
 
   inputs = {
     nixpkgs.url = "https://flakehub.com/f/NixOS/nixpkgs/0.1";
-    # Outside this repo, use e.g. "github:lucperkins/nuf".
-    nuf = {
+    # Outside this repo, use e.g. "github:lucperkins/codegen.nix".
+    codegen = {
       url = "path:../..";
       inputs.nixpkgs.follows = "nixpkgs";
     };
@@ -33,8 +33,8 @@
             pkgs = import inputs.nixpkgs {
               inherit system;
               overlays = [
-                # Adds `pkgs.nuf`.
-                inputs.nuf.overlays.default
+                # Adds `pkgs.codegen`.
+                inputs.codegen.overlays.default
                 # Adds `pkgs.lib.mkProcessTree`.
                 inputs.up.overlays.default
               ];
@@ -42,7 +42,7 @@
           }
         );
 
-      # This flake lives in a subdirectory of the nuf repo, so the apps that
+      # This flake lives in a subdirectory of the codegen.nix repo, so the apps that
       # write to the working tree need to know where it is. Omit at a repo root.
       subdir = "examples/basic";
 
@@ -51,7 +51,7 @@
         let
           # buf.yaml (dependency module). In a real project this would often be
           # a flake input, e.g. `src = inputs.googleapis;`, pinned by flake.lock.
-          common = pkgs.nuf.module {
+          common = pkgs.codegen.buf.module {
             name = "acme-common";
             src = ./common;
           };
@@ -59,14 +59,14 @@
           # A buf.yaml dependency on the Buf Schema Registry, plus its buf.lock
           # pin. To update it, set `hash = pkgs.lib.fakeHash;`, change
           # `commit`, build, and copy the hash from the error.
-          googleapis = pkgs.nuf.fetchBsr {
+          googleapis = pkgs.codegen.buf.fetchBsr {
             module = "buf.build/googleapis/googleapis";
             commit = "8ac61b9e502343289c8c42b17aa5b245";
             hash = "sha256-cZ9d9pqFhfuaDB1NszBcr5HEKNGy0fp/B/VLz9B03Sw=";
           };
 
           # buf.yaml (this module)
-          todo = pkgs.nuf.module {
+          todo = pkgs.codegen.buf.module {
             name = "acme-todo";
             src = ./proto;
             deps = [
@@ -81,7 +81,7 @@
           # that uses it. `includeImports` also generates the dependencies the
           # schema imports (`acme-common` and `google/type/date.proto`), which
           # the services need in order to compile.
-          generated = pkgs.nuf.generate {
+          generated = pkgs.codegen.buf.generate {
             module = todo;
             managed = {
               enabled = true;
@@ -92,7 +92,7 @@
                 }
               ];
             };
-            plugins = with pkgs.nuf.plugins; [
+            plugins = with pkgs.codegen.buf.plugins; [
               # Go: messages and Connect handlers.
               (go {
                 out = "services/go/gen";
@@ -220,7 +220,7 @@
         p.services
         // {
           # `buf build`
-          image = pkgs.nuf.image { module = p.todo; };
+          image = pkgs.codegen.buf.image { module = p.todo; };
           inherit (p) generated;
         }
       );
@@ -237,7 +237,7 @@
           # `buf generate`: nix run .#generate
           generate = app (
             pkgs.lib.getExe (
-              pkgs.nuf.syncApp {
+              pkgs.codegen.buf.syncApp {
                 inherit (p) generated;
                 inherit subdir;
               }
@@ -253,15 +253,15 @@
           p = project pkgs;
         in
         {
-          lint = pkgs.nuf.lint p.todo;
-          format = pkgs.nuf.formatCheck p.todo;
+          lint = pkgs.codegen.buf.lint p.todo;
+          format = pkgs.codegen.buf.formatCheck p.todo;
           # In a real project, check against your main branch, e.g.
-          # against = pkgs.nuf.module { name = "acme-todo"; src = "${inputs.main}/proto"; };
-          breaking = pkgs.nuf.breaking {
+          # against = pkgs.codegen.buf.module { name = "acme-todo"; src = "${inputs.main}/proto"; };
+          breaking = pkgs.codegen.buf.breaking {
             module = p.todo;
             against = p.todo;
           };
-          generated = pkgs.nuf.checkGenerated {
+          generated = pkgs.codegen.buf.checkGenerated {
             inherit (p) generated;
             src = inputs.self;
           };
@@ -272,7 +272,7 @@
       # `buf format --write`: nix fmt
       formatter = forEachSupportedSystem (
         { pkgs, ... }:
-        pkgs.nuf.formatApp {
+        pkgs.codegen.buf.formatApp {
           paths = [
             "proto"
             "common"

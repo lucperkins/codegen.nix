@@ -1,4 +1,4 @@
-//! A TodoService backend in Rust, using connect-rust and the code nuf
+//! A TodoService backend in Rust, using connect-rust and the code codegen.nix
 //! generates into ./gen.
 
 #[path = "gen/connect/mod.rs"]

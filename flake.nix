@@ -1,5 +1,5 @@
 {
-  description = "nuf: replace buf.yaml, buf.gen.yaml, and buf.lock with Nix";
+  description = "codegen.nix: schema-driven code generation tools, configured with Nix";
 
   inputs = {
     nixpkgs.url = "https://flakehub.com/f/NixOS/nixpkgs/0.1";
@@ -41,17 +41,18 @@
         lib = {
           version = 1;
           doc = ''
-            The `lib` output provides nuf's system-independent Nix functions.
+            The `lib` output provides codegen.nix's system-independent Nix functions.
 
-            `lib.mkNuf pkgs` (also available as `pkgs.nuf` via `overlays.default`) returns the nuf API for a given Nixpkgs: `module`, `fetchBsr`, `image`,
-            `generate`, `plugins` (presets for Go, Python, Rust, and JavaScript), `lint`, `breaking`, `formatCheck`, `formatApp`, `syncApp`, and
-            `checkGenerated`. Together they replace `buf.yaml`, `buf.gen.yaml`, and `buf.lock`.
+            `lib.mkCodegen pkgs` (also available as `pkgs.codegen` via `overlays.default`) returns codegen.nix for a given Nixpkgs, with one attribute per tool.
+
+            `buf` replaces `buf.yaml`, `buf.gen.yaml`, and `buf.lock` with `module`, `fetchBsr`, `image`, `generate`, `plugins` (presets for Go, Python, Rust, and JavaScript),
+            `lint`, `breaking`, `formatCheck`, `formatApp`, `syncApp`, and `checkGenerated`.
           '';
           inventory =
             output:
             let
               descriptions = {
-                mkNuf = "Instantiate the nuf API for a Nixpkgs package set";
+                mkCodegen = "Instantiate codegen.nix for a Nixpkgs package set";
               };
             in
             {
@@ -64,16 +65,16 @@
         };
       };
 
-      # Usage: nuf = inputs.nuf.lib.mkNuf pkgs;
-      lib.mkNuf = pkgs: import ./lib { inherit pkgs; };
+      # Usage: codegen = inputs.codegen.lib.mkCodegen pkgs;
+      lib.mkCodegen = pkgs: import ./lib { inherit pkgs; };
 
-      # Adds `pkgs.nuf`, the nuf API for the final package set.
-      overlays.default = final: prev: { nuf = inputs.self.lib.mkNuf final; };
+      # Adds `pkgs.codegen` for the final package set.
+      overlays.default = final: prev: { codegen = inputs.self.lib.mkCodegen final; };
 
       checks = forEachSupportedSystem (
         { pkgs, ... }:
         let
-          inherit (pkgs) nuf;
+          inherit (pkgs.codegen) buf;
           expectFailure =
             drv: pattern:
             pkgs.runCommand "${drv.name}-fails" { failed = pkgs.testers.testBuildFailure drv; } ''
@@ -81,7 +82,7 @@
               touch "$out"
             '';
           # buf.yaml `deps: [buf.build/bufbuild/protovalidate]` plus its buf.lock pin.
-          protovalidate = nuf.fetchBsr {
+          protovalidate = buf.fetchBsr {
             module = "buf.build/bufbuild/protovalidate";
             commit = "8b6f5f822174457fa6478179e6bb3a88";
             hash = "sha256-huCdLnb3SqZ0qHIYUFVXi9Nyn1pQiiYLgJHHbh2lGBY=";
@@ -90,28 +91,28 @@
           timestampPlugin = pkgs.callPackage ./tests/nix/buf-plugin-timestamp-suffix.nix { };
           timestampModule =
             args:
-            nuf.module (
+            buf.module (
               {
                 name = "timestamp";
                 src = ./tests/timestamp;
               }
               // args
             );
-          breakingBefore = nuf.module {
+          breakingBefore = buf.module {
             name = "thing";
             src = ./tests/breaking/before;
           };
-          generateMain = nuf.module {
+          generateMain = buf.module {
             name = "main";
             src = ./tests/generate/main;
             deps = [
-              (nuf.module {
+              (buf.module {
                 name = "dep";
                 src = ./tests/generate/dep;
               })
             ];
           };
-          generated = nuf.generate {
+          generated = buf.generate {
             module = generateMain;
             managed = {
               enabled = true;
@@ -134,8 +135,8 @@
               }
             ];
           };
-          # Every preset in `nuf.plugins`, in one generate call.
-          presets = nuf.generate {
+          # Every preset in `buf.plugins`, in one generate call.
+          presets = buf.generate {
             module = generateMain;
             managed = {
               enabled = true;
@@ -146,7 +147,7 @@
                 }
               ];
             };
-            plugins = with nuf.plugins; [
+            plugins = with buf.plugins; [
               (go { out = "go"; })
               (connectGo { out = "go"; })
               (goGrpc { out = "go"; })
@@ -190,10 +191,10 @@
             grep -q 'export const MainService' es/main/v1/main_pb.ts
             touch "$out"
           '';
-          image-builds = nuf.image { module = generateMain; };
+          image-builds = buf.image { module = generateMain; };
 
-          bsr-dependency = nuf.lint (
-            nuf.module {
+          bsr-dependency = buf.lint (
+            buf.module {
               name = "bsr";
               src = ./tests/bsr;
               deps = [ protovalidate ];
@@ -211,19 +212,19 @@
             touch "$out"
           '';
 
-          lint-detects-violations = expectFailure (nuf.lint (
-            nuf.module {
+          lint-detects-violations = expectFailure (buf.lint (
+            buf.module {
               name = "lint-bad";
               src = ./tests/lint-bad;
               lint.use = [ "STANDARD" ];
             }
           )) "should be PascalCase";
 
-          generate-rejects-overlapping-plugins = expectFailure (nuf.generate {
+          generate-rejects-overlapping-plugins = expectFailure (buf.generate {
             module = generateMain;
             plugins = [
-              (nuf.plugins.python { out = "gen"; })
-              (nuf.plugins.python {
+              (buf.plugins.python { out = "gen"; })
+              (buf.plugins.python {
                 out = "gen";
                 opt = [ "pyi_out" ];
               })
@@ -231,8 +232,8 @@
           }) "more than one plugin wrote gen/main/v1/main_pb2.py";
 
           # Paths in `ignore`, `ignoreOnly`, and `excludes` are relative to `src`.
-          lint-ignore-paths = nuf.lint (
-            nuf.module {
+          lint-ignore-paths = buf.lint (
+            buf.module {
               name = "lint-bad";
               src = ./tests/lint-bad;
               lint = {
@@ -241,8 +242,8 @@
               };
             }
           );
-          lint-ignore-only-paths = nuf.lint (
-            nuf.module {
+          lint-ignore-only-paths = buf.lint (
+            buf.module {
               name = "lint-bad";
               src = ./tests/lint-bad;
               lint = {
@@ -254,8 +255,8 @@
               };
             }
           );
-          excludes-paths = nuf.image {
-            module = nuf.module {
+          excludes-paths = buf.image {
+            module = buf.module {
               name = "generate-main";
               src = ./tests/generate;
               excludes = [ "main" ];
@@ -265,9 +266,9 @@
           # `includes` limits the module, and `bsrName` names it in the image.
           includes-and-bsr-name =
             let
-              image = nuf.image {
+              image = buf.image {
                 format = "json";
-                module = nuf.module {
+                module = buf.module {
                   name = "generate";
                   src = ./tests/generate;
                   includes = [ "dep" ];
@@ -282,11 +283,11 @@
             '';
 
           # Check plugins add rules, configured with their options.
-          check-plugin-detects-violations = expectFailure (nuf.lint (timestampModule {
+          check-plugin-detects-violations = expectFailure (buf.lint (timestampModule {
             lint.use = [ "TIMESTAMP_SUFFIX" ];
             plugins = [ { package = timestampPlugin; } ];
           })) ''must end in "_time"'';
-          check-plugin-options = nuf.lint (timestampModule {
+          check-plugin-options = buf.lint (timestampModule {
             lint.use = [ "TIMESTAMP_SUFFIX" ];
             plugins = [
               {
@@ -297,7 +298,7 @@
           });
 
           # Policies apply their own rules, minus their `ignore` paths.
-          policy-detects-violations = expectFailure (nuf.lint (timestampModule {
+          policy-detects-violations = expectFailure (buf.lint (timestampModule {
             policies = [
               {
                 lint.use = [ "TIMESTAMP_SUFFIX" ];
@@ -305,7 +306,7 @@
               }
             ];
           })) ''must end in "_time"'';
-          policy-ignore = nuf.lint (timestampModule {
+          policy-ignore = buf.lint (timestampModule {
             policies = [
               {
                 lint.use = [ "TIMESTAMP_SUFFIX" ];
@@ -318,11 +319,11 @@
           # Every kind of input and filter, plus a plugin binary with arguments.
           generate-inputs =
             let
-              inputsModule = nuf.module {
+              inputsModule = buf.module {
                 name = "inputs";
                 src = ./tests/inputs;
               };
-              generated = nuf.generate {
+              generated = buf.generate {
                 inputs = [
                   {
                     module = inputsModule;
@@ -337,8 +338,8 @@
                     protoFile = "main/v1/main.proto";
                   }
                   {
-                    image = nuf.image {
-                      module = nuf.module {
+                    image = buf.image {
+                      module = buf.module {
                         name = "dep";
                         src = ./tests/generate/dep;
                       };
@@ -346,7 +347,7 @@
                   }
                 ];
                 plugins = [
-                  (nuf.plugins.python { out = "python"; })
+                  (buf.plugins.python { out = "python"; })
                   {
                     bin = pkgs.lib.getExe pkgs.bash;
                     args = [
@@ -375,12 +376,12 @@
           # rules match `bsrName`.
           generate-managed-rules =
             let
-              generated = nuf.generate {
-                module = nuf.module {
+              generated = buf.generate {
+                module = buf.module {
                   name = "main";
                   src = ./tests/generate/main;
                   deps = [
-                    (nuf.module {
+                    (buf.module {
                       name = "dep";
                       src = ./tests/generate/dep;
                       bsrName = "buf.build/acme/dep";
@@ -422,7 +423,7 @@
           generate-rejects-remote-plugins =
             assert
               !(builtins.tryEval
-                (nuf.generate {
+                (buf.generate {
                   module = generateMain;
                   plugins = [
                     {
@@ -434,23 +435,23 @@
               ).success;
             pkgs.runCommand "generate-rejects-remote-plugins" { } "touch $out";
 
-          breaking-detects-changes = expectFailure (nuf.breaking {
-            module = nuf.module {
+          breaking-detects-changes = expectFailure (buf.breaking {
+            module = buf.module {
               name = "thing";
               src = ./tests/breaking/after;
             };
             against = breakingBefore;
           }) "changed type";
 
-          breaking-accepts-image = nuf.breaking {
+          breaking-accepts-image = buf.breaking {
             module = breakingBefore;
-            against = nuf.image { module = breakingBefore; };
+            against = buf.image { module = breakingBefore; };
           };
         }
       );
 
-      # protoc plugins that nuf's presets use but Nixpkgs doesn't have.
-      packages = forEachSupportedSystem ({ pkgs, ... }: pkgs.nuf.packages);
+      # protoc plugins that the buf presets use but Nixpkgs doesn't have.
+      packages = forEachSupportedSystem ({ pkgs, ... }: pkgs.codegen.buf.packages);
 
       formatter = forEachSupportedSystem ({ pkgs, ... }: pkgs.nixfmt);
     };

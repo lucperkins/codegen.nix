@@ -1,23 +1,29 @@
-# nuf
+# codegen.nix
 
-Replace `buf.yaml`, `buf.gen.yaml`, and `buf.lock` with Nix.
+Schema-driven code generation tools, configured with Nix instead of their own config files.
 
-nuf turns plain Nix values into buf v2 configuration inside the build sandbox, so no buf config files live in your repo. Builds, code generation, linting, breaking-change detection, and format checks are all ordinary derivations. Dependencies come from flake inputs or the Buf Schema Registry (BSR), pinned in Nix instead of `buf.lock`.
+Each tool has its own attribute. So far there's one:
 
-## Usage
+- `buf`: replaces `buf.yaml`, `buf.gen.yaml`, and `buf.lock`.
+
+## buf
+
+codegen.nix turns plain Nix values into buf v2 configuration inside the build sandbox, so no buf config files live in your repo. Builds, code generation, linting, breaking-change detection, and format checks are all ordinary derivations. Dependencies come from flake inputs or the Buf Schema Registry (BSR), pinned in Nix instead of `buf.lock`.
+
+### Usage
 
 ```nix
 {
   inputs = {
     nixpkgs.url = "https://flakehub.com/f/NixOS/nixpkgs/0.1";
-    nuf.url = "github:lucperkins/nuf";
+    codegen.url = "github:lucperkins/codegen.nix";
     googleapis = { url = "github:googleapis/googleapis"; flake = false; };
   };
 
   outputs = inputs:
     let
       pkgs = inputs.nixpkgs.legacyPackages.aarch64-darwin;
-      n = inputs.nuf.lib.mkNuf pkgs;
+      n = (inputs.codegen.lib.mkCodegen pkgs).buf;
 
       api = n.module {
         name = "acme";
@@ -51,13 +57,13 @@ nuf turns plain Nix values into buf v2 configuration inside the build sandbox, s
 }
 ```
 
-You can also apply `inputs.nuf.overlays.default` to Nixpkgs and use `pkgs.nuf` in place of `inputs.nuf.lib.mkNuf pkgs`.
+You can also apply `inputs.codegen.overlays.default` to Nixpkgs and use `pkgs.codegen.buf` in place of `(inputs.codegen.lib.mkCodegen pkgs).buf`.
 
 [`examples/basic`](./examples/basic) is a complete, standalone example flake: a TODO service implemented in Go, Python, and Rust, plus a TypeScript frontend, all generated from one schema. It uses the presets for every language, including [buffa](https://github.com/anthropics/buffa) for Rust.
 
-## From buf to nuf
+### From buf to codegen.nix
 
-| buf                                   | nuf                                                         |
+| buf                                   | codegen.nix                                                 |
 | ------------------------------------- | ----------------------------------------------------------- |
 | `buf.yaml` module entry               | `module { name; src; deps; bsrName; includes; excludes; lint; breaking; }` |
 | `buf.yaml` `plugins`, `policies`      | `module { plugins; policies; }`, with policies written as Nix |
@@ -75,20 +81,20 @@ Config attribute names use camelCase (`ignoreOnly`, `enumZeroValueSuffix`, `file
 
 `syncApp` and `formatApp` write relative to the git root. If your flake lives in a subdirectory of its repo, pass `subdir = "path/to/flake";`.
 
-## buf.yaml coverage
+### buf.yaml coverage
 
-Everything in a v2 `buf.yaml` has a nuf equivalent, except where noted:
+Everything in a v2 `buf.yaml` has a codegen.nix equivalent, except where noted:
 
-- Module entries: `path` (managed by nuf), `name` (`bsrName`), `includes`, `excludes`, and module-level `lint` and `breaking` with every option.
+- Module entries: `path` (managed by codegen.nix), `name` (`bsrName`), `includes`, `excludes`, and module-level `lint` and `breaking` with every option.
 - `deps` and `buf.lock`: `deps`, with `fetchBsr` for BSR modules.
 - Check `plugins`: `{ package; args; options; }`, or `bin` for a binary or `.wasm` file. Their rules go in `lint.use` and `breaking.use` as usual.
 - `policies`: each one is a `buf.policy.yaml` written as Nix (`name`, `lint`, `breaking`, `plugins`), plus the `ignore` and `ignoreOnly` that apply it.
-- Top-level `lint` and `breaking`: a nuf module is its own workspace, so its own `lint` and `breaking` cover these.
+- Top-level `lint` and `breaking`: each module is its own workspace, so its own `lint` and `breaking` cover these.
 - Not supported: remote BSR check plugins and remote policies. buf fetches them when it runs, so a build can't pin them.
 
-## buf.gen.yaml coverage
+### buf.gen.yaml coverage
 
-Everything in a v2 `buf.gen.yaml` has a nuf equivalent, except where noted:
+Everything in a v2 `buf.gen.yaml` has a codegen.nix equivalent, except where noted:
 
 - `plugins`: `local` (`package` or `bin`, plus `args`), `protoc_builtin` (`protocBuiltin`, with protoc from Nixpkgs), `out`, `opt`, `strategy`, `include_imports`, `include_wkt`, `types`, and `exclude_types`.
 - `managed`: `enabled`, `disable`, and `override`, with every rule key. `path` values are relative to the module's `src`, and `module` values match a module's `bsrName`. `fetchBsr` sets that name for you.
@@ -97,7 +103,7 @@ Everything in a v2 `buf.gen.yaml` has a nuf equivalent, except where noted:
 - `git_repo`, `tarball`, and `zip_archive` inputs: fetch the source with a Nix fetcher and wrap it in a `module`. It gets pinned in `flake.lock` or by hash, and cached.
 - Not supported: `remote` plugins. They run on the BSR, so their output can't be pinned or reproduced. `generate` rejects them with an error.
 
-## Plugins
+### Plugins
 
 `plugins` has presets for common plugins. Each one fills in the plugin package and its usual options, and takes the same attributes as a raw plugin spec (`out`, `opt`, `includeImports`, `strategy`, and so on). `opt` is added to the preset's defaults.
 
@@ -115,9 +121,9 @@ Everything in a v2 `buf.gen.yaml` has a nuf equivalent, except where noted:
 
 Each plugin runs in its own derivation, so changing one plugin or its options reruns only that plugin. The per-plugin results are available as `generated.plugins`, and `generate` fails if two plugins write the same file.
 
-Plugins that Nixpkgs doesn't have are built by nuf and exposed as `packages` (for example `nix build github:lucperkins/nuf#protoc-gen-buffa`). Any other plugin works as a raw spec: `{ package = pkgs.protoc-gen-foo; out = "gen/foo"; }`, or `{ protocBuiltin = "cpp"; out = "gen/cpp"; }` for one built into protoc. Presets and raw specs can be mixed in one list.
+Plugins that Nixpkgs doesn't have are built by codegen.nix and exposed as `packages` (for example `nix build github:lucperkins/codegen.nix#protoc-gen-buffa`). Any other plugin works as a raw spec: `{ package = pkgs.protoc-gen-foo; out = "gen/foo"; }`, or `{ protocBuiltin = "cpp"; out = "gen/cpp"; }` for one built into protoc. Presets and raw specs can be mixed in one list.
 
-## Dependencies from the Buf Schema Registry
+### Dependencies from the Buf Schema Registry
 
 `fetchBsr` replaces a `deps` entry and its `buf.lock` pin. It runs `buf export` in a fixed-output derivation, so the commit and hash live in your Nix code:
 
@@ -133,7 +139,7 @@ api = n.module { name = "acme"; src = ./proto; deps = [ protovalidate ]; };
 
 To add or update a dependency, set `hash = pkgs.lib.fakeHash;`, build, and copy the hash from the error. A BSR module's own dependencies aren't fetched for you: fetch each one and pass it as that module's `deps`. Only public modules work, because the build has no `BUF_TOKEN`.
 
-## Breaking changes against main
+### Breaking changes against main
 
 To check for breaking changes against your main branch, add the branch as a flake input (`inputs.main = { url = "github:you/repo/main"; flake = false; };`) and pass `against = n.module { name = "acme"; src = "${main}/proto"; };`.
 

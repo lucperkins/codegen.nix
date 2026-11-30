@@ -27,7 +27,7 @@ rustPlatform.buildRustPackage rec {
   ];
 
   # The workspace test suite needs protoc, buf, and network-free fixtures that
-  # aren't worth wiring up here; nuf's checks exercise the plugins instead.
+  # aren't worth wiring up here; codegen.nix's checks exercise the plugins instead.
   doCheck = false;
 
   meta = {

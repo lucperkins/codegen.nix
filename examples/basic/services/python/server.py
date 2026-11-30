@@ -1,4 +1,4 @@
-"""A TodoService backend in Python, using connect-python and the code nuf
+"""A TodoService backend in Python, using connect-python and the code codegen.nix
 generates into ./gen."""
 
 import os

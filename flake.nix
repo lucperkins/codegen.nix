@@ -47,6 +47,9 @@
 
             `buf` replaces `buf.yaml`, `buf.gen.yaml`, and `buf.lock` with `module`, `fetchBsr`, `image`, `generate`, `plugins` (presets for Go, Python, Rust, and JavaScript),
             `lint`, `breaking`, `formatCheck`, `formatApp`, `syncApp`, and `checkGenerated`.
+
+            `capnp` replaces scripted `capnp compile` invocations with `module`, `request`, `generate`, `plugins` (presets for C++, Rust, Java, Go, and TypeScript),
+            `schemas`, `check`, `eval`, `syncApp`, and `checkGenerated`.
           '';
           inventory =
             output:
@@ -448,10 +451,13 @@
             against = buf.image { module = breakingBefore; };
           };
         }
+        // import ./tests/nix/capnp.nix { inherit pkgs expectFailure; }
       );
 
-      # protoc plugins that the buf presets use but Nixpkgs doesn't have.
-      packages = forEachSupportedSystem ({ pkgs, ... }: pkgs.codegen.buf.packages);
+      # Plugins that the presets use but Nixpkgs doesn't have.
+      packages = forEachSupportedSystem (
+        { pkgs, ... }: pkgs.codegen.buf.packages // pkgs.codegen.capnp.packages
+      );
 
       formatter = forEachSupportedSystem ({ pkgs, ... }: pkgs.nixfmt);
     };

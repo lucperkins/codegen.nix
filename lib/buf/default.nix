@@ -15,6 +15,8 @@ let
   # protoc plugins that aren't in Nixpkgs, and presets for every plugin.
   packages = import ./packages { inherit pkgs; };
   plugins = import ./plugins.nix { inherit pkgs lib packages; };
+  common = import ../common.nix { inherit pkgs lib; };
+  inherit (common) sanitize depClosure;
 
   # --- helpers -------------------------------------------------------------
 
@@ -42,9 +44,6 @@ let
 
   json = builtins.toJSON;
 
-  # A path inside the generated workspace that is safe for any module name.
-  sanitize = lib.replaceStrings [ "/" ":" "@" " " ] [ "_" "_" "_" "_" ];
-
   # Only copy .proto files from local paths so that unrelated edits elsewhere in
   # the repo don't trigger rebuilds. Store paths (e.g. flake inputs) are used as is.
   protoSource =
@@ -69,24 +68,6 @@ let
         name = if builtins.isPath x then baseNameOf x else (x.name or (baseNameOf (toString x)));
         src = x;
       };
-
-  # Transitive dependencies of a module, deduplicated by name.
-  depClosure =
-    m:
-    map (x: x.mod) (
-      builtins.genericClosure {
-        startSet = map (d: {
-          key = d.name;
-          mod = d;
-        }) m.deps;
-        operator =
-          x:
-          map (d: {
-            key = d.name;
-            mod = d;
-          }) x.mod.deps;
-      }
-    );
 
   mainPath = m: sanitize m.name;
   depPath = d: "_deps/${sanitize d.name}";
@@ -539,27 +520,13 @@ let
           '';
       perPlugin = map runPlugin specs;
     in
-    # Merge the plugins' outputs, failing if two plugins write the same file.
-    pkgs.runCommand baseName
-      {
-        passthru = {
-          outs = lib.unique (map (p: p.out) specs);
-          plugins = perPlugin;
-          template = templateFor (map pluginEntry specs);
-        };
-      }
-      ''
-        mkdir -p "$out"
-        for dir in ${lib.escapeShellArgs perPlugin}; do
-          (cd "$dir" && find . -type f) | while read -r file; do
-            if [ -e "$out/$file" ]; then
-              echo "codegen.buf.generate: more than one plugin wrote ''${file#./}" >&2
-              exit 1
-            fi
-          done || exit 1
-          cp -R --no-preserve=mode "$dir/." "$out/"
-        done
-      '';
+    common.mergeOutputs {
+      tool = "buf";
+      name = baseName;
+      parts = perPlugin;
+      outs = map (p: p.out) specs;
+      passthru.template = templateFor (map pluginEntry specs);
+    };
 
   # Check derivation running `buf lint` with the module's `lint` config.
   lint =
@@ -621,52 +588,14 @@ let
       '';
     };
 
-  # A program that copies the output of `generate` into the working tree,
-  # replacing each plugin's `out` directory (unless `clean = false`). Each `out`
-  # is relative to the git root plus `subdir` (set `subdir` when the flake lives
-  # in a subdirectory of its repo).
-  syncApp =
-    {
-      generated,
-      clean ? true,
-      subdir ? "",
-    }:
-    pkgs.writeShellApplication {
-      name = "codegen-buf-sync";
-      runtimeInputs = [ pkgs.git ];
-      text = ''
-        root="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"${
-          lib.optionalString (subdir != "") "/${subdir}"
-        }
-        ${lib.concatMapStrings (out: ''
-          dest="$root/${out}"
-          ${lib.optionalString (clean && out != "." && out != "") ''rm -rf "$dest"''}
-          mkdir -p "$dest"
-          cp -R ${generated}/${out}/. "$dest/"
-          chmod -R u+w "$dest"
-          echo "codegen: wrote ${out}"
-        '') generated.outs}
-      '';
-    };
+  # A program that copies the output of `generate` into the working tree; see
+  # ../common.nix.
+  syncApp = common.syncApp "buf";
 
   # Check derivation that fails if the generated code committed under `src`
   # differs from what `generate` produces. The CI equivalent of
   # `buf generate && git diff --exit-code`.
-  checkGenerated =
-    { generated, src }:
-    pkgs.runCommand "codegen-buf-check-generated" { nativeBuildInputs = [ pkgs.diffutils ]; } ''
-      status=0
-      ${lib.concatMapStrings (out: ''
-        if ! diff -ruN ${src}/${out} ${generated}/${out}; then
-          status=1
-        fi
-      '') generated.outs}
-      if [ "$status" -ne 0 ]; then
-        echo "codegen: generated code is out of date; run the sync app and commit the result" >&2
-        exit 1
-      fi
-      touch "$out"
-    '';
+  checkGenerated = common.checkGenerated "buf";
 
 in
 {

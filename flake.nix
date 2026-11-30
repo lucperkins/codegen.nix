@@ -219,6 +219,38 @@
             ];
           }) "more than one plugin wrote gen/main/v1/main_pb2.py";
 
+          # Paths in `ignore`, `ignoreOnly`, and `excludes` are relative to `src`.
+          lint-ignore-paths = nuf.lint (
+            nuf.module {
+              name = "lint-bad";
+              src = ./tests/lint-bad;
+              lint = {
+                use = [ "STANDARD" ];
+                ignore = [ "acme/v1/bad.proto" ];
+              };
+            }
+          );
+          lint-ignore-only-paths = nuf.lint (
+            nuf.module {
+              name = "lint-bad";
+              src = ./tests/lint-bad;
+              lint = {
+                use = [ "STANDARD" ];
+                ignoreOnly = {
+                  MESSAGE_PASCAL_CASE = [ "acme" ];
+                  FIELD_LOWER_SNAKE_CASE = [ "acme" ];
+                };
+              };
+            }
+          );
+          excludes-paths = nuf.image {
+            module = nuf.module {
+              name = "generate-main";
+              src = ./tests/generate;
+              excludes = [ "main" ];
+            };
+          };
+
           breaking-detects-changes = expectFailure (nuf.breaking {
             module = nuf.module {
               name = "thing";

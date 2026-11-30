@@ -102,19 +102,33 @@ let
     m:
     let
       deps = depClosure m;
+      # buf v2 resolves `excludes` and lint/breaking `ignore` paths against
+      # the workspace root, but users write them relative to the module's
+      # `src`, so prefix them with the module's directory in the workspace.
+      under = path: p: if p == "." || p == "" then path else "${path}/${lib.removePrefix "./" p}";
+      checkConfig =
+        path: cfg:
+        let
+          c = snakeTopKeys cfg;
+        in
+        c
+        // lib.optionalAttrs (c ? ignore) { ignore = map (under path) c.ignore; }
+        // lib.optionalAttrs (c ? ignore_only) {
+          ignore_only = lib.mapAttrs (_: map (under path)) c.ignore_only;
+        };
       moduleEntry =
         path: mod:
         {
           inherit path;
         }
-        // lib.optionalAttrs (mod.excludes != [ ]) { inherit (mod) excludes; };
+        // lib.optionalAttrs (mod.excludes != [ ]) { excludes = map (under path) mod.excludes; };
       config = {
         version = "v2";
         modules = [
           (
             moduleEntry (mainPath m) m
-            // lib.optionalAttrs (m.lint != { }) { lint = snakeTopKeys m.lint; }
-            // lib.optionalAttrs (m.breaking != { }) { breaking = snakeTopKeys m.breaking; }
+            // lib.optionalAttrs (m.lint != { }) { lint = checkConfig (mainPath m) m.lint; }
+            // lib.optionalAttrs (m.breaking != { }) { breaking = checkConfig (mainPath m) m.breaking; }
           )
         ]
         ++ map (d: moduleEntry (depPath d) d) deps;
@@ -151,9 +165,10 @@ let
   #   name      Identifier for the module (used in paths and derivation names).
   #   src       Root directory of the .proto files; import paths are relative to it.
   #   deps      Other modules (or plain source trees) this module imports from.
-  #   excludes  Directories under `src` to leave out.
+  #   excludes  Directories under `src` to leave out, relative to `src`.
   #   lint      buf lint config in camelCase: { use, except, ignore, ignoreOnly,
-  #             enumZeroValueSuffix, serviceSuffix, ... }
+  #             enumZeroValueSuffix, serviceSuffix, ... }. Paths in `ignore`
+  #             and `ignoreOnly` are relative to `src`.
   #   breaking  buf breaking config in camelCase: { use, except, ignore, ... }
   module =
     {

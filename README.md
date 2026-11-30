@@ -70,7 +70,7 @@ You can also apply `inputs.nuf.overlays.default` to Nixpkgs and use `pkgs.nuf` i
 | `buf format --diff --exit-code`       | `formatCheck module`                                        |
 | `buf format --write`                  | `formatApp { paths; }`                                      |
 
-Config attribute names use camelCase (`ignoreOnly`, `enumZeroValueSuffix`, `fileOption`, `includeImports`) and are converted to buf's snake_case. Values such as rule IDs and option names stay as buf spells them.
+Config attribute names use camelCase (`ignoreOnly`, `enumZeroValueSuffix`, `fileOption`, `includeImports`) and are converted to buf's snake_case. Values such as rule IDs and option names stay as buf spells them. Paths in `excludes`, `ignore`, and `ignoreOnly` are relative to the module's `src`.
 
 `syncApp` and `formatApp` write relative to the git root. If your flake lives in a subdirectory of its repo, pass `subdir = "path/to/flake";`.
 

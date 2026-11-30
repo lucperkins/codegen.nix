@@ -8,7 +8,7 @@ One Protobuf schema, three interchangeable backends, and a web frontend, with no
 - [`services/rust`](./services/rust) implements it with connect-rust and buffa.
 - [`web`](./web) is a TypeScript frontend built on connect-es that can talk to any of the three.
 
-All of the code generation is configured in [`flake.nix`](./flake.nix). Plugins come from Nixpkgs, or are built from pinned sources in [`nix/plugins.nix`](./nix/plugins.nix) when Nixpkgs doesn't have them. Each language's generated code is committed next to the code that uses it.
+All of the code generation is configured in [`flake.nix`](./flake.nix). Plugins come from nuf's presets (`pkgs.nuf.plugins`), which use Nixpkgs where it has a plugin and nuf's own pinned builds where it doesn't. Each language's generated code is committed next to the code that uses it.
 
 ## Run it
 

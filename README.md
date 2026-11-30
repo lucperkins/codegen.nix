@@ -33,9 +33,10 @@ nuf turns plain Nix values into buf v2 configuration inside the build sandbox, s
           enabled = true;
           override = [ { fileOption = "go_package_prefix"; value = "example.com/acme/gen/go"; } ];
         };
-        plugins = [
-          { package = pkgs.protoc-gen-go; out = "gen/go"; opt = [ "paths=source_relative" ]; }
-          { protocBuiltin = "python"; out = "gen/python"; }
+        plugins = with n.plugins; [
+          (go { out = "gen/go"; })
+          (connectGo { out = "gen/go"; })
+          (python { out = "gen/python"; })
         ];
       };
     in {
@@ -52,7 +53,7 @@ nuf turns plain Nix values into buf v2 configuration inside the build sandbox, s
 
 You can also apply `inputs.nuf.overlays.default` to Nixpkgs and use `pkgs.nuf` in place of `inputs.nuf.lib.mkNuf pkgs`.
 
-[`examples/basic`](./examples/basic) is a complete, standalone example flake: a TODO service implemented in Go, Python, and Rust, plus a TypeScript frontend, all generated from one schema. It includes plugins that aren't in Nixpkgs, such as [buffa](https://github.com/anthropics/buffa), built from pinned sources.
+[`examples/basic`](./examples/basic) is a complete, standalone example flake: a TODO service implemented in Go, Python, and Rust, plus a TypeScript frontend, all generated from one schema. It uses the presets for every language, including [buffa](https://github.com/anthropics/buffa) for Rust.
 
 ## From buf to nuf
 
@@ -60,7 +61,7 @@ You can also apply `inputs.nuf.overlays.default` to Nixpkgs and use `pkgs.nuf` i
 | ------------------------------------- | ----------------------------------------------------------- |
 | `buf.yaml` module entry               | `module { name; src; deps; excludes; lint; breaking; }`     |
 | `buf.yaml` `deps` + `buf.lock`        | `deps = [ (fetchBsr { module; commit; hash; }) ]`, or flake inputs |
-| `buf.gen.yaml`                        | `generate { module; plugins; managed; }`                    |
+| `buf.gen.yaml`                        | `generate { module; plugins; managed; }`, with `plugins` presets |
 | `buf build`                           | `image { module; format; excludeImports; ... }`             |
 | `buf generate`                        | `nix run .#generate` via `syncApp`                          |
 | `buf generate && git diff --exit-code`| `checkGenerated { generated; src; }`                        |
@@ -72,6 +73,24 @@ You can also apply `inputs.nuf.overlays.default` to Nixpkgs and use `pkgs.nuf` i
 Config attribute names use camelCase (`ignoreOnly`, `enumZeroValueSuffix`, `fileOption`, `includeImports`) and are converted to buf's snake_case. Values such as rule IDs and option names stay as buf spells them.
 
 `syncApp` and `formatApp` write relative to the git root. If your flake lives in a subdirectory of its repo, pass `subdir = "path/to/flake";`.
+
+## Plugins
+
+`plugins` has presets for common plugins. Each one fills in the plugin package and its usual options, and takes the same attributes as a raw plugin spec (`out`, `opt`, `includeImports`, `strategy`, and so on). `opt` is added to the preset's defaults.
+
+| Language | Preset | Plugin |
+| --- | --- | --- |
+| Go | `go { paths ? "source_relative"; }` | protoc-gen-go |
+| Go | `connectGo { paths ? "source_relative"; }` | protoc-gen-connect-go |
+| Go | `goGrpc { paths ? "source_relative"; }` | protoc-gen-go-grpc |
+| Python | `python`, `pyi` | protoc's built-in generators (Google's protobuf runtime) |
+| Python | `protobufPy` | protoc-gen-py (protobuf-py runtime) |
+| Python | `connectPython` | protoc-gen-connectrpc (connect-python) |
+| Rust | `buffa { packaging ? true; }` | protoc-gen-buffa, plus protoc-gen-buffa-packaging for `mod.rs` |
+| Rust | `connectRust { buffaModule; packaging ? true; }` | protoc-gen-connect-rust, plus protoc-gen-buffa-packaging |
+| JavaScript, TypeScript | `es { target ? "ts"; }` | protoc-gen-es (protobuf-es and connect-es) |
+
+Plugins that Nixpkgs doesn't have are built by nuf and exposed as `packages` (for example `nix build github:lucperkins/nuf#protoc-gen-buffa`). Any other plugin works as a raw spec: `{ package = pkgs.protoc-gen-foo; out = "gen/foo"; }`, or `{ protocBuiltin = "cpp"; out = "gen/cpp"; }` for one built into protoc. Presets and raw specs can be mixed in one list.
 
 ## Dependencies from the Buf Schema Registry
 

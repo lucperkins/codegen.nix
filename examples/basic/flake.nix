@@ -14,11 +14,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     flake-schemas.url = "https://flakehub.com/f/DeterminateSystems/flake-schemas/0";
-    # A plugin that isn't in Nixpkgs, built from source and pinned by flake.lock.
-    buffa = {
-      url = "github:anthropics/buffa/v0.9.2";
-      flake = false;
-    };
   };
 
   outputs =
@@ -54,11 +49,6 @@
       project =
         pkgs:
         let
-          plugins = import ./nix/plugins.nix {
-            inherit pkgs;
-            buffaSrc = inputs.buffa;
-          };
-
           # buf.yaml (dependency module). In a real project this would often be
           # a flake input, e.g. `src = inputs.googleapis;`, pinned by flake.lock.
           common = pkgs.nuf.module {
@@ -89,72 +79,48 @@
                 }
               ];
             };
-            plugins = [
+            plugins = with pkgs.nuf.plugins; [
               # Go: messages and Connect handlers.
-              {
-                package = pkgs.protoc-gen-go;
+              (go {
                 out = "services/go/gen";
-                opt = [ "paths=source_relative" ];
                 includeImports = true;
-              }
-              {
-                package = pkgs.protoc-gen-connect-go;
+              })
+              (connectGo {
                 out = "services/go/gen";
-                opt = [ "paths=source_relative" ];
                 includeImports = true;
-              }
+              })
 
               # Python: protobuf-py messages and connect-python stubs.
-              {
-                package = plugins.protoc-gen-py;
+              (protobufPy {
                 out = "services/python/gen";
                 includeImports = true;
-              }
-              {
-                package = plugins.protoc-gen-connectrpc;
+              })
+              (connectPython {
                 out = "services/python/gen";
                 includeImports = true;
-              }
+              })
 
-              # Rust: buffa messages and connect-rust stubs, each assembled into
-              # a mod.rs tree by protoc-gen-buffa-packaging.
-              {
-                package = plugins.protoc-gen-buffa;
+              # Rust: buffa messages and connect-rust stubs. Each preset also
+              # assembles its output into a mod.rs tree.
+              (buffa {
                 out = "services/rust/src/gen/buffa";
                 opt = [
                   "views=true"
                   "json=true"
                 ];
                 includeImports = true;
-              }
-              {
-                package = plugins.protoc-gen-buffa;
-                bin = pkgs.lib.getExe' plugins.protoc-gen-buffa "protoc-gen-buffa-packaging";
-                out = "services/rust/src/gen/buffa";
-                strategy = "all";
-                includeImports = true;
-              }
-              {
-                package = plugins.protoc-gen-connect-rust;
+              })
+              (connectRust {
                 out = "services/rust/src/gen/connect";
-                opt = [ "buffa_module=crate::proto" ];
-              }
-              {
-                package = plugins.protoc-gen-buffa;
-                bin = pkgs.lib.getExe' plugins.protoc-gen-buffa "protoc-gen-buffa-packaging";
-                out = "services/rust/src/gen/connect";
-                strategy = "all";
-                opt = [ "filter=services" ];
-              }
+                buffaModule = "crate::proto";
+              })
 
               # TypeScript: protobuf-es messages and service descriptors, which
               # connect-es uses directly.
-              {
-                package = pkgs.protoc-gen-es;
+              (es {
                 out = "web/src/gen";
-                opt = [ "target=ts" ];
                 includeImports = true;
-              }
+              })
             ];
           };
 
@@ -167,7 +133,6 @@
         in
         {
           inherit
-            plugins
             todo
             generated
             services
@@ -239,8 +204,7 @@
         let
           p = project pkgs;
         in
-        p.plugins
-        // p.services
+        p.services
         // {
           # `buf build`
           image = pkgs.nuf.image { module = p.todo; };

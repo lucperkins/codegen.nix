@@ -1,6 +1,7 @@
 # protoc plugins that aren't in Nixpkgs, pinned and built from source or
-# published artifacts. Everything else comes straight from Nixpkgs.
-{ pkgs, buffaSrc }:
+# published artifacts. nuf's plugin presets use these alongside the plugins
+# Nixpkgs already has.
+{ pkgs }:
 
 let
   inherit (pkgs) lib;
@@ -34,11 +35,9 @@ let
     };
 in
 {
-  # Rust messages (buffa) plus the mod.rs tree assembler.
-  protoc-gen-buffa = pkgs.callPackage ./buffa.nix {
-    src = buffaSrc;
-    version = "0.9.2";
-  };
+  # Rust messages (buffa) plus protoc-gen-buffa-packaging, which assembles
+  # generated files into a mod.rs tree.
+  protoc-gen-buffa = pkgs.callPackage ./buffa.nix { };
 
   # Rust Connect service stubs, on top of buffa.
   protoc-gen-connect-rust = pkgs.rustPlatform.buildRustPackage rec {
@@ -48,7 +47,7 @@ in
       inherit pname version;
       hash = "sha256-f9MW/JbPW5bbHcJ3l5J3YFiFQdnkg3N8NTpiWH8d7LU=";
     };
-    cargoLock.lockFile = "${src}/Cargo.lock";
+    cargoHash = "sha256-eyWjHSUF0ZPtU/nrRXGQSmkhLOA+yHDDKfmfeu51ZMQ=";
     doCheck = false;
     meta = {
       description = "protoc plugin generating ConnectRPC Rust service bindings";

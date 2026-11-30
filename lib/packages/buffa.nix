@@ -3,15 +3,21 @@
 {
   lib,
   rustPlatform,
-  src,
-  version,
+  fetchFromGitHub,
 }:
 
-rustPlatform.buildRustPackage {
+rustPlatform.buildRustPackage rec {
   pname = "protoc-gen-buffa";
-  inherit version src;
+  version = "0.9.2";
 
-  cargoLock.lockFile = "${src}/Cargo.lock";
+  src = fetchFromGitHub {
+    owner = "anthropics";
+    repo = "buffa";
+    tag = "v${version}";
+    hash = "sha256-D0PWwALMdZ9NeAdfvOmiygrRQRGUrb45JzbndPPLgW0=";
+  };
+
+  cargoHash = "sha256-V7Oh4z4MLPazA/KZlsxMEsOZbewyPsvbwJ6QVgsoz/0=";
 
   cargoBuildFlags = [
     "--package"

@@ -1,22 +1,5 @@
 {
   "nodes": {
-    "buffa": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1788468542,
-        "narHash": "sha256-D0PWwALMdZ9NeAdfvOmiygrRQRGUrb45JzbndPPLgW0=",
-        "owner": "anthropics",
-        "repo": "buffa",
-        "rev": "1f5d80e2c8d31c147742d8ec826a3219c4fcd4a7",
-        "type": "github"
-      },
-      "original": {
-        "owner": "anthropics",
-        "ref": "v0.9.2",
-        "repo": "buffa",
-        "type": "github"
-      }
-    },
     "flake-schemas": {
       "locked": {
         "lastModified": 1780327564,
@@ -92,7 +75,6 @@
     },
     "root": {
       "inputs": {
-        "buffa": "buffa",
         "flake-schemas": "flake-schemas",
         "nixpkgs": "nixpkgs",
         "nuf": "nuf",

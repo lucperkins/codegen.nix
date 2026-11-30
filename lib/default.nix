@@ -12,6 +12,10 @@
 }:
 
 let
+  # protoc plugins that aren't in Nixpkgs, and presets for every plugin.
+  packages = import ./packages { inherit pkgs; };
+  plugins = import ./plugins.nix { inherit pkgs lib packages; };
+
   # --- helpers -------------------------------------------------------------
 
   camelToSnake =
@@ -244,7 +248,9 @@ let
 
   # Generate code from a module, like `buf generate`. Replaces buf.gen.yaml.
   #
-  #   plugins   List of plugin specs. Each has `out` plus one of:
+  #   plugins   List of plugin specs, usually from the presets in `plugins`
+  #             (see ./plugins.nix); nested lists are flattened. A raw spec
+  #             has `out` plus one of:
   #               package        a derivation providing the protoc-gen-* binary
   #                              (binary picked with lib.getExe, or set `bin`)
   #               protocBuiltin  a plugin built into protoc, e.g. "python"
@@ -268,6 +274,7 @@ let
     }:
     let
       m = toModule module;
+      specs = lib.flatten plugins;
       pluginEntry =
         p:
         let
@@ -290,7 +297,7 @@ let
         source // snakeKeys extra;
       template = {
         version = "v2";
-        plugins = map pluginEntry plugins;
+        plugins = map pluginEntry specs;
       }
       // lib.optionalAttrs (managed != null) { managed = snakeKeys managed; };
     in
@@ -300,7 +307,7 @@ let
         passAsFile = [ "template" ];
         template = json template;
         passthru = {
-          outs = lib.unique (map (p: p.out) plugins);
+          outs = lib.unique (map (p: p.out) specs);
           inherit template;
         };
       }
@@ -422,6 +429,8 @@ let
 in
 {
   inherit
+    packages
+    plugins
     module
     fetchBsr
     image

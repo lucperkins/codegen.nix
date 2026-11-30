@@ -35,6 +35,7 @@
           checks
           formatter
           overlays
+          packages
           schemas
           ;
         lib = {
@@ -42,8 +43,8 @@
           doc = ''
             The `lib` output provides nuf's system-independent Nix functions.
 
-            `lib.mkNuf pkgs` (also available as `pkgs.nuf` via `overlays.default`) returns the nuf API for a given Nixpkgs: `module`, `image`,
-            `generate`, `lint`, `breaking`, `formatCheck`, `formatApp`, `syncApp`, and
+            `lib.mkNuf pkgs` (also available as `pkgs.nuf` via `overlays.default`) returns the nuf API for a given Nixpkgs: `module`, `fetchBsr`, `image`,
+            `generate`, `plugins` (presets for Go, Python, Rust, and JavaScript), `lint`, `breaking`, `formatCheck`, `formatApp`, `syncApp`, and
             `checkGenerated`. Together they replace `buf.yaml`, `buf.gen.yaml`, and `buf.lock`.
           '';
           inventory =
@@ -122,8 +123,62 @@
               }
             ];
           };
+          # Every preset in `nuf.plugins`, in one generate call.
+          presets = nuf.generate {
+            module = generateMain;
+            managed = {
+              enabled = true;
+              override = [
+                {
+                  fileOption = "go_package_prefix";
+                  value = "example.com/gen/go";
+                }
+              ];
+            };
+            plugins = with nuf.plugins; [
+              (go { out = "go"; })
+              (connectGo { out = "go"; })
+              (goGrpc { out = "go"; })
+              (python { out = "python"; })
+              (pyi { out = "python"; })
+              (protobufPy { out = "protobuf-py"; })
+              (connectPython { out = "protobuf-py"; })
+              (buffa {
+                out = "rust/buffa";
+                opt = [ "views=true" ];
+              })
+              (connectRust {
+                out = "rust/connect";
+                buffaModule = "crate::proto";
+              })
+              (es { out = "es"; })
+            ];
+          };
         in
         {
+          # Every preset runs, including the multi-pass Rust ones.
+          plugin-presets = pkgs.runCommand "plugin-presets" { } ''
+            cd ${presets}
+            for f in \
+              go/main/v1/main.pb.go \
+              go/main/v1/mainv1connect/main.connect.go \
+              go/main/v1/main_grpc.pb.go \
+              python/main/v1/main_pb2.py \
+              python/main/v1/main_pb2.pyi \
+              protobuf-py/main/v1/main_pb.py \
+              protobuf-py/main/v1/main_connect.py \
+              rust/buffa/main.v1.main.rs \
+              rust/buffa/main.v1.main.__view.rs \
+              rust/buffa/mod.rs \
+              rust/connect/main.v1.main.__connect.rs \
+              rust/connect/mod.rs \
+              es/main/v1/main_pb.ts
+            do
+              test -f "$f" || { echo "missing: $f" >&2; exit 1; }
+            done
+            grep -q 'export const MainService' es/main/v1/main_pb.ts
+            touch "$out"
+          '';
           image-builds = nuf.image { module = generateMain; };
 
           bsr-dependency = nuf.lint (
@@ -167,6 +222,9 @@
           };
         }
       );
+
+      # protoc plugins that nuf's presets use but Nixpkgs doesn't have.
+      packages = forEachSupportedSystem ({ pkgs, ... }: pkgs.nuf.packages);
 
       formatter = forEachSupportedSystem ({ pkgs, ... }: pkgs.nixfmt-rfc-style);
     };

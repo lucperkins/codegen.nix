@@ -7,3 +7,7 @@ import "dep/v1/dep.proto";
 message Main {
   dep.v1.Dep dep = 1;
 }
+
+service MainService {
+  rpc GetMain(Main) returns (Main);
+}

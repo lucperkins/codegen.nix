@@ -54,7 +54,11 @@ rec {
               exit 1
             fi
           done || exit 1
-          cp -R --no-preserve=mode "$dir/." "$out/"
+          # Not `cp --no-preserve=mode`, which sets an ACL on each file, and
+          # some filesystems (a Linux builder's view of the macOS store)
+          # refuse that.
+          cp -R "$dir/." "$out/"
+          chmod -R u+w "$out"
         done
       '';
 

@@ -1,0 +1,9 @@
+{
+  "name": "codegen-nix-graphql-inspector",
+  "version": "7.0.10",
+  "private": true,
+  "dependencies": {
+    "@graphql-inspector/cli": "7.0.10",
+    "graphql": "16.15.0"
+  }
+}

@@ -1,0 +1,16 @@
+query ListTodos($done: Boolean) {
+  todos(done: $done) {
+    id
+    title
+    priority
+    owner {
+      name
+    }
+  }
+}
+
+mutation CreateTodo($input: NewTodo!) {
+  createTodo(input: $input) {
+    id
+  }
+}

@@ -71,6 +71,25 @@
       },
       "parent": []
     },
+    "graphql": {
+      "inputs": {
+        "flake-schemas": [
+          "flake-schemas"
+        ],
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "path": "./graphql",
+        "type": "path"
+      },
+      "original": {
+        "path": "./graphql",
+        "type": "path"
+      },
+      "parent": []
+    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1795761588,
@@ -110,6 +129,7 @@
         "capnp": "capnp",
         "flake-schemas": "flake-schemas",
         "flatbuffers": "flatbuffers",
+        "graphql": "graphql",
         "nixpkgs": "nixpkgs",
         "openapi": "openapi"
       }

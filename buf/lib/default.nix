@@ -175,10 +175,12 @@ let
       }
       ''
         mkdir -p "$out/_deps" "$out/_policies"
-        cp -rL --no-preserve=mode ${m.src} "$out/${mainPath m}"
+        # Not `cp --no-preserve=mode`; see mergeOutputs in lib/common.nix.
+        cp -rL ${m.src} "$out/${mainPath m}"
         ${lib.concatMapStrings (d: ''
-          cp -rL --no-preserve=mode ${d.src} "$out/${depPath d}"
+          cp -rL ${d.src} "$out/${depPath d}"
         '') deps}
+        chmod -R u+w "$out"
         ${lib.concatImapStrings (i: p: ''
           cp ${pkgs.writeText "buf.policy.yaml" (json (policyFile p))} "$out/${policyPath (i - 1)}"
         '') m.policies}

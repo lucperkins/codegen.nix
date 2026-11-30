@@ -9,6 +9,7 @@ Each tool is its own flake, in a subdirectory of this repo:
 | `buf`         | `github:lucperkins/codegen.nix?dir=buf`         | `buf.yaml`, `buf.gen.yaml`, and `buf.lock`                   |
 | `capnp`       | `github:lucperkins/codegen.nix?dir=capnp`       | scripted `capnp compile` invocations for Cap'n Proto         |
 | `flatbuffers` | `github:lucperkins/codegen.nix?dir=flatbuffers` | scripted `flatc` invocations for FlatBuffers                 |
+| `graphql`     | `github:lucperkins/codegen.nix?dir=graphql`     | `codegen.ts` and other GraphQL generators' config files      |
 | `openapi`     | `github:lucperkins/codegen.nix?dir=openapi`     | config files for OpenAPI generators, linters, and diff tools |
 
 Use a tool's flake to depend on just that tool, or `github:lucperkins/codegen.nix` for all of them. Either way, `lib.mkCodegen pkgs` returns one attribute per tool (`(inputs.codegen.lib.mkCodegen pkgs).buf`), and `overlays.default` adds them to `pkgs.codegen`. Each tool's overlay keeps what other tools' overlays added, so you can apply several.
@@ -278,6 +279,73 @@ flatc has every code generator built in, so each preset is flatc's flag for that
 
 For the second group, schema files in different directories need different names. `jsonschema` needs a `root_type` in every file, so limit the module with `files` to those that have one.
 
+## GraphQL
+
+codegen.nix runs GraphQL Code Generator, genqlient, ariadne-codegen, and graphql-client as derivations, and writes each tool's config from Nix: `codegen.ts`, `genqlient.yaml`, and the ariadne-codegen section of `pyproject.toml`. GraphQL Inspector validates operations and detects breaking changes.
+
+### Usage
+
+With `inputs.codegen.url = "github:lucperkins/codegen.nix?dir=graphql";`:
+
+```nix
+let
+  g = (inputs.codegen.lib.mkCodegen pkgs).graphql;
+
+  schema = g.schema { name = "todo"; src = ./schema; }; # every .graphql file under ./schema
+  operations = g.documents { name = "web"; src = ./web/operations; };
+
+  generated = g.generate {
+    inherit schema;
+    documents = operations;
+    generators = with g.plugins; [
+      (graphqlCodegen {
+        out = "web/src/gql";
+        generates."client/".preset = "client";
+        config.enumsAsTypes = true;
+      })
+      (genqlient { out = "cli/api"; package = "api"; config.optional = "pointer"; })
+      (ariadneCodegen { out = "scripts"; package = "todo_client"; })
+    ];
+  };
+in {
+  apps.aarch64-darwin.generate = { type = "app"; program = pkgs.lib.getExe (g.syncApp { inherit generated; }); };
+  checks.aarch64-darwin = {
+    schema = g.check schema;
+    operations = g.validate { inherit schema; documents = operations; maxDepth = 8; };
+    breaking = g.breaking { inherit schema; against = g.schema { name = "todo"; src = "${inputs.main}/schema"; }; };
+    generated = g.checkGenerated { inherit generated; src = inputs.self; };
+  };
+}
+```
+
+| Function                                                | Tool              | Does                                                           |
+| ------------------------------------------------------- | ----------------- | -------------------------------------------------------------- |
+| `schema { name; src; }`                                 |                   | A schema file, or a directory of them, combined in path order  |
+| `documents { name; src; }`                              |                   | Operations and fragments, for client generators and `validate` |
+| `check schema`                                          | GraphQL Inspector | Fails unless the schema is valid                               |
+| `introspect { schema; format ? "json"; }`               | GraphQL Inspector | The schema as an introspection result, or as sorted SDL        |
+| `validate { schema; documents; maxDepth; apollo; ... }` | GraphQL Inspector | Fails if any operation is invalid against the schema           |
+| `breaking { schema; against; rules; failOnDangerous; }` | GraphQL Inspector | Fails if `schema` breaks clients of `against`                  |
+| `diff { schema; against; format ? "markdown"; rules; }` | GraphQL Inspector | Writes the changes between two versions, in Markdown or JSON   |
+| `generate { schema; documents; generators; }`           | see below         | Generates code from the schema and operations                  |
+
+`breaking` and `diff` take GraphQL Inspector's diff rules by name, such as `suppressRemovalOfDeprecatedField`, `ignoreDescriptionChanges`, and `safeUnreachable`. `failOnDangerous` also fails on dangerous changes, like adding an enum value. `syncApp` and `checkGenerated` work as they do for buf.
+
+### Generators
+
+| Preset                                                            | Tool                                | Replaces                                     |
+| ----------------------------------------------------------------- | ----------------------------------- | -------------------------------------------- |
+| `graphqlCodegen { generates; config; package; }`                  | GraphQL Code Generator (TypeScript) | `codegen.ts`                                 |
+| `genqlient { package; file ? "generated.go"; bindings; config; }` | genqlient (Go clients)              | `genqlient.yaml`                             |
+| `ariadneCodegen { package; config; }`                             | ariadne-codegen (Python clients)    | `[tool.ariadne-codegen]` in `pyproject.toml` |
+| `rustGraphqlClient { responseDerives; variablesDerives; args; }`  | graphql-client (Rust)               | `#[derive(GraphQLQuery)]` attributes         |
+
+`graphqlCodegen`'s `generates` is its `generates` section, with paths relative to `out`. GraphQL Code Generator is bundled with its maintained plugins and presets: typescript, typescript-operations, typescript-resolvers, typed-document-node, schema-ast, introspection, add, and the client and near-operation-file presets. To use other plugins, pass a package that has them as `package`. Options for genqlient and ariadne-codegen are passed as those tools spell them. Every generator but `graphqlCodegen` generates code for operations, so it needs `documents`.
+
+A raw generator is `{ out; script; packages ? [ ]; }`, where `script` is a shell snippet that reads `"$schema"` (the schema as one file) and `"$documents"` (a directory of operations) and writes files under `"$dest"`.
+
+GraphQL Code Generator, GraphQL Inspector, genqlient, and ariadne-codegen aren't in Nixpkgs, so codegen.nix builds them and exposes them as packages. There's no preset for gqlgen, the Go server generator, because it loads your Go module and its dependencies, which a sandboxed build can't download.
+
 ## OpenAPI
 
 codegen.nix runs the usual open source OpenAPI tools as derivations and writes each tool's config file from Nix: the openapi-generator config, `oapi-codegen.yaml`, the openapi-python-client config, and `.spectral.yaml`. Specs can be one file or several, joined with relative `$ref`s.
@@ -342,14 +410,15 @@ openapi-typescript isn't in Nixpkgs, so codegen.nix builds it and exposes it as 
 
 ## Development
 
-Each tool's tests are checks in its own flake. The root flake has none of its own. Code that every tool shares lives in `lib/`.
+Each tool's tests are checks in its own flake. The root flake's checks cover the Nix code: nixfmt formatting, deadnix, and statix. Code that every tool shares lives in `lib/`.
 
 ```shell
 nix flake check ./buf
 nix flake check ./capnp
 nix flake check ./flatbuffers
+nix flake check ./graphql
 nix flake check ./openapi
 nix flake check ./examples/basic
 ```
 
-The tool flakes pin the same Nixpkgs as the root flake. After `nix flake update` at the root, update them too (`nix flake update --flake ./buf`, and the same for `./capnp`, `./flatbuffers`, and `./openapi`).
+The tool flakes pin the same Nixpkgs as the root flake. After `nix flake update` at the root, update them too (`nix flake update --flake ./buf`, and the same for `./capnp`, `./flatbuffers`, `./graphql`, and `./openapi`).

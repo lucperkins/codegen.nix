@@ -1,0 +1,29 @@
+"A thing to do."
+type Todo {
+  id: ID!
+  title: String!
+  done: Boolean!
+  priority: Priority!
+  owner: User
+  notes: String
+}
+
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+input NewTodo {
+  title: String!
+  priority: Priority = MEDIUM
+}
+
+type Query {
+  todos(done: Boolean): [Todo!]!
+  todo(id: ID!): Todo
+}
+
+type Mutation {
+  createTodo(input: NewTodo!): Todo!
+}

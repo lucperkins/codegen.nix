@@ -349,20 +349,43 @@ let
 
   # Generate code from a module, like `buf generate`. Replaces buf.gen.yaml.
   #
+  #   module    The module to generate from. Shorthand for
+  #             `inputs = [ { inherit module; } ]`.
+  #   inputs    buf.gen.yaml `inputs`, for generating from several sources or
+  #             only part of one. Each input is one of:
+  #               { module; paths; excludePaths; types; excludeTypes; }
+  #                   a nuf module (including one from `fetchBsr`); `paths` and
+  #                   `excludePaths` are relative to the module's `src`
+  #               { module; protoFile; includePackageFiles; }
+  #                   one file of a module, relative to its `src`
+  #               { image; format ? "binpb"; compression; types; paths; ... }
+  #                   a buf image, e.g. from `image`; format is binpb, json,
+  #                   txtpb, or yaml
+  #             All filters are optional. buf's git_repo, tarball, and
+  #             zip_archive inputs are sources, so use a Nix fetcher and a
+  #             module instead, e.g.
+  #               module { name = "x"; src = "${fetchFromGitHub { ... }}/proto"; }
   #   plugins   List of plugin specs, usually from the presets in `plugins`
   #             (see ./plugins.nix); nested lists are flattened. A raw spec
   #             has `out` plus one of:
   #               package        a derivation providing the protoc-gen-* binary
   #                              (binary picked with lib.getExe, or set `bin`)
   #               protocBuiltin  a plugin built into protoc, e.g. "python"
-  #             and optionally: opt (string or list), strategy, includeImports,
-  #             includeWkt, types, excludeTypes.
-  #   managed   buf managed mode in camelCase, e.g.
+  #             and optionally: args (extra arguments for the binary), opt
+  #             (string or list), strategy, includeImports, includeWkt, types,
+  #             excludeTypes. Remote BSR plugins aren't supported: they run
+  #             on the BSR, so their output can't be pinned or reproduced.
+  #   managed   buf managed mode in camelCase: { enabled; disable; override; }, e.g.
   #               { enabled = true;
   #                 override = [ { fileOption = "go_package_prefix";
   #                                value = "example.com/gen/go"; } ]; }
   #             Only attribute names are converted to snake_case; values such
-  #             as "go_package_prefix" stay exactly as buf spells them.
+  #             as "go_package_prefix" stay exactly as buf spells them. `path`
+  #             values are relative to the module's `src`, and `module` values
+  #             match a module's `bsrName`.
+  #
+  # buf.gen.yaml's `clean` is what `syncApp` does by default, and `version` is
+  # always v2.
   #
   # Each plugin runs in its own derivation, so editing one plugin doesn't rerun
   # the others; they're available as `passthru.plugins`. The result merges
@@ -370,25 +393,102 @@ let
   # copy it into your working tree, and `checkGenerated` to verify it in CI.
   generate =
     {
-      module,
+      module ? null,
+      inputs ? null,
       plugins,
       managed ? null,
       name ? null,
     }:
     let
-      m = toModule module;
-      specs = lib.flatten plugins;
+      inputList =
+        if inputs != null then
+          inputs
+        else if module != null then
+          [ { inherit module; } ]
+        else
+          throw "nuf.generate: pass `module` or `inputs`";
+      modules = map (x: toModule x.module) (lib.filter (x: x ? module) inputList);
+      baseName =
+        if name != null then
+          name
+        else if modules != [ ] then
+          "nuf-generated-${sanitize (lib.head modules).name}"
+        else
+          "nuf-generated";
+
+      # Inputs as buf.gen.yaml entries, with absolute paths into each module's
+      # workspace (buf finds the workspace's buf.yaml from the directory).
+      inputEntry =
+        x:
+        let
+          filters = snakeKeys (
+            removeAttrs x [
+              "module"
+              "image"
+              "format"
+              "protoFile"
+              "paths"
+              "excludePaths"
+            ]
+          );
+        in
+        if x ? module then
+          let
+            m = toModule x.module;
+            root = "${workspace m}/${mainPath m}";
+            under = p: if p == "." || p == "" then root else "${root}/${lib.removePrefix "./" p}";
+          in
+          (
+            if x ? protoFile then
+              { proto_file = under x.protoFile; }
+            else
+              {
+                directory = root;
+              }
+              // lib.optionalAttrs (x ? paths) { paths = map under x.paths; }
+              // lib.optionalAttrs (x ? excludePaths) { exclude_paths = map under x.excludePaths; }
+          )
+          // filters
+        else if x ? image then
+          let
+            key =
+              {
+                binpb = "binary_image";
+                json = "json_image";
+                txtpb = "txt_image";
+                yaml = "yaml_image";
+              }
+              .${x.format or "binpb"} or (throw "nuf.generate: unknown image format ${x.format}");
+          in
+          {
+            ${key} = "${x.image}";
+          }
+          // lib.optionalAttrs (x ? paths) { inherit (x) paths; }
+          // lib.optionalAttrs (x ? excludePaths) { exclude_paths = x.excludePaths; }
+          // filters
+        else
+          throw "nuf.generate: each input needs `module` or `image`; for git, tarball, or zip inputs, fetch the source with Nix and use a module";
+
+      specs = map (
+        p:
+        if p ? remote then
+          throw "nuf.generate: remote plugins (${p.remote}) run on the BSR and can't be pinned; use a package instead"
+        else
+          p
+      ) (lib.flatten plugins);
       pluginEntry =
         p:
         let
           extra = removeAttrs p [
             "package"
             "bin"
+            "args"
             "protocBuiltin"
           ];
+          bin = p.bin or (lib.getExe p.package);
           source =
-            if p ? package then
-              { local = p.bin or (lib.getExe p.package); }
+            if p ? package || p ? bin then
+              { local = if p.args or [ ] == [ ] then bin else [ bin ] ++ p.args; }
             else if p ? protocBuiltin then
               {
                 protoc_builtin = p.protocBuiltin;
@@ -403,6 +503,7 @@ let
         {
           version = "v2";
           plugins = entries;
+          inputs = map inputEntry inputList;
         }
         // lib.optionalAttrs (managed != null) { managed = snakeKeys managed; };
 
@@ -423,7 +524,7 @@ let
       # only reruns that plugin.
       runPlugin =
         p:
-        pkgs.runCommand "nuf-gen-${sanitize m.name}-${label p}"
+        pkgs.runCommand "nuf-gen${lib.removePrefix "nuf-generated" baseName}-${label p}"
           {
             nativeBuildInputs = [ buf ];
             passAsFile = [ "template" ];
@@ -433,14 +534,13 @@ let
             ${bufEnv}
             # buf only reads --template as a file when it has a known extension.
             cp "$templatePath" "$TMPDIR/buf.gen.json"
-            cd ${workspace m}
-            buf generate ${mainPath m} --template "$TMPDIR/buf.gen.json" -o "$out"
+            buf generate --template "$TMPDIR/buf.gen.json" -o "$out"
             mkdir -p "$out"
           '';
       perPlugin = map runPlugin specs;
     in
     # Merge the plugins' outputs, failing if two plugins write the same file.
-    pkgs.runCommand (if name != null then name else "nuf-generated-${sanitize m.name}")
+    pkgs.runCommand baseName
       {
         passthru = {
           outs = lib.unique (map (p: p.out) specs);

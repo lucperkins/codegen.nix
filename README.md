@@ -62,7 +62,7 @@ You can also apply `inputs.nuf.overlays.default` to Nixpkgs and use `pkgs.nuf` i
 | `buf.yaml` module entry               | `module { name; src; deps; bsrName; includes; excludes; lint; breaking; }` |
 | `buf.yaml` `plugins`, `policies`      | `module { plugins; policies; }`, with policies written as Nix |
 | `buf.yaml` `deps` + `buf.lock`        | `deps = [ (fetchBsr { module; commit; hash; }) ]`, or flake inputs |
-| `buf.gen.yaml`                        | `generate { module; plugins; managed; }`, with `plugins` presets |
+| `buf.gen.yaml`                        | `generate { module or inputs; plugins; managed; }`, with `plugins` presets |
 | `buf build`                           | `image { module; format; excludeImports; ... }`             |
 | `buf generate`                        | `nix run .#generate` via `syncApp`                          |
 | `buf generate && git diff --exit-code`| `checkGenerated { generated; src; }`                        |
@@ -85,6 +85,17 @@ Everything in a v2 `buf.yaml` has a nuf equivalent, except where noted:
 - `policies`: each one is a `buf.policy.yaml` written as Nix (`name`, `lint`, `breaking`, `plugins`), plus the `ignore` and `ignoreOnly` that apply it.
 - Top-level `lint` and `breaking`: a nuf module is its own workspace, so its own `lint` and `breaking` cover these.
 - Not supported: remote BSR check plugins and remote policies. buf fetches them when it runs, so a build can't pin them.
+
+## buf.gen.yaml coverage
+
+Everything in a v2 `buf.gen.yaml` has a nuf equivalent, except where noted:
+
+- `plugins`: `local` (`package` or `bin`, plus `args`), `protoc_builtin` (`protocBuiltin`, with protoc from Nixpkgs), `out`, `opt`, `strategy`, `include_imports`, `include_wkt`, `types`, and `exclude_types`.
+- `managed`: `enabled`, `disable`, and `override`, with every rule key. `path` values are relative to the module's `src`, and `module` values match a module's `bsrName`. `fetchBsr` sets that name for you.
+- `inputs`: modules (`{ module; paths; excludePaths; types; excludeTypes; }`), single files (`{ module; protoFile; includePackageFiles; }`), and buf images (`{ image; format; compression; ... }`). `module = m;` is shorthand for one module input.
+- `clean`: `syncApp` replaces each `out` directory unless you pass `clean = false`.
+- `git_repo`, `tarball`, and `zip_archive` inputs: fetch the source with a Nix fetcher and wrap it in a `module`. It gets pinned in `flake.lock` or by hash, and cached.
+- Not supported: `remote` plugins. They run on the BSR, so their output can't be pinned or reproduced. `generate` rejects them with an error.
 
 ## Plugins
 

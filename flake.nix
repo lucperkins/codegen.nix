@@ -315,6 +315,125 @@
             ];
           });
 
+          # Every kind of input and filter, plus a plugin binary with arguments.
+          generate-inputs =
+            let
+              inputsModule = nuf.module {
+                name = "inputs";
+                src = ./tests/inputs;
+              };
+              generated = nuf.generate {
+                inputs = [
+                  {
+                    module = inputsModule;
+                    excludePaths = [ "b" ];
+                  }
+                  {
+                    module = inputsModule;
+                    paths = [ "b/v1/b.proto" ];
+                  }
+                  {
+                    module = generateMain;
+                    protoFile = "main/v1/main.proto";
+                  }
+                  {
+                    image = nuf.image {
+                      module = nuf.module {
+                        name = "dep";
+                        src = ./tests/generate/dep;
+                      };
+                    };
+                  }
+                ];
+                plugins = [
+                  (nuf.plugins.python { out = "python"; })
+                  {
+                    bin = pkgs.lib.getExe pkgs.bash;
+                    args = [
+                      "-c"
+                      ''exec ${pkgs.lib.getExe pkgs.protoc-gen-es} "$@"''
+                      "protoc-gen-es"
+                    ];
+                    out = "es";
+                    opt = [ "target=ts" ];
+                  }
+                ];
+              };
+            in
+            pkgs.runCommand "generate-inputs" { } ''
+              cd ${generated}
+              actual=$(find python es -type f | sort | tr '\n' ' ')
+              expected="es/a/v1/a_pb.ts es/b/v1/b_pb.ts es/dep/v1/dep_pb.ts es/main/v1/main_pb.ts python/a/v1/a_pb2.py python/b/v1/b_pb2.py python/dep/v1/dep_pb2.py python/main/v1/main_pb2.py "
+              if [ "$actual" != "$expected" ]; then
+                echo "got: $actual" >&2
+                exit 1
+              fi
+              touch "$out"
+            '';
+
+          # Managed mode's `path` rules are relative to `src`, and its `module`
+          # rules match `bsrName`.
+          generate-managed-rules =
+            let
+              generated = nuf.generate {
+                module = nuf.module {
+                  name = "main";
+                  src = ./tests/generate/main;
+                  deps = [
+                    (nuf.module {
+                      name = "dep";
+                      src = ./tests/generate/dep;
+                      bsrName = "buf.build/acme/dep";
+                    })
+                  ];
+                };
+                managed = {
+                  enabled = true;
+                  disable = [ { module = "buf.build/acme/dep"; } ];
+                  override = [
+                    {
+                      fileOption = "java_package_prefix";
+                      value = "com.example";
+                    }
+                    {
+                      fileOption = "java_package";
+                      path = "main/v1/main.proto";
+                      value = "com.specific.main";
+                    }
+                  ];
+                };
+                plugins = [
+                  {
+                    protocBuiltin = "java";
+                    out = "java";
+                    includeImports = true;
+                  }
+                ];
+              };
+            in
+            pkgs.runCommand "generate-managed-rules" { } ''
+              cd ${generated}/java
+              grep -q '^package com.specific.main;' com/specific/main/*.java
+              grep -q '^package dep.v1;' dep/v1/*.java
+              touch "$out"
+            '';
+
+          # Remote plugins are rejected when the flake is evaluated.
+          generate-rejects-remote-plugins =
+            assert
+              !(builtins.tryEval
+                (nuf.generate {
+                  module = generateMain;
+                  plugins = [
+                    {
+                      remote = "buf.build/protocolbuffers/go";
+                      out = "go";
+                    }
+                  ];
+                }).drvPath
+              ).success;
+            pkgs.runCommand "generate-rejects-remote-plugins" { } "touch $out";
+
           breaking-detects-changes = expectFailure (nuf.breaking {
             module = nuf.module {
               name = "thing";

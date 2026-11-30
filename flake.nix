@@ -333,6 +333,6 @@
       # protoc plugins that nuf's presets use but Nixpkgs doesn't have.
       packages = forEachSupportedSystem ({ pkgs, ... }: pkgs.nuf.packages);
 
-      formatter = forEachSupportedSystem ({ pkgs, ... }: pkgs.nixfmt-rfc-style);
+      formatter = forEachSupportedSystem ({ pkgs, ... }: pkgs.nixfmt);
     };
 }

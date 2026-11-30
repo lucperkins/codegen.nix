@@ -45,18 +45,29 @@
       # Adds `pkgs.codegen`, with every tool.
       overlays.default = lib.composeManyExtensions (eachTool (_: tool: tool.overlays.default));
 
-      # Every tool's checks, prefixed with the tool's name.
-      checks = forEachSupportedSystem (
-        { system, ... }:
-        lib.mergeAttrsList (
-          eachTool (
-            name: tool: lib.mapAttrs' (check: lib.nameValuePair "${name}-${check}") tool.checks.${system}
-          )
-        )
-      );
-
       packages = forEachSupportedSystem (
         { system, ... }: lib.mergeAttrsList (eachTool (_: tool: tool.packages.${system}))
+      );
+
+      # Repository-wide checks. Each tool's tests are in its own flake.
+      checks = forEachSupportedSystem (
+        { pkgs, ... }:
+        {
+          # Every Nix file in the repo, including the tool flakes and examples,
+          # is formatted with nixfmt (`nix fmt -- <files>` fixes them).
+          nix-format =
+            let
+              src = lib.fileset.toSource {
+                root = ./.;
+                fileset = lib.fileset.fileFilter (f: f.hasExt "nix") ./.;
+              };
+            in
+            pkgs.runCommand "nix-format" { nativeBuildInputs = [ pkgs.nixfmt ]; } ''
+              cd ${src}
+              find . -name '*.nix' -print0 | xargs -0 nixfmt --check
+              touch "$out"
+            '';
+        }
       );
 
       formatter = forEachSupportedSystem ({ pkgs, ... }: pkgs.nixfmt);

@@ -218,10 +218,9 @@ The plugins have their own requirements:
 
 ## Development
 
-The root flake runs every tool's checks, prefixed with the tool's name (`buf-lint-detects-violations`, `capnp-eval`). Each tool's flake runs its own. Code that every tool shares lives in `lib/`.
+Each tool's tests are checks in its own flake. The root flake has none of its own. Code that every tool shares lives in `lib/`.
 
 ```shell
-nix flake check
 nix flake check ./buf
 nix flake check ./capnp
 nix flake check ./examples/basic

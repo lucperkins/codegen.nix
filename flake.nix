@@ -86,6 +86,17 @@
             commit = "8b6f5f822174457fa6478179e6bb3a88";
             hash = "sha256-huCdLnb3SqZ0qHIYUFVXi9Nyn1pQiiYLgJHHbh2lGBY=";
           };
+          # Buf's example check plugin, providing the TIMESTAMP_SUFFIX rule.
+          timestampPlugin = pkgs.callPackage ./tests/nix/buf-plugin-timestamp-suffix.nix { };
+          timestampModule =
+            args:
+            nuf.module (
+              {
+                name = "timestamp";
+                src = ./tests/timestamp;
+              }
+              // args
+            );
           breakingBefore = nuf.module {
             name = "thing";
             src = ./tests/breaking/before;
@@ -250,6 +261,59 @@
               excludes = [ "main" ];
             };
           };
+
+          # `includes` limits the module, and `bsrName` names it in the image.
+          includes-and-bsr-name =
+            let
+              image = nuf.image {
+                format = "json";
+                module = nuf.module {
+                  name = "generate";
+                  src = ./tests/generate;
+                  includes = [ "dep" ];
+                  bsrName = "buf.build/acme/dep";
+                };
+              };
+            in
+            pkgs.runCommand "includes-and-bsr-name" { nativeBuildInputs = [ pkgs.jq ]; } ''
+              jq -e '[.file[].name] == ["dep/dep/v1/dep.proto"]' ${image}
+              jq -e '.file[0].bufExtension.moduleInfo.name.repository == "dep"' ${image}
+              touch "$out"
+            '';
+
+          # Check plugins add rules, configured with their options.
+          check-plugin-detects-violations = expectFailure (nuf.lint (timestampModule {
+            lint.use = [ "TIMESTAMP_SUFFIX" ];
+            plugins = [ { package = timestampPlugin; } ];
+          })) ''must end in "_time"'';
+          check-plugin-options = nuf.lint (timestampModule {
+            lint.use = [ "TIMESTAMP_SUFFIX" ];
+            plugins = [
+              {
+                package = timestampPlugin;
+                options.timestamp_suffix = "_at";
+              }
+            ];
+          });
+
+          # Policies apply their own rules, minus their `ignore` paths.
+          policy-detects-violations = expectFailure (nuf.lint (timestampModule {
+            policies = [
+              {
+                lint.use = [ "TIMESTAMP_SUFFIX" ];
+                plugins = [ { package = timestampPlugin; } ];
+              }
+            ];
+          })) ''must end in "_time"'';
+          policy-ignore = nuf.lint (timestampModule {
+            policies = [
+              {
+                lint.use = [ "TIMESTAMP_SUFFIX" ];
+                plugins = [ { package = timestampPlugin; } ];
+                ignore = [ "acme/event" ];
+              }
+            ];
+          });
 
           breaking-detects-changes = expectFailure (nuf.breaking {
             module = nuf.module {

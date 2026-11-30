@@ -59,7 +59,8 @@ You can also apply `inputs.nuf.overlays.default` to Nixpkgs and use `pkgs.nuf` i
 
 | buf                                   | nuf                                                         |
 | ------------------------------------- | ----------------------------------------------------------- |
-| `buf.yaml` module entry               | `module { name; src; deps; excludes; lint; breaking; }`     |
+| `buf.yaml` module entry               | `module { name; src; deps; bsrName; includes; excludes; lint; breaking; }` |
+| `buf.yaml` `plugins`, `policies`      | `module { plugins; policies; }`, with policies written as Nix |
 | `buf.yaml` `deps` + `buf.lock`        | `deps = [ (fetchBsr { module; commit; hash; }) ]`, or flake inputs |
 | `buf.gen.yaml`                        | `generate { module; plugins; managed; }`, with `plugins` presets |
 | `buf build`                           | `image { module; format; excludeImports; ... }`             |
@@ -73,6 +74,17 @@ You can also apply `inputs.nuf.overlays.default` to Nixpkgs and use `pkgs.nuf` i
 Config attribute names use camelCase (`ignoreOnly`, `enumZeroValueSuffix`, `fileOption`, `includeImports`) and are converted to buf's snake_case. Values such as rule IDs and option names stay as buf spells them. Paths in `excludes`, `ignore`, and `ignoreOnly` are relative to the module's `src`.
 
 `syncApp` and `formatApp` write relative to the git root. If your flake lives in a subdirectory of its repo, pass `subdir = "path/to/flake";`.
+
+## buf.yaml coverage
+
+Everything in a v2 `buf.yaml` has a nuf equivalent, except where noted:
+
+- Module entries: `path` (managed by nuf), `name` (`bsrName`), `includes`, `excludes`, and module-level `lint` and `breaking` with every option.
+- `deps` and `buf.lock`: `deps`, with `fetchBsr` for BSR modules.
+- Check `plugins`: `{ package; args; options; }`, or `bin` for a binary or `.wasm` file. Their rules go in `lint.use` and `breaking.use` as usual.
+- `policies`: each one is a `buf.policy.yaml` written as Nix (`name`, `lint`, `breaking`, `plugins`), plus the `ignore` and `ignoreOnly` that apply it.
+- Top-level `lint` and `breaking`: a nuf module is its own workspace, so its own `lint` and `breaking` cover these.
+- Not supported: remote BSR check plugins and remote policies. buf fetches them when it runs, so a build can't pin them.
 
 ## Plugins
 

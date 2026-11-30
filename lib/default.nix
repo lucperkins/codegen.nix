@@ -96,6 +96,25 @@ let
     export BUF_CACHE_DIR="$TMPDIR/buf-cache"
   '';
 
+  # A Buf check plugin (custom lint and breaking rules), as a buf.yaml or
+  # buf.policy.yaml `plugins` entry. Plugin options are passed as written.
+  checkPluginEntry =
+    p:
+    let
+      bin =
+        p.bin or (
+          if p ? package then
+            lib.getExe p.package
+          else
+            throw "nuf: each check plugin needs `package` or `bin`; remote BSR plugins aren't supported because they can't be pinned"
+        );
+      args = p.args or [ ];
+    in
+    {
+      plugin = if args == [ ] then bin else [ bin ] ++ args;
+    }
+    // lib.optionalAttrs (p.options or { } != { }) { inherit (p) options; };
+
   # Lay out a module and its dependency closure as a buf v2 workspace, with a
   # buf.yaml generated from Nix. JSON is valid YAML, so we write JSON.
   workspace =
@@ -121,7 +140,39 @@ let
         {
           inherit path;
         }
+        // lib.optionalAttrs (mod.bsrName != null) { name = mod.bsrName; }
+        // lib.optionalAttrs (mod.includes != [ ]) { includes = map (under path) mod.includes; }
         // lib.optionalAttrs (mod.excludes != [ ]) { excludes = map (under path) mod.excludes; };
+
+      # Policies are written as buf.policy.yaml files inside the workspace.
+      policyPath = i: "_policies/policy-${toString i}.yaml";
+      policyFile =
+        p:
+        {
+          version = "v2";
+        }
+        // lib.optionalAttrs (p.name or null != null) { inherit (p) name; }
+        // lib.optionalAttrs (p.lint or { } != { }) { lint = snakeTopKeys p.lint; }
+        // lib.optionalAttrs (p.breaking or { } != { }) { breaking = snakeTopKeys p.breaking; }
+        // lib.optionalAttrs (p.plugins or [ ] != [ ]) { plugins = map checkPluginEntry p.plugins; };
+      # Unlike module-level `ignore` paths, buf (as of 1.75) resolves policy
+      # `ignore` and `ignore_only` paths against the module, despite its docs
+      # saying the workspace root, so they're passed through unchanged.
+      policyEntry =
+        i: p:
+        snakeTopKeys (
+          lib.filterAttrs (
+            n: _:
+            lib.elem n [
+              "ignore"
+              "ignoreOnly"
+            ]
+          ) p
+        )
+        // {
+          policy = policyPath i;
+        };
+
       config = {
         version = "v2";
         modules = [
@@ -132,7 +183,9 @@ let
           )
         ]
         ++ map (d: moduleEntry (depPath d) d) deps;
-      };
+      }
+      // lib.optionalAttrs (m.plugins != [ ]) { plugins = map checkPluginEntry m.plugins; }
+      // lib.optionalAttrs (m.policies != [ ]) { policies = lib.imap0 policyEntry m.policies; };
     in
     pkgs.runCommand "nuf-workspace-${sanitize m.name}"
       {
@@ -140,11 +193,14 @@ let
         config = json config;
       }
       ''
-        mkdir -p "$out/_deps"
+        mkdir -p "$out/_deps" "$out/_policies"
         cp -rL --no-preserve=mode ${m.src} "$out/${mainPath m}"
         ${lib.concatMapStrings (d: ''
           cp -rL --no-preserve=mode ${d.src} "$out/${depPath d}"
         '') deps}
+        ${lib.concatImapStrings (i: p: ''
+          cp ${pkgs.writeText "buf.policy.yaml" (json (policyFile p))} "$out/${policyPath (i - 1)}"
+        '') m.policies}
         cp "$configPath" "$out/buf.yaml"
       '';
 
@@ -165,27 +221,55 @@ let
   #   name      Identifier for the module (used in paths and derivation names).
   #   src       Root directory of the .proto files; import paths are relative to it.
   #   deps      Other modules (or plain source trees) this module imports from.
+  #             Replaces both `deps` and buf.lock; see also `fetchBsr`.
+  #   bsrName   The module's BSR name, e.g. "buf.build/acme/weather" (buf.yaml's
+  #             module `name`). Managed mode's `module` rules match on it.
+  #   includes  Directories under `src` to limit the module to, relative to `src`.
   #   excludes  Directories under `src` to leave out, relative to `src`.
   #   lint      buf lint config in camelCase: { use, except, ignore, ignoreOnly,
   #             enumZeroValueSuffix, serviceSuffix, ... }. Paths in `ignore`
   #             and `ignoreOnly` are relative to `src`.
   #   breaking  buf breaking config in camelCase: { use, except, ignore, ... }
+  #   plugins   Buf check plugins providing custom lint and breaking rules:
+  #               [ { package = pkgs.buf-plugin-foo;   # or `bin`, e.g. a .wasm
+  #                   args = [ ];                       # optional
+  #                   options = { foo_suffix = "_x"; }; # passed as written
+  #                 } ]
+  #             Their rules go in `lint.use` or `breaking.use` as usual.
+  #   policies  buf.policy.yaml files, written as Nix:
+  #               [ { name = "buf.build/acme/policy"; # optional
+  #                   lint = { ... }; breaking = { ... }; plugins = [ ... ];
+  #                   ignore = [ ... ]; ignoreOnly = { ... }; # relative to `src`
+  #                 } ]
+  #
+  # buf.yaml's top-level `lint` and `breaking` are covered by each module's own
+  # settings, since a nuf module is its own workspace, and top-level `deps` by
+  # `deps`. Remote BSR check plugins and policies aren't supported: they're
+  # fetched when buf runs, so they can't be pinned.
   module =
     {
       name,
       src,
       deps ? [ ],
+      bsrName ? null,
+      includes ? [ ],
       excludes ? [ ],
       lint ? { },
       breaking ? { },
+      plugins ? [ ],
+      policies ? [ ],
     }:
     {
       _type = "nuf-module";
       inherit
         name
+        bsrName
+        includes
         excludes
         lint
         breaking
+        plugins
+        policies
         ;
       src = protoSource src;
       deps = map toModule deps;
@@ -202,7 +286,8 @@ let
   #   hash     Hash of the exported .proto files.
   #   deps     The module's own dependencies, which aren't fetched for you.
   #
-  # Any other `module` argument (name, excludes, lint, breaking) is passed on.
+  # Any other `module` argument (name, bsrName, excludes, ...) is passed on.
+  # `bsrName` defaults to `module`, so managed mode's `module` rules match it.
   # Only public modules can be fetched, since the build has no BUF_TOKEN.
   # (The argument is read as `args.module` so it doesn't shadow `module`.)
   fetchBsr =
@@ -226,6 +311,7 @@ let
     module (
       {
         name = ref;
+        bsrName = ref;
       }
       // removeAttrs args [
         "module"

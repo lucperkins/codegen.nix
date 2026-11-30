@@ -173,44 +173,6 @@
             ;
         };
 
-      # Every backend plus the web frontend, with readiness probes so the
-      # frontend starts once the backends answer.
-      processTree =
-        pkgs:
-        let
-          inherit (project pkgs) services;
-          backend = name: port: {
-            description = "TodoService backend on http://127.0.0.1:${toString port}";
-            command = pkgs.lib.getExe services.${name};
-            environment.PORT = toString port;
-            readiness_probe = {
-              exec.command = "curl --fail --silent http://127.0.0.1:${toString port}/";
-              period_seconds = 1;
-              failure_threshold = 30;
-            };
-          };
-        in
-        pkgs.lib.mkProcessTree {
-          name = "todos";
-          packages = [ pkgs.curl ];
-          # process-compose's own API server defaults to port 8080, which the
-          # web frontend uses.
-          environment.PC_PORT_NUM = "8090";
-          processes = {
-            todos-go = backend "todos-go" 8081;
-            todos-python = backend "todos-python" 8082;
-            todos-rust = backend "todos-rust" 8083;
-            todos-web = {
-              description = "Web frontend on http://127.0.0.1:8080";
-              command = pkgs.lib.getExe services.todos-web;
-              environment.PORT = "8080";
-              depends_on = pkgs.lib.genAttrs [ "todos-go" "todos-python" "todos-rust" ] (_: {
-                condition = "process_healthy";
-              });
-            };
-          };
-        };
-
       app = program: {
         type = "app";
         inherit program;
@@ -230,9 +192,43 @@
         inherit (inputs.up.exportedSchemas) processTrees;
       };
 
-      # nix run .#processTrees.default
+      # Every backend plus the web frontend, with readiness probes so the
+      # frontend starts once the backends answer. nix run .#processTrees.default
       processTrees = forAllSystems (pkgs: {
-        default = processTree pkgs;
+        default =
+          let
+            inherit (project pkgs) services;
+            backend = name: port: {
+              description = "TodoService backend on http://127.0.0.1:${toString port}";
+              command = pkgs.lib.getExe services.${name};
+              environment.PORT = toString port;
+              readiness_probe = {
+                exec.command = "curl --fail --silent http://127.0.0.1:${toString port}/";
+                period_seconds = 1;
+                failure_threshold = 30;
+              };
+            };
+          in
+          pkgs.lib.mkProcessTree {
+            name = "todos";
+            packages = [ pkgs.curl ];
+            # process-compose's own API server defaults to port 8080, which the
+            # web frontend uses.
+            environment.PC_PORT_NUM = "8090";
+            processes = {
+              todos-go = backend "todos-go" 8081;
+              todos-python = backend "todos-python" 8082;
+              todos-rust = backend "todos-rust" 8083;
+              todos-web = {
+                description = "Web frontend on http://127.0.0.1:8080";
+                command = pkgs.lib.getExe services.todos-web;
+                environment.PORT = "8080";
+                depends_on = pkgs.lib.genAttrs [ "todos-go" "todos-python" "todos-rust" ] (_: {
+                  condition = "process_healthy";
+                });
+              };
+            };
+          };
       });
 
       packages = forAllSystems (
@@ -256,7 +252,7 @@
         in
         {
           # Everything at once: nix run
-          default = app (pkgs.lib.getExe (processTree pkgs));
+          default = app (pkgs.lib.getExe inputs.self.processTrees.${pkgs.stdenv.hostPlatform.system}.default);
 
           # `buf generate`: nix run .#generate
           generate = app (

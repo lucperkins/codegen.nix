@@ -434,6 +434,45 @@
               ).success;
             pkgs.runCommand "generate-rejects-remote-plugins" { } "touch $out";
 
+          # `buf push` layout: BSR dependencies become pinned `deps`, local ones
+          # are pushed alongside, and every pushed module needs a `bsrName`.
+          push-workspace =
+            let
+              pushable =
+                depBsrName:
+                nuf.module {
+                  name = "main";
+                  src = ./tests/generate/main;
+                  bsrName = "buf.build/acme/main";
+                  deps = [
+                    (nuf.module {
+                      name = "dep";
+                      src = ./tests/generate/dep;
+                      bsrName = depBsrName;
+                    })
+                    protovalidate
+                  ];
+                };
+              ws = nuf.pushWorkspace (pushable "buf.build/acme/dep");
+            in
+            assert !(builtins.tryEval (nuf.pushWorkspace (pushable null)).drvPath).success;
+            pkgs.runCommand "push-workspace"
+              {
+                nativeBuildInputs = [ pkgs.jq ];
+                app = nuf.pushApp {
+                  module = pushable "buf.build/acme/dep";
+                  labels = [ "main" ];
+                  create = true;
+                };
+              }
+              ''
+                jq -e '.deps == ["buf.build/bufbuild/protovalidate:8b6f5f822174457fa6478179e6bb3a88"]' ${ws}/buf.yaml
+                jq -e '[.modules[].name] == ["buf.build/acme/main", "buf.build/acme/dep"]' ${ws}/buf.yaml
+                test ! -e ${ws}/_deps/buf.build_bufbuild_protovalidate
+                grep -q -- "--create" "$app/bin/nuf-push"
+                touch "$out"
+              '';
+
           breaking-detects-changes = expectFailure (nuf.breaking {
             module = nuf.module {
               name = "thing";

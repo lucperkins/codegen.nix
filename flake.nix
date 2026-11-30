@@ -14,16 +14,17 @@
         "aarch64-linux"
         "aarch64-darwin"
       ];
-      forAllSystems =
+      forEachSupportedSystem =
         f:
         inputs.nixpkgs.lib.genAttrs systems (
           system:
-          f (
-            import inputs.nixpkgs {
+          f {
+            inherit system;
+            pkgs = import inputs.nixpkgs {
               inherit system;
               overlays = [ inputs.self.overlays.default ];
-            }
-          )
+            };
+          }
         );
     in
     {
@@ -68,8 +69,8 @@
       # Adds `pkgs.nuf`, the nuf API for the final package set.
       overlays.default = final: prev: { nuf = inputs.self.lib.mkNuf final; };
 
-      checks = forAllSystems (
-        pkgs:
+      checks = forEachSupportedSystem (
+        { pkgs, ... }:
         let
           inherit (pkgs) nuf;
           expectFailure =
@@ -152,6 +153,6 @@
         }
       );
 
-      formatter = forAllSystems (pkgs: pkgs.nixfmt-rfc-style);
+      formatter = forEachSupportedSystem ({ pkgs, ... }: pkgs.nixfmt-rfc-style);
     };
 }

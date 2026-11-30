@@ -29,12 +29,13 @@
         "aarch64-linux"
         "aarch64-darwin"
       ];
-      forAllSystems =
+      forEachSupportedSystem =
         f:
         inputs.nixpkgs.lib.genAttrs systems (
           system:
-          f (
-            import inputs.nixpkgs {
+          f {
+            inherit system;
+            pkgs = import inputs.nixpkgs {
               inherit system;
               overlays = [
                 # Adds `pkgs.nuf`.
@@ -42,8 +43,8 @@
                 # Adds `pkgs.lib.mkProcessTree`.
                 inputs.up.overlays.default
               ];
-            }
-          )
+            };
+          }
         );
 
       # This flake lives in a subdirectory of the nuf repo, so the apps that
@@ -194,45 +195,47 @@
 
       # Every backend plus the web frontend, with readiness probes so the
       # frontend starts once the backends answer. nix run .#processTrees.default
-      processTrees = forAllSystems (pkgs: {
-        default =
-          let
-            inherit (project pkgs) services;
-            backend = name: port: {
-              description = "TodoService backend on http://127.0.0.1:${toString port}";
-              command = pkgs.lib.getExe services.${name};
-              environment.PORT = toString port;
-              readiness_probe = {
-                exec.command = "curl --fail --silent http://127.0.0.1:${toString port}/";
-                period_seconds = 1;
-                failure_threshold = 30;
+      processTrees = forEachSupportedSystem (
+        { pkgs, ... }: {
+          default =
+            let
+              inherit (project pkgs) services;
+              backend = name: port: {
+                description = "TodoService backend on http://127.0.0.1:${toString port}";
+                command = pkgs.lib.getExe services.${name};
+                environment.PORT = toString port;
+                readiness_probe = {
+                  exec.command = "curl --fail --silent http://127.0.0.1:${toString port}/";
+                  period_seconds = 1;
+                  failure_threshold = 30;
+                };
+              };
+            in
+            pkgs.lib.mkProcessTree {
+              name = "todos";
+              packages = [ pkgs.curl ];
+              # process-compose's own API server defaults to port 8080, which the
+              # web frontend uses.
+              environment.PC_PORT_NUM = "8090";
+              processes = {
+                todos-go = backend "todos-go" 8081;
+                todos-python = backend "todos-python" 8082;
+                todos-rust = backend "todos-rust" 8083;
+                todos-web = {
+                  description = "Web frontend on http://127.0.0.1:8080";
+                  command = pkgs.lib.getExe services.todos-web;
+                  environment.PORT = "8080";
+                  depends_on = pkgs.lib.genAttrs [ "todos-go" "todos-python" "todos-rust" ] (_: {
+                    condition = "process_healthy";
+                  });
+                };
               };
             };
-          in
-          pkgs.lib.mkProcessTree {
-            name = "todos";
-            packages = [ pkgs.curl ];
-            # process-compose's own API server defaults to port 8080, which the
-            # web frontend uses.
-            environment.PC_PORT_NUM = "8090";
-            processes = {
-              todos-go = backend "todos-go" 8081;
-              todos-python = backend "todos-python" 8082;
-              todos-rust = backend "todos-rust" 8083;
-              todos-web = {
-                description = "Web frontend on http://127.0.0.1:8080";
-                command = pkgs.lib.getExe services.todos-web;
-                environment.PORT = "8080";
-                depends_on = pkgs.lib.genAttrs [ "todos-go" "todos-python" "todos-rust" ] (_: {
-                  condition = "process_healthy";
-                });
-              };
-            };
-          };
-      });
+        }
+      );
 
-      packages = forAllSystems (
-        pkgs:
+      packages = forEachSupportedSystem (
+        { pkgs, ... }:
         let
           p = project pkgs;
         in
@@ -245,14 +248,14 @@
         }
       );
 
-      apps = forAllSystems (
-        pkgs:
+      apps = forEachSupportedSystem (
+        { pkgs, system }:
         let
           p = project pkgs;
         in
         {
           # Everything at once: nix run
-          default = app (pkgs.lib.getExe inputs.self.processTrees.${pkgs.stdenv.hostPlatform.system}.default);
+          default = app (pkgs.lib.getExe inputs.self.processTrees.${system}.default);
 
           # `buf generate`: nix run .#generate
           generate = app (
@@ -267,8 +270,8 @@
         // pkgs.lib.mapAttrs (_: drv: app (pkgs.lib.getExe drv)) p.services
       );
 
-      checks = forAllSystems (
-        pkgs:
+      checks = forEachSupportedSystem (
+        { pkgs, ... }:
         let
           p = project pkgs;
         in
@@ -290,8 +293,8 @@
       );
 
       # `buf format --write`: nix fmt
-      formatter = forAllSystems (
-        pkgs:
+      formatter = forEachSupportedSystem (
+        { pkgs, ... }:
         pkgs.nuf.formatApp {
           paths = [
             "proto"

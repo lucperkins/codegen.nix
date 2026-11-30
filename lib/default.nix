@@ -172,6 +172,55 @@ let
       deps = map toModule deps;
     };
 
+  # A module fetched from the Buf Schema Registry: the replacement for a
+  # buf.yaml `deps` entry plus its buf.lock pin. `commit` plays the role of the
+  # commit recorded in buf.lock, and `hash` the role of its digest; start with
+  # `hash = lib.fakeHash;` and copy the real hash from the error.
+  #
+  #   module   BSR module reference, e.g. "buf.build/googleapis/googleapis".
+  #   commit   BSR commit ID (from `buf registry module commit list`). A label
+  #            such as "main" works too, but moves, which breaks the hash.
+  #   hash     Hash of the exported .proto files.
+  #   deps     The module's own dependencies, which aren't fetched for you.
+  #
+  # Any other `module` argument (name, excludes, lint, breaking) is passed on.
+  # Only public modules can be fetched, since the build has no BUF_TOKEN.
+  # (The argument is read as `args.module` so it doesn't shadow `module`.)
+  fetchBsr =
+    { commit, hash, ... }@args:
+    let
+      ref = args.module;
+      src =
+        pkgs.runCommand "bsr-${baseNameOf ref}-${commit}"
+          {
+            nativeBuildInputs = [ buf ];
+            SSL_CERT_FILE = "${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt";
+            outputHashMode = "recursive";
+            outputHashAlgo = "sha256";
+            outputHash = hash;
+          }
+          ''
+            ${bufEnv}
+            buf export ${lib.escapeShellArg "${ref}:${commit}"} --exclude-imports -o "$out"
+          '';
+    in
+    module (
+      {
+        name = ref;
+      }
+      // removeAttrs args [
+        "module"
+        "commit"
+        "hash"
+      ]
+      // {
+        inherit src;
+      }
+    )
+    // {
+      bsr = { inherit ref commit; };
+    };
+
   # Compile a module into a buf image (a superset of a FileDescriptorSet), like
   # `buf build`. The output is a single file.
   image =
@@ -279,10 +328,7 @@ let
     let
       m = toModule module;
       againstImage =
-        if isModule against || builtins.isPath against then
-          image { module = against; }
-        else
-          against;
+        if isModule against || builtins.isPath against then image { module = against; } else against;
     in
     bufCheck "nuf-breaking-${sanitize m.name}" m ''
       buf breaking ${mainPath m} --against "${againstImage}#format=binpb" --exclude-imports
@@ -311,7 +357,9 @@ let
         pkgs.git
       ];
       text = ''
-        root="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"${lib.optionalString (subdir != "") "/${subdir}"}
+        root="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"${
+          lib.optionalString (subdir != "") "/${subdir}"
+        }
         cd "$root"
         if [ "$#" -gt 0 ]; then
           targets=("$@")
@@ -338,7 +386,9 @@ let
       name = "nuf-sync";
       runtimeInputs = [ pkgs.git ];
       text = ''
-        root="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"${lib.optionalString (subdir != "") "/${subdir}"}
+        root="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"${
+          lib.optionalString (subdir != "") "/${subdir}"
+        }
         ${lib.concatMapStrings (out: ''
           dest="$root/${out}"
           ${lib.optionalString (clean && out != "." && out != "") ''rm -rf "$dest"''}
@@ -373,6 +423,7 @@ in
 {
   inherit
     module
+    fetchBsr
     image
     generate
     lint

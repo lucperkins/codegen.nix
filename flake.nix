@@ -79,6 +79,12 @@
               grep -q ${pkgs.lib.escapeShellArg pattern} "$failed/testBuildFailure.log"
               touch "$out"
             '';
+          # buf.yaml `deps: [buf.build/bufbuild/protovalidate]` plus its buf.lock pin.
+          protovalidate = nuf.fetchBsr {
+            module = "buf.build/bufbuild/protovalidate";
+            commit = "8b6f5f822174457fa6478179e6bb3a88";
+            hash = "sha256-huCdLnb3SqZ0qHIYUFVXi9Nyn1pQiiYLgJHHbh2lGBY=";
+          };
           breakingBefore = nuf.module {
             name = "thing";
             src = ./tests/breaking/before;
@@ -119,6 +125,15 @@
         in
         {
           image-builds = nuf.image { module = generateMain; };
+
+          bsr-dependency = nuf.lint (
+            nuf.module {
+              name = "bsr";
+              src = ./tests/bsr;
+              deps = [ protovalidate ];
+              lint.use = [ "STANDARD" ];
+            }
+          );
 
           # Only the target module is generated, and managed mode rewrites the
           # Go import path of the dependency.

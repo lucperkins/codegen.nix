@@ -1,0 +1,11 @@
+include "common/priority.fbs";
+
+namespace acme;
+
+table Todo {
+  title: string;
+  priority: common.Priority = Low;
+}
+
+root_type Todo;
+file_identifier "TODO";

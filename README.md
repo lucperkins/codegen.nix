@@ -4,11 +4,12 @@ Schema-driven code generation tools, configured with Nix instead of their own co
 
 Each tool is its own flake, in a subdirectory of this repo:
 
-| Tool      | Flake                                       | Replaces                                                     |
-| --------- | ------------------------------------------- | ------------------------------------------------------------ |
-| `buf`     | `github:lucperkins/codegen.nix?dir=buf`     | `buf.yaml`, `buf.gen.yaml`, and `buf.lock`                   |
-| `capnp`   | `github:lucperkins/codegen.nix?dir=capnp`   | scripted `capnp compile` invocations for Cap'n Proto         |
-| `openapi` | `github:lucperkins/codegen.nix?dir=openapi` | config files for OpenAPI generators, linters, and diff tools |
+| Tool          | Flake                                           | Replaces                                                     |
+| ------------- | ----------------------------------------------- | ------------------------------------------------------------ |
+| `buf`         | `github:lucperkins/codegen.nix?dir=buf`         | `buf.yaml`, `buf.gen.yaml`, and `buf.lock`                   |
+| `capnp`       | `github:lucperkins/codegen.nix?dir=capnp`       | scripted `capnp compile` invocations for Cap'n Proto         |
+| `flatbuffers` | `github:lucperkins/codegen.nix?dir=flatbuffers` | scripted `flatc` invocations for FlatBuffers                 |
+| `openapi`     | `github:lucperkins/codegen.nix?dir=openapi`     | config files for OpenAPI generators, linters, and diff tools |
 
 Use a tool's flake to depend on just that tool, or `github:lucperkins/codegen.nix` for all of them. Either way, `lib.mkCodegen pkgs` returns one attribute per tool (`(inputs.codegen.lib.mkCodegen pkgs).buf`), and `overlays.default` adds them to `pkgs.codegen`. Each tool's overlay keeps what other tools' overlays added, so you can apply several.
 
@@ -217,6 +218,66 @@ The plugins have their own requirements:
 
 `capnpc-go` and `capnp-es` aren't in Nixpkgs, so codegen.nix builds them and exposes them as `packages`.
 
+## FlatBuffers
+
+FlatBuffers has no config file either. Projects usually script `flatc` instead, with `-I` include paths, one flag per language, and `-o`, in a Makefile, CMake, or `build.rs`. codegen.nix replaces that script with Nix values, the same way it does for Cap'n Proto.
+
+### Usage
+
+With `inputs.codegen.url = "github:lucperkins/codegen.nix?dir=flatbuffers";`:
+
+```nix
+let
+  fb = (inputs.codegen.lib.mkCodegen pkgs).flatbuffers;
+
+  common = fb.module { name = "common"; src = ./common; };
+  schema = fb.module { name = "acme"; src = ./schema; deps = [ common ]; };
+
+  generated = fb.generate {
+    module = schema;
+    plugins = with fb.plugins; [
+      (cpp { out = "gen/cpp"; args = [ "--gen-object-api" ]; })
+      (go { out = "gen/go"; })
+      (ts { out = "web/src/gen"; })
+    ];
+  };
+in {
+  apps.aarch64-darwin.generate = { type = "app"; program = pkgs.lib.getExe (fb.syncApp { inherit generated; }); };
+  checks.aarch64-darwin = {
+    schema = fb.check schema;
+    breaking = fb.breaking { module = schema; against = fb.module { name = "acme"; src = "${inputs.main}/schema"; deps = [ common ]; }; };
+    generated = fb.checkGenerated { inherit generated; src = inputs.self; };
+  };
+}
+```
+
+| flatc                                           | codegen.nix                                            |
+| ----------------------------------------------- | ------------------------------------------------------ |
+| `-I <dir>`                                      | `deps = [ ... ]`, other modules or plain source trees  |
+| the files you pass                              | `files`, defaulting to every `.fbs` file under `src`   |
+| `flatc --<lang> -o <dir>`                       | `generate { module; plugins; }` with `plugins` presets |
+| `flatc -b --schema`                             | `schema module`, the binary schemas (`.bfbs`)          |
+| `flatc` with no output                          | `check module`                                         |
+| `flatc --conform old.fbs new.fbs`               | `breaking { module; against; }`                        |
+| `flatc -b schema.fbs data.json`                 | `toBinary { module; file; json; rootType; }`           |
+| `flatc -t --strict-json schema.fbs -- data.bin` | `toJson { module; file; binary; rootType; defaults; }` |
+| `--require-explicit-ids`                        | `module { requireExplicitIds = true; }`                |
+
+Only `src`'s files are generated, not those of its dependencies. The exception is `ts`, which passes `--gen-all`: flatc's TypeScript entry points re-export the dependencies' files, which would otherwise be missing.
+
+`breaking` runs `flatc --conform` on each schema file that exists in both versions, paired by path. `against` is a module, such as one from a flake input pinned to your main branch, or the output of `schema`. flatc checks wire compatibility. A changed field type, a removed or reordered field, or a changed enum base type fails. Renames, deprecations, removed enum values, and removed tables or files pass.
+
+### Plugins
+
+flatc has every code generator built in, so each preset is flatc's flag for that language: `cpp`, `csharp`, `dart`, `go`, `java`, `kotlin`, `kotlinKmp`, `lobster`, `lua`, `nim`, `php`, `python`, `rust`, `swift`, `ts`, and `jsonschema`. Each takes `out` and `args`, extra flatc flags such as `--gen-object-api`. A raw spec is `{ out; args; }`.
+
+| Layout                             | Languages                                | Example            |
+| ---------------------------------- | ---------------------------------------- | ------------------ |
+| By namespace                       | Go, Java, Kotlin, C#, Python, TypeScript | `acme/Todo.go`     |
+| One file per schema file, in `out` | C++, Rust, Swift, Dart, and the rest     | `todo_generated.h` |
+
+For the second group, schema files in different directories need different names. `jsonschema` needs a `root_type` in every file, so limit the module with `files` to those that have one.
+
 ## OpenAPI
 
 codegen.nix runs the usual open source OpenAPI tools as derivations and writes each tool's config file from Nix: the openapi-generator config, `oapi-codegen.yaml`, the openapi-python-client config, and `.spectral.yaml`. Specs can be one file or several, joined with relative `$ref`s.
@@ -286,8 +347,9 @@ Each tool's tests are checks in its own flake. The root flake has none of its ow
 ```shell
 nix flake check ./buf
 nix flake check ./capnp
+nix flake check ./flatbuffers
 nix flake check ./openapi
 nix flake check ./examples/basic
 ```
 
-The tool flakes pin the same Nixpkgs as the root flake. After `nix flake update` at the root, update them too (`nix flake update --flake ./buf`, and the same for `./capnp` and `./openapi`).
+The tool flakes pin the same Nixpkgs as the root flake. After `nix flake update` at the root, update them too (`nix flake update --flake ./buf`, and the same for `./capnp`, `./flatbuffers`, and `./openapi`).

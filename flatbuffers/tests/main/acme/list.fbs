@@ -1,0 +1,7 @@
+include "acme/todo.fbs";
+
+namespace acme;
+
+table TodoList {
+  items: [Todo];
+}

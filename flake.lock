@@ -52,6 +52,25 @@
         "url": "https://flakehub.com/f/DeterminateSystems/flake-schemas/0"
       }
     },
+    "flatbuffers": {
+      "inputs": {
+        "flake-schemas": [
+          "flake-schemas"
+        ],
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "path": "./flatbuffers",
+        "type": "path"
+      },
+      "original": {
+        "path": "./flatbuffers",
+        "type": "path"
+      },
+      "parent": []
+    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1795761588,
@@ -90,6 +109,7 @@
         "buf": "buf",
         "capnp": "capnp",
         "flake-schemas": "flake-schemas",
+        "flatbuffers": "flatbuffers",
         "nixpkgs": "nixpkgs",
         "openapi": "openapi"
       }

@@ -17,6 +17,11 @@
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.flake-schemas.follows = "flake-schemas";
     };
+    flatbuffers = {
+      url = "path:./flatbuffers";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.flake-schemas.follows = "flake-schemas";
+    };
     openapi = {
       url = "path:./openapi";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -33,6 +38,7 @@
       tools = [
         "buf"
         "capnp"
+        "flatbuffers"
         "openapi"
       ];
       eachTool = f: map (name: f name inputs.${name}) tools;
@@ -42,7 +48,7 @@
         The `lib` output provides codegen.nix's system-independent Nix functions.
 
         `lib.mkCodegen pkgs` (also available as `pkgs.codegen` via `overlays.default`) returns codegen.nix for a given Nixpkgs, with one attribute per tool:
-        `buf` for Protobuf with buf, `capnp` for Cap'n Proto, and `openapi` for OpenAPI. Each tool is also its own flake, in the subdirectory of the same name.
+        `buf` for Protobuf with buf, `capnp` for Cap'n Proto, `flatbuffers` for FlatBuffers, and `openapi` for OpenAPI. Each tool is also its own flake, in the subdirectory of the same name.
       '';
 
       # Usage: codegen = inputs.codegen.lib.mkCodegen pkgs;
@@ -52,7 +58,7 @@
       overlays.default = lib.composeManyExtensions (eachTool (_: tool: tool.overlays.default));
 
       packages = forEachSupportedSystem (
-        { system, ... }: lib.mergeAttrsList (eachTool (_: tool: tool.packages.${system}))
+        { system, ... }: lib.mergeAttrsList (eachTool (_: tool: tool.packages.${system} or { }))
       );
 
       # Repository-wide checks over every Nix file, including the tool flakes

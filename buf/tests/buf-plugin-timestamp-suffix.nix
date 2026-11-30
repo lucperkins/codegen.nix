@@ -2,7 +2,6 @@
 # google.protobuf.Timestamp fields to end in a suffix (option
 # `timestamp_suffix`, default "_time"). Used to test check plugins.
 {
-  lib,
   buildGoModule,
   fetchFromGitHub,
 }:

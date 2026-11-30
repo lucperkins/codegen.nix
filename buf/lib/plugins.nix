@@ -41,7 +41,7 @@ let
       package = packages.protoc-gen-buffa;
       bin = packagingBin;
       strategy = "all";
-      out = args.out;
+      inherit (args) out;
     }
     // lib.optionalAttrs (opt != [ ]) { inherit opt; }
     // lib.optionalAttrs (args ? includeImports) { inherit (args) includeImports; };

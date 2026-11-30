@@ -49,24 +49,32 @@
         { system, ... }: lib.mergeAttrsList (eachTool (_: tool: tool.packages.${system}))
       );
 
-      # Repository-wide checks. Each tool's tests are in its own flake.
+      # Repository-wide checks over every Nix file, including the tool flakes
+      # and examples. Each tool's tests are in its own flake.
       checks = forEachSupportedSystem (
         { pkgs, ... }:
-        {
-          # Every Nix file in the repo, including the tool flakes and examples,
-          # is formatted with nixfmt (`nix fmt -- <files>` fixes them).
-          nix-format =
-            let
-              src = lib.fileset.toSource {
-                root = ./.;
-                fileset = lib.fileset.fileFilter (f: f.hasExt "nix") ./.;
-              };
-            in
-            pkgs.runCommand "nix-format" { nativeBuildInputs = [ pkgs.nixfmt ]; } ''
+        let
+          src = lib.fileset.toSource {
+            root = ./.;
+            fileset = lib.fileset.fileFilter (f: f.hasExt "nix") ./.;
+          };
+          check =
+            name: tool: command:
+            pkgs.runCommand name { nativeBuildInputs = [ tool ]; } ''
               cd ${src}
-              find . -name '*.nix' -print0 | xargs -0 nixfmt --check
+              ${command}
               touch "$out"
             '';
+        in
+        {
+          # Formatted with nixfmt (`nix fmt -- <files>` fixes them).
+          nix-format =
+            check "nix-format" pkgs.nixfmt
+              "find . -name '*.nix' -print0 | xargs -0 nixfmt --check";
+          # No unused bindings or arguments.
+          deadnix = check "deadnix" pkgs.deadnix "deadnix --fail .";
+          # No statix lint warnings.
+          statix = check "statix" pkgs.statix "statix check .";
         }
       );
 

@@ -1,0 +1,105 @@
+openapi: 3.0.3
+info:
+  title: Acme Todo API
+  version: 1.0.0
+  description: Manages a list of todos. The server and every client in this example use it.
+  contact:
+    name: Acme
+    url: https://example.com
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+servers:
+  - url: http://127.0.0.1:8080
+    description: The Go server, run locally.
+tags:
+  - name: todos
+    description: Todo operations.
+paths:
+  /todos:
+    get:
+      operationId: listTodos
+      summary: List todos
+      description: Returns all todos, oldest first.
+      tags: [todos]
+      responses:
+        "200":
+          description: The todos.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "./schemas/todo.yaml"
+    post:
+      operationId: createTodo
+      summary: Create a todo
+      description: Adds a todo. Its priority defaults to medium.
+      tags: [todos]
+      requestBody:
+        description: The todo to create.
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "./schemas/new-todo.yaml"
+      responses:
+        "201":
+          description: The new todo.
+          content:
+            application/json:
+              schema:
+                $ref: "./schemas/todo.yaml"
+        "400":
+          description: The title is empty or the priority is unknown.
+          content:
+            application/json:
+              schema:
+                $ref: "./schemas/error.yaml"
+  /todos/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: The todo's ID.
+        schema:
+          type: string
+    patch:
+      operationId: updateTodo
+      summary: Update a todo
+      description: Marks a todo as completed or not completed.
+      tags: [todos]
+      requestBody:
+        description: The changes to make.
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "./schemas/todo-update.yaml"
+      responses:
+        "200":
+          description: The updated todo.
+          content:
+            application/json:
+              schema:
+                $ref: "./schemas/todo.yaml"
+        "404":
+          description: No todo has this ID.
+          content:
+            application/json:
+              schema:
+                $ref: "./schemas/error.yaml"
+    delete:
+      operationId: deleteTodo
+      summary: Delete a todo
+      description: Removes a todo.
+      tags: [todos]
+      responses:
+        "204":
+          description: The todo was removed.
+        "404":
+          description: No todo has this ID, so nothing was removed.
+          content:
+            application/json:
+              schema:
+                $ref: "./schemas/error.yaml"

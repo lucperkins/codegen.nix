@@ -1,0 +1,9 @@
+"How urgent something is."
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+"A calendar date, such as 2027-01-15, with no time or time zone."
+scalar Date

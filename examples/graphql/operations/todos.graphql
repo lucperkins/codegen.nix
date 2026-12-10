@@ -1,0 +1,29 @@
+fragment TodoFields on Todo {
+  id
+  title
+  completed
+  priority
+  dueDate
+}
+
+query ListTodos($completed: Boolean) {
+  todos(completed: $completed) {
+    ...TodoFields
+  }
+}
+
+mutation CreateTodo($input: CreateTodoInput!) {
+  createTodo(input: $input) {
+    ...TodoFields
+  }
+}
+
+mutation UpdateTodo($id: ID!, $completed: Boolean!) {
+  updateTodo(id: $id, completed: $completed) {
+    ...TodoFields
+  }
+}
+
+mutation DeleteTodo($id: ID!) {
+  deleteTodo(id: $id)
+}

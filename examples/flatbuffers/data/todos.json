@@ -1,0 +1,18 @@
+{
+  "todos": [
+    {
+      "id": "a",
+      "title": "Read a todo list from JSON",
+      "priority": "Medium",
+      "created_at": 1765584000,
+      "due_date": { "year": 2027, "month": 1, "day": 15 }
+    },
+    {
+      "id": "b",
+      "title": "Print it in every language",
+      "completed": true,
+      "priority": "High",
+      "created_at": 1765670400
+    }
+  ]
+}

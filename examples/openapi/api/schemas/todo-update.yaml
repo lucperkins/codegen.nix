@@ -1,0 +1,7 @@
+type: object
+description: Changes to a todo.
+required: [completed]
+properties:
+  completed:
+    type: boolean
+    description: Whether the todo is done.

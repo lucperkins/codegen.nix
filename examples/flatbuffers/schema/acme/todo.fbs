@@ -1,0 +1,22 @@
+include "acme/common/priority.fbs";
+
+namespace acme;
+
+table Todo {
+  id: string;
+  title: string;
+  completed: bool;
+  priority: acme.common.Priority = Unspecified;
+  // Seconds since the Unix epoch.
+  created_at: long;
+  // When the todo is due, if it has a due date.
+  due_date: acme.common.Date;
+}
+
+// The file's root: a list of todos, oldest first.
+table TodoList {
+  todos: [Todo];
+}
+
+root_type TodoList;
+file_identifier "TODO";

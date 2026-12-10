@@ -1,0 +1,9 @@
+[package]
+name = "todos"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+# Must match the flatc version in Nixpkgs, which generated ./src/gen.
+flatbuffers = "=25.12.19"

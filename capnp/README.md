@@ -33,6 +33,8 @@ in {
 }
 ```
 
+[`examples/capnp`](../examples/capnp) is a complete, standalone example flake: a Go program writes a TODO list that a Rust program reads, from one schema with a dependency module. It also uses `eval` to turn a schema constant into a binary message.
+
 | capnp                                   | codegen.nix                                            |
 | --------------------------------------- | ------------------------------------------------------ |
 | `-I<dir>`                               | `deps = [ ... ]`, other modules or plain source trees  |
@@ -70,8 +72,9 @@ The plugins have their own requirements:
 
 ## Development
 
-This flake's tests are its checks. From the repository root:
+This flake's tests are its checks, and the example has its own. From the repository root:
 
 ```shell
 nix flake check ./capnp
+nix flake check ./examples/capnp
 ```

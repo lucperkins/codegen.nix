@@ -1,0 +1,25 @@
+{
+  "name": "todos-server",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "bin": {
+    "todos-server": "dist/main.js"
+  },
+  "files": [
+    "dist",
+    "src/gen/schema.graphql"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/main.js"
+  },
+  "dependencies": {
+    "graphql": "^16.11.0",
+    "graphql-yoga": "^5.16.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.3"
+  }
+}

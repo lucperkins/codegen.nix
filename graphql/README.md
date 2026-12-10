@@ -39,6 +39,8 @@ in {
 }
 ```
 
+[`examples/graphql`](../examples/graphql) is a complete, standalone example flake: a TypeScript server built on `graphqlCodegen`'s resolver types, plus Go (`genqlient`), Python (`ariadneCodegen`), and Rust (`rustGraphqlClient`) clients, with a check that runs every client against the server.
+
 | Function                                                | Tool              | Does                                                           |
 | ------------------------------------------------------- | ----------------- | -------------------------------------------------------------- |
 | `schema { name; src; }`                                 |                   | A schema file, or a directory of them, combined in path order  |
@@ -69,8 +71,9 @@ GraphQL Code Generator, GraphQL Inspector, genqlient, and ariadne-codegen aren't
 
 ## Development
 
-This flake's tests are its checks. From the repository root:
+This flake's tests are its checks, and the example has its own. From the repository root:
 
 ```shell
 nix flake check ./graphql
+nix flake check ./examples/graphql
 ```

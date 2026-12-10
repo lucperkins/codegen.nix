@@ -1,0 +1,13 @@
+type: object
+description: A todo to create.
+required: [title]
+properties:
+  title:
+    type: string
+    description: What to do. Must not be empty.
+  priority:
+    $ref: "./priority.yaml"
+  dueDate:
+    type: string
+    format: date
+    description: When the todo is due. Optional.

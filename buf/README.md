@@ -139,8 +139,9 @@ To check for breaking changes against your main branch, add the branch as a flak
 
 ## Development
 
-This flake's tests are its checks. From the repository root:
+This flake's tests are its checks, and the example has its own. From the repository root:
 
 ```shell
 nix flake check ./buf
+nix flake check ./examples/buf
 ```

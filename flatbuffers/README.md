@@ -33,6 +33,8 @@ in {
 }
 ```
 
+[`examples/flatbuffers`](../examples/flatbuffers) is a complete, standalone example flake: Go, Rust, and TypeScript programs that write and read each other's TODO lists. It also uses `toBinary` and `toJson` to convert a JSON fixture and the programs' output.
+
 | flatc                                           | codegen.nix                                            |
 | ----------------------------------------------- | ------------------------------------------------------ |
 | `-I <dir>`                                      | `deps = [ ... ]`, other modules or plain source trees  |
@@ -62,8 +64,9 @@ For the second group, schema files in different directories need different names
 
 ## Development
 
-This flake's tests are its checks. From the repository root:
+This flake's tests are its checks, and the example has its own. From the repository root:
 
 ```shell
 nix flake check ./flatbuffers
+nix flake check ./examples/flatbuffers
 ```

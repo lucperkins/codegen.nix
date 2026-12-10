@@ -1,0 +1,16 @@
+namespace acme.common;
+
+// How urgent something is.
+enum Priority : byte {
+  Unspecified = 0,
+  Low = 1,
+  Medium = 2,
+  High = 3,
+}
+
+// A calendar date with no time zone.
+struct Date {
+  year: short;
+  month: ubyte;
+  day: ubyte;
+}

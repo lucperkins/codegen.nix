@@ -1,0 +1,3 @@
+type: string
+description: How urgent something is.
+enum: [low, medium, high]

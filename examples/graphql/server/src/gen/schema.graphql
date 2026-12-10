@@ -1,0 +1,48 @@
+input CreateTodoInput {
+  dueDate: Date
+  priority: Priority = MEDIUM
+  title: String!
+}
+
+"""A calendar date, such as 2027-01-15, with no time or time zone."""
+scalar Date
+
+type Mutation {
+  """Adds a todo."""
+  createTodo(input: CreateTodoInput!): Todo!
+
+  """Removes a todo, returning whether it existed."""
+  deleteTodo(id: ID!): Boolean!
+
+  """Marks a todo as completed or not completed."""
+  updateTodo(completed: Boolean!, id: ID!): Todo!
+}
+
+"""How urgent something is."""
+enum Priority {
+  HIGH
+  LOW
+  MEDIUM
+}
+
+type Query {
+  """One todo, if it exists."""
+  todo(id: ID!): Todo
+
+  """Every todo, oldest first, or only those that are or aren't completed."""
+  todos(completed: Boolean): [Todo!]!
+}
+
+"""Something to do."""
+type Todo {
+  completed: Boolean!
+
+  """When the todo was created, as an RFC 3339 timestamp."""
+  createdAt: String!
+
+  """When the todo is due, if it has a due date."""
+  dueDate: Date
+  id: ID!
+  priority: Priority!
+  title: String!
+}

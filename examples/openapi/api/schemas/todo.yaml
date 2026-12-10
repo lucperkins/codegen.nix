@@ -1,0 +1,23 @@
+type: object
+description: Something to do.
+required: [id, title, completed, priority, createdAt]
+properties:
+  id:
+    type: string
+    description: The todo's ID, assigned by the server.
+  title:
+    type: string
+    description: What to do.
+  completed:
+    type: boolean
+    description: Whether it's done.
+  priority:
+    $ref: "./priority.yaml"
+  createdAt:
+    type: string
+    format: date-time
+    description: When the todo was created.
+  dueDate:
+    type: string
+    format: date
+    description: When the todo is due, if it has a due date.

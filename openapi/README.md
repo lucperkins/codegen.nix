@@ -33,6 +33,8 @@ in {
 }
 ```
 
+[`examples/openapi`](../examples/openapi) is a complete, standalone example flake: a Go server from `oapiCodegen`, plus TypeScript (`openapiTypescript`), Python (`pythonClient`), and Rust (`openapiGenerator`) clients, with a check that runs every client against the server.
+
 | Function                                                            | Tool                               | Does                                               |
 | ------------------------------------------------------------------- | ---------------------------------- | -------------------------------------------------- |
 | `spec { name; src; entry ? "openapi.yaml"; }`                       |                                    | A spec file, or a directory with an entry file     |
@@ -64,8 +66,9 @@ openapi-typescript isn't in Nixpkgs, so codegen.nix builds it and exposes it as 
 
 ## Development
 
-This flake's tests are its checks. From the repository root:
+This flake's tests are its checks, and the example has its own. From the repository root:
 
 ```shell
 nix flake check ./openapi
+nix flake check ./examples/openapi
 ```

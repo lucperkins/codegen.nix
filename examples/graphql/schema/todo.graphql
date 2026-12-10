@@ -1,0 +1,33 @@
+"Something to do."
+type Todo {
+  id: ID!
+  title: String!
+  completed: Boolean!
+  priority: Priority!
+  "When the todo was created, as an RFC 3339 timestamp."
+  createdAt: String!
+  "When the todo is due, if it has a due date."
+  dueDate: Date
+}
+
+input CreateTodoInput {
+  title: String!
+  priority: Priority = MEDIUM
+  dueDate: Date
+}
+
+type Query {
+  "Every todo, oldest first, or only those that are or aren't completed."
+  todos(completed: Boolean): [Todo!]!
+  "One todo, if it exists."
+  todo(id: ID!): Todo
+}
+
+type Mutation {
+  "Adds a todo."
+  createTodo(input: CreateTodoInput!): Todo!
+  "Marks a todo as completed or not completed."
+  updateTodo(id: ID!, completed: Boolean!): Todo!
+  "Removes a todo, returning whether it existed."
+  deleteTodo(id: ID!): Boolean!
+}

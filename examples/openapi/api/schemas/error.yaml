@@ -1,0 +1,7 @@
+type: object
+description: What went wrong.
+required: [message]
+properties:
+  message:
+    type: string
+    description: A description of the error.

@@ -16,7 +16,7 @@ Use a tool's flake to depend on just that tool, or `github:lucperkins/codegen.ni
 
 ## Example
 
-[`examples/basic`](./examples/basic) is a complete, standalone example flake: a TODO service implemented in Go, Python, and Rust, plus a TypeScript frontend, all generated from one Protobuf schema with the [`buf`](./buf) tool.
+[`examples/buf`](./examples/buf) is a complete, standalone example flake for the [`buf`](./buf) tool: a TODO service implemented in Go, Python, and Rust, plus a TypeScript frontend, all generated from one Protobuf schema.
 
 ## Development
 
@@ -28,7 +28,7 @@ nix flake check ./capnp
 nix flake check ./flatbuffers
 nix flake check ./graphql
 nix flake check ./openapi
-nix flake check ./examples/basic
+nix flake check ./examples/buf
 ```
 
 The tool flakes pin the same Nixpkgs as the root flake. After `nix flake update` at the root, update them too (`nix flake update --flake ./buf`, and the same for `./capnp`, `./flatbuffers`, `./graphql`, and `./openapi`).

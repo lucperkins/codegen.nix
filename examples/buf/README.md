@@ -1,4 +1,4 @@
-# codegen.nix example: todos
+# codegen.nix buf example: todos
 
 One Protobuf schema, three interchangeable backends, and a web frontend, with no `buf.yaml`, `buf.gen.yaml`, or `buf.lock`.
 

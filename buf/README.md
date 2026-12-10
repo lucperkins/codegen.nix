@@ -53,7 +53,7 @@ codegen.nix turns plain Nix values into buf v2 configuration inside the build sa
 
 You can also apply `inputs.codegen.overlays.default` to Nixpkgs and use `pkgs.codegen.buf` in place of `(inputs.codegen.lib.mkCodegen pkgs).buf`.
 
-[`examples/basic`](../examples/basic) is a complete, standalone example flake: a TODO service implemented in Go, Python, and Rust, plus a TypeScript frontend, all generated from one schema. It uses the presets for every language, including [buffa](https://github.com/anthropics/buffa) for Rust.
+[`examples/buf`](../examples/buf) is a complete, standalone example flake: a TODO service implemented in Go, Python, and Rust, plus a TypeScript frontend, all generated from one schema. It uses the presets for every language, including [buffa](https://github.com/anthropics/buffa) for Rust.
 
 ## From buf to codegen.nix
 

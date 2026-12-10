@@ -1,0 +1,71 @@
+# OpenAPI
+
+Part of [codegen.nix](../README.md). Use this flake on its own with `github:lucperkins/codegen.nix?dir=openapi`, or get every tool from `github:lucperkins/codegen.nix`.
+
+codegen.nix runs the usual open source OpenAPI tools as derivations and writes each tool's config file from Nix: the openapi-generator config, `oapi-codegen.yaml`, the openapi-python-client config, and `.spectral.yaml`. Specs can be one file or several, joined with relative `$ref`s.
+
+## Usage
+
+With `inputs.codegen.url = "github:lucperkins/codegen.nix?dir=openapi";`:
+
+```nix
+let
+  o = (inputs.codegen.lib.mkCodegen pkgs).openapi;
+
+  api = o.spec { name = "todo"; src = ./api; }; # ./api/openapi.yaml plus the files it references
+
+  generated = o.generate {
+    spec = api;
+    generators = with o.plugins; [
+      (oapiCodegen { package = "api"; out = "server/api"; generate = { models = true; stdHttpServer = true; strictServer = true; }; })
+      (openapiTypescript { out = "web/src/api"; })
+      (openapiGenerator { generator = "kotlin"; out = "android/api"; additionalProperties.packageName = "com.example.api"; })
+    ];
+  };
+in {
+  apps.aarch64-darwin.generate = { type = "app"; program = pkgs.lib.getExe (o.syncApp { inherit generated; }); };
+  checks.aarch64-darwin = {
+    validate = o.validate api;
+    lint = o.lint { spec = api; ruleset = { extends = [ [ "spectral:oas" "recommended" ] ]; rules.operation-tags = "off"; }; };
+    breaking = o.breaking { spec = api; against = o.spec { name = "todo"; src = "${inputs.main}/api"; }; };
+    generated = o.checkGenerated { inherit generated; src = inputs.self; };
+  };
+}
+```
+
+| Function                                                            | Tool                               | Does                                               |
+| ------------------------------------------------------------------- | ---------------------------------- | -------------------------------------------------- |
+| `spec { name; src; entry ? "openapi.yaml"; }`                       |                                    | A spec file, or a directory with an entry file     |
+| `bundle { spec; composed ? true; format ? "yaml"; }`                | vacuum                             | Joins a multi-file spec into one document          |
+| `validate spec`                                                     | openapi-generator (swagger-parser) | Fails unless the spec is valid OpenAPI             |
+| `lint { spec; ruleset; failSeverity ? "error"; hardMode ? false; }` | vacuum                             | Lints with a Spectral-style ruleset written in Nix |
+| `breaking { spec; against; failOn ? "ERR"; }`                       | oasdiff                            | Fails if `spec` breaks clients of `against`        |
+| `changelog { spec; against; format ? "markdown"; }`                 | oasdiff                            | Writes the changes between two versions            |
+| `generate { spec; generators; }`                                    | see below                          | Generates code from the composed bundle            |
+
+`generate` bundles the spec first, so every generator gets the same single document. Composed mode turns each referenced file into a named component (`schemas/todo.yaml` becomes `#/components/schemas/todo`), so generated types get proper names. Each generator runs in its own derivation. `syncApp` and `checkGenerated` work as they do for [buf](../buf/README.md).
+
+`lint` defaults to vacuum's recommended rules. A `ruleset` replaces them, so to adjust the recommended rules, extend them as in the example. Rule IDs and severities are passed as written.
+
+## Generators
+
+| Preset                                                                                              | Tool                                                                  | Replaces                                                                          |
+| --------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `openapiGenerator { generator; additionalProperties; globalProperties; typeMappings; ignore; ... }` | openapi-generator, with 50+ generators (`openapi-generator-cli list`) | its config file, `--global-property` and friends, and `.openapi-generator-ignore` |
+| `oapiCodegen { package; generate; outputFile; outputOptions; compatibility; importMapping; }`       | oapi-codegen (Go types, clients, and servers)                         | `oapi-codegen.yaml`                                                               |
+| `pythonClient { config; meta; }`                                                                    | openapi-python-client                                                 | its config file                                                                   |
+| `openapiTypescript { outputFile ? "schema.d.ts"; args; }`                                           | openapi-typescript (for openapi-fetch)                                | command-line flags                                                                |
+
+Attribute names are camelCase and are converted to the case each tool expects: kebab-case for oapi-codegen and snake_case for openapi-python-client. openapi-generator's `additionalProperties` are passed as the generator spells them. A raw generator is `{ out; script; packages ? [ ]; }`, where `script` is a shell snippet that turns `"$spec"` (the bundled spec) into files under `"$dest"`.
+
+openapi-generator also writes boilerplate (`git_push.sh`, `.travis.yml`, `docs/`, `test/`) that most projects don't commit. Pass `ignore = [ "git_push.sh" ".travis.yml" "docs/**" "test/**" ];` to leave it out.
+
+openapi-typescript isn't in Nixpkgs, so codegen.nix builds it and exposes it as a package.
+
+## Development
+
+This flake's tests are its checks. From the repository root:
+
+```shell
+nix flake check ./openapi
+```

@@ -2,7 +2,7 @@
 
 Part of [codegen.nix](../README.md). Use this flake on its own with `github:lucperkins/codegen.nix?dir=buf`, or get every tool from `github:lucperkins/codegen.nix`.
 
-codegen.nix turns plain Nix values into buf v2 configuration inside the build sandbox, so no buf config files live in your repo. Builds, code generation, linting, breaking-change detection, and format checks are all ordinary derivations. Dependencies come from flake inputs or the Buf Schema Registry (BSR), pinned in Nix instead of `buf.lock`.
+codegen.nix turns plain Nix values into buf v2 configuration inside the build sandbox, so no buf config files live in your repo. Builds, code generation, linting, breaking-change detection, and format checks are all ordinary derivations. Dependencies come from flake inputs or from the [Buf Schema Registry](https://buf.build/docs/bsr/) (BSR), Buf's hosted registry of Protobuf modules. Either way, they're pinned in Nix instead of `buf.lock`.
 
 ## Usage
 

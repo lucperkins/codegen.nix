@@ -30,8 +30,12 @@
             inherit system;
             pkgs = import inputs.nixpkgs {
               inherit system;
-              # Adds `pkgs.codegen`.
-              overlays = [ inputs.codegen.overlays.default ];
+              overlays = [
+                # Adds `pkgs.codegen`.
+                inputs.codegen.overlays.default
+                # Adds `pkgs.todos`.
+                inputs.self.overlays.default
+              ];
             };
           }
         );
@@ -39,97 +43,6 @@
       # This flake lives in a subdirectory of the codegen.nix repo, so the app that
       # writes to the working tree needs to know where it is. Omit at a repo root.
       subdir = "examples/flatbuffers";
-
-      project =
-        pkgs:
-        let
-          fb = pkgs.codegen.flatbuffers;
-
-          # `-I common`: the dependency module. In a real project this would
-          # often be a flake input, pinned by flake.lock.
-          common = fb.module {
-            name = "acme-common";
-            src = ./common;
-          };
-
-          # The schema files you'd pass to flatc, with `common` as an include
-          # path.
-          todo = fb.module {
-            name = "acme-todo";
-            src = ./schema;
-            deps = [ common ];
-          };
-
-          # `flatc --rust ...`, `flatc --go ...`, `flatc --ts ...`, each with its
-          # own `-o`. Each language's generated code lives next to the code that
-          # uses it. `--gen-all` also generates `common`, which the programs
-          # need in order to compile (the `ts` preset always passes it).
-          generated = fb.generate {
-            module = todo;
-            plugins = with fb.plugins; [
-              # A mod.rs tree, one module per namespace.
-              (rust {
-                out = "programs/rust/src/gen";
-                args = [
-                  "--gen-all"
-                  "--rust-module-root-file"
-                ];
-              })
-              # Packages per namespace, importing each other under the Go
-              # module's path.
-              (go {
-                out = "programs/go/gen";
-                args = [
-                  "--gen-all"
-                  "--go-module-name"
-                  "example.com/todos/gen"
-                ];
-              })
-              (ts { out = "programs/ts/src/gen"; })
-            ];
-          };
-
-          programs = {
-            todos-go = pkgs.callPackage ./programs/go { };
-            todos-rust = pkgs.callPackage ./programs/rust { };
-            todos-ts = pkgs.callPackage ./programs/ts { };
-          };
-
-          # A program's `write` output, as a file.
-          written =
-            name:
-            pkgs.runCommand "${name}.bin" { } ''
-              ${pkgs.lib.getExe programs.${name}} write > "$out"
-            '';
-
-          # `flatc -b schema/acme/todo.fbs data/todos.json`: JSON to a binary
-          # buffer, checked against the schema.
-          fixture = fb.toBinary {
-            module = todo;
-            file = "acme/todo.fbs";
-            json = ./data/todos.json;
-          };
-
-          # `flatc -t --strict-json schema/acme/todo.fbs -- <buffer>`: a binary
-          # buffer back to JSON.
-          toJson =
-            binary:
-            fb.toJson {
-              module = todo;
-              file = "acme/todo.fbs";
-              inherit binary;
-            };
-        in
-        {
-          inherit
-            todo
-            generated
-            programs
-            written
-            fixture
-            toJson
-            ;
-        };
 
       app = program: {
         type = "app";
@@ -143,15 +56,109 @@
         inherit (inputs.flake-schemas.exportedSchemas)
           apps
           checks
+          overlays
           packages
           schemas
           ;
       };
 
+      # Adds `pkgs.todos`: this project's schemas, generated code, and programs.
+      overlays.default = final: _prev: {
+        todos =
+          let
+            fb = final.codegen.flatbuffers;
+
+            # `-I common`: the dependency module. In a real project this would
+            # often be a flake input, pinned by flake.lock.
+            common = fb.module {
+              name = "acme-common";
+              src = ./common;
+            };
+
+            # The schema files you'd pass to flatc, with `common` as an include
+            # path.
+            todo = fb.module {
+              name = "acme-todo";
+              src = ./schema;
+              deps = [ common ];
+            };
+
+            # `flatc --rust ...`, `flatc --go ...`, `flatc --ts ...`, each with its
+            # own `-o`. Each language's generated code lives next to the code that
+            # uses it. `--gen-all` also generates `common`, which the programs
+            # need in order to compile (the `ts` preset always passes it).
+            generated = fb.generate {
+              module = todo;
+              plugins = with fb.plugins; [
+                # A mod.rs tree, one module per namespace.
+                (rust {
+                  out = "programs/rust/src/gen";
+                  args = [
+                    "--gen-all"
+                    "--rust-module-root-file"
+                  ];
+                })
+                # Packages per namespace, importing each other under the Go
+                # module's path.
+                (go {
+                  out = "programs/go/gen";
+                  args = [
+                    "--gen-all"
+                    "--go-module-name"
+                    "example.com/todos/gen"
+                  ];
+                })
+                (ts { out = "programs/ts/src/gen"; })
+              ];
+            };
+
+            programs = {
+              todos-go = final.callPackage ./programs/go { };
+              todos-rust = final.callPackage ./programs/rust { };
+              todos-ts = final.callPackage ./programs/ts { };
+            };
+
+            # A program's `write` output, as a file.
+            written =
+              name:
+              final.runCommand "${name}.bin" { } ''
+                ${final.lib.getExe programs.${name}} write > "$out"
+              '';
+
+            # `flatc -b schema/acme/todo.fbs data/todos.json`: JSON to a binary
+            # buffer, checked against the schema.
+            fixture = fb.toBinary {
+              module = todo;
+              file = "acme/todo.fbs";
+              json = ./data/todos.json;
+            };
+
+            # `flatc -t --strict-json schema/acme/todo.fbs -- <buffer>`: a binary
+            # buffer back to JSON.
+            toJson =
+              binary:
+              fb.toJson {
+                module = todo;
+                file = "acme/todo.fbs";
+                inherit binary;
+              };
+          in
+          {
+            inherit
+              todo
+              generated
+              programs
+              written
+              fixture
+              toJson
+              ;
+          };
+      };
+
       packages = forEachSupportedSystem (
         { pkgs, ... }:
         let
-          p = project pkgs;
+          p = pkgs.todos;
         in
         p.programs
         // {
@@ -164,7 +171,7 @@
       apps = forEachSupportedSystem (
         { pkgs, ... }:
         let
-          p = project pkgs;
+          p = pkgs.todos;
           exe = name: pkgs.lib.getExe p.programs.${name};
         in
         {
@@ -217,7 +224,7 @@
       checks = forEachSupportedSystem (
         { pkgs, ... }:
         let
-          p = project pkgs;
+          p = pkgs.todos;
           names = builtins.attrNames p.programs;
           exe = name: pkgs.lib.getExe p.programs.${name};
 

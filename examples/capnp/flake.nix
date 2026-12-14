@@ -30,8 +30,12 @@
             inherit system;
             pkgs = import inputs.nixpkgs {
               inherit system;
-              # Adds `pkgs.codegen`.
-              overlays = [ inputs.codegen.overlays.default ];
+              overlays = [
+                # Adds `pkgs.codegen`.
+                inputs.codegen.overlays.default
+                # Adds `pkgs.todos`.
+                inputs.self.overlays.default
+              ];
             };
           }
         );
@@ -39,90 +43,6 @@
       # This flake lives in a subdirectory of the codegen.nix repo, so the app that
       # writes to the working tree needs to know where it is. Omit at a repo root.
       subdir = "examples/capnp";
-
-      project =
-        pkgs:
-        let
-          inherit (pkgs.codegen) capnp;
-
-          # `-I common` (a dependency module). In a real project this would
-          # often be a flake input, e.g. `src = inputs.acme-schemas;`, pinned by
-          # flake.lock. Its files import "/go.capnp" for their Go annotations,
-          # so it depends on go-capnp's annotation schema.
-          common = capnp.module {
-            name = "acme-common";
-            src = ./common;
-            deps = [ capnp.schemas.go ];
-          };
-
-          # `--src-prefix=schema -I schema -I common schema/**/*.capnp`
-          todo = capnp.module {
-            name = "acme-todo";
-            src = ./schema;
-            deps = [
-              common
-              capnp.schemas.go
-            ];
-          };
-
-          # `-ogo:go/gen -orust:rust/src/gen`. Each language's generated code
-          # lives next to the code that uses it.
-          plugins = with capnp.plugins; [
-            (go { out = "go/gen"; })
-            (rust { out = "rust/src/gen"; })
-          ];
-
-          # `capnp compile` only generates the files you pass it, and so does
-          # `generate`, but the Go and Rust code for `todo` imports the code for
-          # `common`. So generate both modules with the same plugins and merge
-          # them into one tree for `syncApp` and `checkGenerated`.
-          parts = map (module: capnp.generate { inherit module plugins; }) [
-            common
-            todo
-          ];
-          generated =
-            pkgs.runCommand "todos-generated"
-              { passthru.outs = pkgs.lib.unique (pkgs.lib.concatMap (p: p.outs) parts); }
-              ''
-                mkdir "$out"
-                for part in ${pkgs.lib.escapeShellArgs parts}; do
-                  cp -R "$part/." "$out/"
-                  chmod -R u+w "$out"
-                done
-              '';
-
-          # `capnp eval -obinary schema/acme/todo/todo.capnp sampleTodos`: the
-          # sample TodoList from the schema, as a message the programs can read.
-          sample = capnp.eval {
-            module = todo;
-            file = "acme/todo/todo.capnp";
-            name = "sampleTodos";
-            format = "binary";
-          };
-
-          programs = {
-            todos-go = pkgs.callPackage ./go { };
-            todos-rust = pkgs.callPackage ./rust { };
-          };
-
-          # The Go program's output piped into the Rust program.
-          demo = pkgs.writeShellApplication {
-            name = "todos-demo";
-            text = ''
-              ${pkgs.lib.getExe programs.todos-go} "$@" | ${pkgs.lib.getExe programs.todos-rust}
-            '';
-          };
-        in
-        {
-          inherit
-            capnp
-            todo
-            generated
-            sample
-            programs
-            demo
-            ;
-        };
 
       app = program: {
         type = "app";
@@ -137,15 +57,101 @@
           apps
           checks
           formatter
+          overlays
           packages
           schemas
           ;
       };
 
+      # Adds `pkgs.todos`: this project's schemas, generated code, and programs.
+      overlays.default = final: _prev: {
+        todos =
+          let
+            inherit (final.codegen) capnp;
+
+            # `-I common` (a dependency module). In a real project this would
+            # often be a flake input, e.g. `src = inputs.acme-schemas;`, pinned by
+            # flake.lock. Its files import "/go.capnp" for their Go annotations,
+            # so it depends on go-capnp's annotation schema.
+            common = capnp.module {
+              name = "acme-common";
+              src = ./common;
+              deps = [ capnp.schemas.go ];
+            };
+
+            # `--src-prefix=schema -I schema -I common schema/**/*.capnp`
+            todo = capnp.module {
+              name = "acme-todo";
+              src = ./schema;
+              deps = [
+                common
+                capnp.schemas.go
+              ];
+            };
+
+            # `-ogo:go/gen -orust:rust/src/gen`. Each language's generated code
+            # lives next to the code that uses it.
+            plugins = with capnp.plugins; [
+              (go { out = "go/gen"; })
+              (rust { out = "rust/src/gen"; })
+            ];
+
+            # `capnp compile` only generates the files you pass it, and so does
+            # `generate`, but the Go and Rust code for `todo` imports the code for
+            # `common`. So generate both modules with the same plugins and merge
+            # them into one tree for `syncApp` and `checkGenerated`.
+            parts = map (module: capnp.generate { inherit module plugins; }) [
+              common
+              todo
+            ];
+            generated =
+              final.runCommand "todos-generated"
+                { passthru.outs = final.lib.unique (final.lib.concatMap (p: p.outs) parts); }
+                ''
+                  mkdir "$out"
+                  for part in ${final.lib.escapeShellArgs parts}; do
+                    cp -R "$part/." "$out/"
+                    chmod -R u+w "$out"
+                  done
+                '';
+
+            # `capnp eval -obinary schema/acme/todo/todo.capnp sampleTodos`: the
+            # sample TodoList from the schema, as a message the programs can read.
+            sample = capnp.eval {
+              module = todo;
+              file = "acme/todo/todo.capnp";
+              name = "sampleTodos";
+              format = "binary";
+            };
+
+            programs = {
+              todos-go = final.callPackage ./go { };
+              todos-rust = final.callPackage ./rust { };
+            };
+
+            # The Go program's output piped into the Rust program.
+            demo = final.writeShellApplication {
+              name = "todos-demo";
+              text = ''
+                ${final.lib.getExe programs.todos-go} "$@" | ${final.lib.getExe programs.todos-rust}
+              '';
+            };
+          in
+          {
+            inherit
+              todo
+              generated
+              sample
+              programs
+              demo
+              ;
+          };
+      };
+
       packages = forEachSupportedSystem (
         { pkgs, ... }:
         let
-          p = project pkgs;
+          p = pkgs.todos;
         in
         p.programs
         // {
@@ -157,7 +163,7 @@
       apps = forEachSupportedSystem (
         { pkgs, ... }:
         let
-          p = project pkgs;
+          p = pkgs.todos;
         in
         {
           # Go writes a TodoList, Rust reads it: nix run, or nix run -- "high:Do it"
@@ -166,7 +172,7 @@
           # `capnp compile -ogo:... -orust:...`: nix run .#generate
           generate = app (
             pkgs.lib.getExe (
-              p.capnp.syncApp {
+              pkgs.codegen.capnp.syncApp {
                 inherit (p) generated;
                 inherit subdir;
               }
@@ -179,15 +185,15 @@
       checks = forEachSupportedSystem (
         { pkgs, ... }:
         let
-          p = project pkgs;
+          p = pkgs.todos;
           todos-go = pkgs.lib.getExe p.programs.todos-go;
           todos-rust = pkgs.lib.getExe p.programs.todos-rust;
         in
         {
           # `capnp compile` with no output: every schema parses and typechecks.
-          schema = p.capnp.check p.todo;
+          schema = pkgs.codegen.capnp.check p.todo;
 
-          generated = p.capnp.checkGenerated {
+          generated = pkgs.codegen.capnp.checkGenerated {
             inherit (p) generated;
             src = inputs.self;
           };

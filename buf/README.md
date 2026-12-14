@@ -84,7 +84,7 @@ Everything in a v2 `buf.yaml` has a codegen.nix equivalent, except where noted:
 - Check `plugins`: `{ package; args; options; }`, or `bin` for a binary or `.wasm` file. Their rules go in `lint.use` and `breaking.use` as usual.
 - `policies`: each one is a `buf.policy.yaml` written as Nix (`name`, `lint`, `breaking`, `plugins`), plus the `ignore` and `ignoreOnly` that apply it.
 - Top-level `lint` and `breaking`: each module is its own workspace, so its own `lint` and `breaking` cover these.
-- Not supported: remote BSR check plugins and remote policies. buf fetches them when it runs, so a build can't pin them.
+- Not supported: remote BSR check plugins and remote policies. See [Limitations](#limitations).
 
 ## buf.gen.yaml coverage
 
@@ -95,7 +95,7 @@ Everything in a v2 `buf.gen.yaml` has a codegen.nix equivalent, except where not
 - `inputs`: modules (`{ module; paths; excludePaths; types; excludeTypes; }`), single files (`{ module; protoFile; includePackageFiles; }`), and buf images (`{ image; format; compression; ... }`). `module = m;` is shorthand for one module input.
 - `clean`: `syncApp` replaces each `out` directory unless you pass `clean = false`.
 - `git_repo`, `tarball`, and `zip_archive` inputs: fetch the source with a Nix fetcher and wrap it in a `module`. It gets pinned in `flake.lock` or by hash, and cached.
-- Not supported: `remote` plugins. They run on the BSR, so their output can't be pinned or reproduced. `generate` rejects them with an error.
+- Not supported: `remote` plugins. See [Limitations](#limitations).
 
 ## Plugins
 
@@ -136,6 +136,19 @@ To add or update a dependency, set `hash = pkgs.lib.fakeHash;`, build, and copy 
 ## Breaking changes against main
 
 To check for breaking changes against your main branch, add the branch as a flake input (`inputs.main = { url = "github:you/repo/main"; flake = false; };`) and pass `against = n.module { name = "acme"; src = "${main}/proto"; };`.
+
+## Limitations
+
+A few buf features don't fit into codegen.nix, and they won't in the future either: each one conflicts with how Nix builds things. A Nix build runs in a sandbox with no network access, and it sees only the inputs it declares, each pinned by hash. The same inputs always give the same output, which is what lets Nix cache builds and reproduce them anywhere. Downloads are the one exception, through fixed-output derivations such as `fetchBsr`, and only because their hash is known in advance. Anything that depends on a remote service when it runs, on state that changes, or on secrets breaks that model:
+
+- **Remote plugins** (`remote:` in `buf.gen.yaml`). The plugin runs on the BSR, not on your machine, so a build would send your schema to a service and depend on whatever that service returns, which you can't pin or reproduce offline. Use a local plugin `package` instead. `generate` rejects remote plugins with an error.
+- **Remote check plugins and remote policies** in `buf.yaml`. buf downloads them while it runs, so a lint or breaking check would depend on something that's neither declared nor pinned. Package the plugin with Nix and pass it as `{ package; }` or `{ bin; }`, and write the policy in Nix.
+- **Private BSR modules.** Fetching one needs a `BUF_TOKEN`, and a secret given to a derivation is copied into the Nix store, where every user on the machine can read it. `fetchBsr` only works with public modules. For a private module, pull its source in with a flake input that your own Git credentials can fetch, and wrap it in `module`.
+- **Labels and `buf dep update`.** A label such as `main` points to different commits over time, so its hash stops matching as soon as it moves. Pin a commit ID in `fetchBsr`, and update it on purpose by changing `commit` and `hash`.
+- **Checking breaking changes against a Git ref** (`--against '.git#branch=main'`). The sandbox has no `.git` directory and no network. Add the branch as a flake input instead, as described in [Breaking changes against main](#breaking-changes-against-main). `flake.lock` pins it then, so the check is reproducible.
+- **Commands that change things outside the build**, such as `buf push` and `buf registry ...`. They change state on a remote service, and that's not what a build is for. You can run them from a dev shell or wrap them in an app, but they can't be checks or packages.
+
+Interactive tools such as `buf curl`, `buf convert`, and `buf lsp` don't produce build outputs, so codegen.nix doesn't wrap them. Run them from a dev shell with `pkgs.buf`.
 
 ## Development
 

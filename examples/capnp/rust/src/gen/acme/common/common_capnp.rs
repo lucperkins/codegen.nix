@@ -2,7 +2,7 @@
 // DO NOT EDIT.
 // source: acme/common/common.capnp
 // capnp binary version: 1.5.0
-// capnpc crate version: 0.28.1
+// capnpc crate version: 0.28.3
 
 
 #[repr(u16)]

@@ -274,6 +274,18 @@
           p = pkgs.todos;
         in
         {
+          # Nix files are formatted with nixfmt (`nix fmt` fixes them).
+          nix-format =
+            pkgs.runCommand "nix-format"
+              {
+                src = pkgs.lib.sources.sourceFilesBySuffices ./. [ ".nix" ];
+                nativeBuildInputs = [ pkgs.nixfmt ];
+              }
+              ''
+                find "$src" -name '*.nix' -print0 | xargs -0 nixfmt --check
+                touch "$out"
+              '';
+
           lint = pkgs.codegen.buf.lint p.todo;
           format = pkgs.codegen.buf.formatCheck p.todo;
           # In a real project, check against your main branch, e.g.

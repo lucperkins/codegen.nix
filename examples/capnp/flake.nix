@@ -190,6 +190,18 @@
           todos-rust = pkgs.lib.getExe p.programs.todos-rust;
         in
         {
+          # Nix files are formatted with nixfmt (`nix fmt` fixes them).
+          nix-format =
+            pkgs.runCommand "nix-format"
+              {
+                src = pkgs.lib.sources.sourceFilesBySuffices ./. [ ".nix" ];
+                nativeBuildInputs = [ pkgs.nixfmt ];
+              }
+              ''
+                find "$src" -name '*.nix' -print0 | xargs -0 nixfmt --check
+                touch "$out"
+              '';
+
           # `capnp compile` with no output: every schema parses and typechecks.
           schema = pkgs.codegen.capnp.check p.todo;
 

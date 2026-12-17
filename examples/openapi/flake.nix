@@ -289,6 +289,18 @@
           p = pkgs.todos;
         in
         {
+          # Nix files are formatted with nixfmt (`nix fmt` fixes them).
+          nix-format =
+            pkgs.runCommand "nix-format"
+              {
+                src = pkgs.lib.sources.sourceFilesBySuffices ./. [ ".nix" ];
+                nativeBuildInputs = [ pkgs.nixfmt ];
+              }
+              ''
+                find "$src" -name '*.nix' -print0 | xargs -0 nixfmt --check
+                touch "$out"
+              '';
+
           # `openapi-generator-cli validate`
           validate = pkgs.codegen.openapi.validate p.api;
           # `vacuum lint` with the ruleset above

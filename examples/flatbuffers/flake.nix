@@ -56,6 +56,7 @@
         inherit (inputs.flake-schemas.exportedSchemas)
           apps
           checks
+          formatter
           overlays
           packages
           schemas
@@ -285,5 +286,7 @@
         }
         // pkgs.lib.mapAttrs' (n: v: pkgs.lib.nameValuePair "${n}-builds" v) p.programs
       );
+
+      formatter = forEachSupportedSystem ({ pkgs, ... }: pkgs.nixfmt-tree);
     };
 }

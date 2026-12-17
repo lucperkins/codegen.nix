@@ -1,8 +1,9 @@
 # Checks for codegen.flatbuffers, the flatbuffers flake's `checks`.
-{ pkgs, expectFailure }:
+{ pkgs }:
 
 let
   inherit (pkgs.codegen) flatbuffers;
+  inherit (pkgs.testers) testBuildFailure';
   dep = flatbuffers.module {
     name = "dep";
     src = ./dep;
@@ -77,22 +78,28 @@ in
     '';
 
   check = flatbuffers.check main;
-  check-detects-errors = expectFailure (flatbuffers.check (
-    flatbuffers.module {
-      name = "bad";
-      src = ./bad;
-    }
-  )) "type referenced but not defined";
+  check-detects-errors = testBuildFailure' {
+    drv = flatbuffers.check (
+      flatbuffers.module {
+        name = "bad";
+        src = ./bad;
+      }
+    );
+    expectedBuilderLogEntries = [ "type referenced but not defined" ];
+  };
 
   # `requireExplicitIds` rejects fields without `(id: N)`.
-  require-explicit-ids = expectFailure (flatbuffers.check (
-    flatbuffers.module {
-      name = "main";
-      src = ./main;
-      deps = [ dep ];
-      requireExplicitIds = true;
-    }
-  )) "id";
+  require-explicit-ids = testBuildFailure' {
+    drv = flatbuffers.check (
+      flatbuffers.module {
+        name = "main";
+        src = ./main;
+        deps = [ dep ];
+        requireExplicitIds = true;
+      }
+    );
+    expectedBuilderLogEntries = [ "id" ];
+  };
 
   schema = pkgs.runCommand "flatbuffers-schema" { } ''
     test -s ${flatbuffers.schema main}/acme/todo.bfbs
@@ -104,14 +111,20 @@ in
     module = version ./compatible;
     against = main;
   };
-  breaking-detects-changes = expectFailure (flatbuffers.breaking {
-    module = version ./incompatible;
-    against = main;
-  }) "types differ for field: acme.Todo.title";
-  breaking-against-schema = expectFailure (flatbuffers.breaking {
-    module = version ./incompatible;
-    against = flatbuffers.schema main;
-  }) "types differ for field: acme.Todo.title";
+  breaking-detects-changes = testBuildFailure' {
+    drv = flatbuffers.breaking {
+      module = version ./incompatible;
+      against = main;
+    };
+    expectedBuilderLogEntries = [ "types differ for field: acme.Todo.title" ];
+  };
+  breaking-against-schema = testBuildFailure' {
+    drv = flatbuffers.breaking {
+      module = version ./incompatible;
+      against = flatbuffers.schema main;
+    };
+    expectedBuilderLogEntries = [ "types differ for field: acme.Todo.title" ];
+  };
 
   # JSON to binary and back.
   data-round-trip =
@@ -133,14 +146,17 @@ in
       touch "$out"
     '';
 
-  generate-rejects-overlapping-plugins = expectFailure (flatbuffers.generate {
-    module = main;
-    plugins = with flatbuffers.plugins; [
-      (go { out = "gen"; })
-      (go {
-        out = "gen";
-        args = [ "--gen-object-api" ];
-      })
-    ];
-  }) "more than one plugin wrote gen/acme/";
+  generate-rejects-overlapping-plugins = testBuildFailure' {
+    drv = flatbuffers.generate {
+      module = main;
+      plugins = with flatbuffers.plugins; [
+        (go { out = "gen"; })
+        (go {
+          out = "gen";
+          args = [ "--gen-object-api" ];
+        })
+      ];
+    };
+    expectedBuilderLogEntries = [ "more than one plugin wrote gen/acme/" ];
+  };
 }

@@ -1,8 +1,9 @@
 # Checks for codegen.graphql, the graphql flake's `checks`.
-{ pkgs, expectFailure }:
+{ pkgs }:
 
 let
   inherit (pkgs.codegen) graphql;
+  inherit (pkgs.testers) testBuildFailure';
   schema = graphql.schema {
     name = "todo";
     src = ./schema;
@@ -105,24 +106,30 @@ in
     assert !(builtins.tryEval generated.drvPath).success;
     pkgs.emptyFile;
 
-  generate-rejects-overlapping-plugins = expectFailure (graphql.generate {
-    inherit schema;
-    generators = with graphql.plugins; [
-      (graphqlCodegen {
-        out = "gen";
-        generates."types.ts".plugins = [ "typescript" ];
-      })
-      (graphqlCodegen {
-        out = "gen";
-        generates."types.ts".plugins = [ "typescript" ];
-        config.enumsAsTypes = true;
-      })
-    ];
-  }) "more than one plugin wrote gen/types.ts";
+  generate-rejects-overlapping-plugins = testBuildFailure' {
+    drv = graphql.generate {
+      inherit schema;
+      generators = with graphql.plugins; [
+        (graphqlCodegen {
+          out = "gen";
+          generates."types.ts".plugins = [ "typescript" ];
+        })
+        (graphqlCodegen {
+          out = "gen";
+          generates."types.ts".plugins = [ "typescript" ];
+          config.enumsAsTypes = true;
+        })
+      ];
+    };
+    expectedBuilderLogEntries = [ "more than one plugin wrote gen/types.ts" ];
+  };
 
   # The schema's files are combined.
   check = graphql.check schema;
-  check-detects-errors = expectFailure (graphql.check ./bad-schema) "Unknown type \"Missing\"";
+  check-detects-errors = testBuildFailure' {
+    drv = graphql.check ./bad-schema;
+    expectedBuilderLogEntries = [ "Unknown type \"Missing\"" ];
+  };
 
   introspect = pkgs.runCommand "graphql-introspect" { nativeBuildInputs = [ pkgs.jq ]; } ''
     jq -e '.__schema.types | map(.name) | index("Todo") and index("User")' \
@@ -141,24 +148,33 @@ in
     documents = operations;
     maxDepth = 5;
   };
-  validate-detects-errors = expectFailure (graphql.validate {
-    inherit schema;
-    documents = ./bad-operations;
-  }) "Cannot query field nope on type Todo";
-  validate-max-depth = expectFailure (graphql.validate {
-    inherit schema;
-    documents = operations;
-    maxDepth = 1;
-  }) "exceeds maximum depth of 1";
+  validate-detects-errors = testBuildFailure' {
+    drv = graphql.validate {
+      inherit schema;
+      documents = ./bad-operations;
+    };
+    expectedBuilderLogEntries = [ "Cannot query field nope on type Todo" ];
+  };
+  validate-max-depth = testBuildFailure' {
+    drv = graphql.validate {
+      inherit schema;
+      documents = operations;
+      maxDepth = 1;
+    };
+    expectedBuilderLogEntries = [ "exceeds maximum depth of 1" ];
+  };
 
   breaking-accepts-compatible = graphql.breaking {
     schema = version ./schema-compatible;
     against = schema;
   };
-  breaking-detects-changes = expectFailure (graphql.breaking {
-    schema = version ./schema-breaking;
-    against = schema;
-  }) "Field done was removed from object type Todo";
+  breaking-detects-changes = testBuildFailure' {
+    drv = graphql.breaking {
+      schema = version ./schema-breaking;
+      against = schema;
+    };
+    expectedBuilderLogEntries = [ "Field done was removed from object type Todo" ];
+  };
 
   diff =
     let

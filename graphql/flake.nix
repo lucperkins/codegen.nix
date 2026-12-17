@@ -9,39 +9,72 @@
   outputs =
     inputs:
     let
-      helpers = import ../lib/flake.nix {
-        inherit (inputs) nixpkgs flake-schemas;
-        overlays = [ inputs.self.overlays.default ];
-      };
-      inherit (helpers) forEachSupportedSystem;
+      inherit (inputs.nixpkgs) lib;
+      systems = [
+        "x86_64-linux"
+        "aarch64-linux"
+        "aarch64-darwin"
+      ];
+      forEachSupportedSystem =
+        f:
+        lib.genAttrs systems (
+          system:
+          f {
+            inherit system;
+            pkgs = import inputs.nixpkgs {
+              inherit system;
+              overlays = [ inputs.self.overlays.default ];
+            };
+          }
+        );
     in
     {
-      schemas = helpers.schemas ''
-        The `lib` output provides codegen.nix's system-independent Nix functions.
+      # Declaring `schemas` replaces Determinate Nix's defaults, so this includes
+      # the default schemas for this flake's other outputs, plus one for `lib`.
+      schemas = {
+        inherit (inputs.flake-schemas.exportedSchemas)
+          checks
+          formatter
+          overlays
+          schemas
+          ;
+        lib = {
+          version = 1;
+          doc = ''
+            The `lib` output provides codegen.nix's system-independent Nix functions.
 
-        `lib.mkCodegen pkgs` (also available as `pkgs.codegen` via `overlays.default`) returns `{ graphql }` for a given Nixpkgs.
+            `lib.mkCodegen pkgs` (also available as `pkgs.codegen` via `overlays.default`) returns `{ graphql }` for a given Nixpkgs.
 
-        `graphql` replaces GraphQL tools' config files with `schema`, `documents`, `check`, `introspect`, `validate`, `breaking` and `diff` (GraphQL Inspector),
-        `generate`, `plugins` (GraphQL Code Generator, genqlient, ariadne-codegen, and graphql-client), `syncApp`, and `checkGenerated`.
-      '';
+            `graphql` replaces GraphQL tools' config files with `schema`, `documents`, `check`, `introspect`, `validate`, `breaking` and `diff` (GraphQL Inspector),
+            `generate`, `plugins` (GraphQL Code Generator, genqlient, ariadne-codegen, and graphql-client), `syncApp`, and `checkGenerated`.
+          '';
+          inventory = output: {
+            children = builtins.mapAttrs (name: value: {
+              what = "library function";
+              shortDescription =
+                {
+                  mkCodegen = "Instantiate codegen.nix for a Nixpkgs package set";
+                }
+                .${name} or "";
+              evalChecks.isFunction = builtins.isFunction value;
+            }) output;
+          };
+        };
+      };
 
       # Usage: graphql = (inputs.codegen-graphql.lib.mkCodegen pkgs).graphql;
       lib.mkCodegen = pkgs: { graphql = import ./lib { inherit pkgs; }; };
 
       # Adds `pkgs.codegen.graphql`, alongside any other codegen.nix tools.
-      overlays.default = helpers.codegenOverlay inputs.self.lib.mkCodegen;
+      overlays.default = final: prev: {
+        codegen = (prev.codegen or { }) // inputs.self.lib.mkCodegen final;
+      };
 
       checks = forEachSupportedSystem (
         { pkgs, ... }:
-        import ./tests/checks.nix {
-          inherit pkgs;
-          expectFailure = helpers.expectFailure pkgs;
-        }
+        import ./tests/checks.nix { inherit pkgs; }
       );
 
-      # Generators that the presets use but Nixpkgs doesn't have.
-      packages = forEachSupportedSystem ({ pkgs, ... }: pkgs.codegen.graphql.packages);
-
-      formatter = forEachSupportedSystem ({ pkgs, ... }: pkgs.nixfmt);
+      formatter = forEachSupportedSystem ({ pkgs, ... }: pkgs.nixfmt-tree);
     };
 }

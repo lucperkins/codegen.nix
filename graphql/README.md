@@ -67,7 +67,7 @@ in {
 
 A raw generator is `{ out; script; packages ? [ ]; }`, where `script` is a shell snippet that reads `"$schema"` (the schema as one file) and `"$documents"` (a directory of operations) and writes files under `"$dest"`.
 
-GraphQL Code Generator, GraphQL Inspector, genqlient, and ariadne-codegen aren't in Nixpkgs, so codegen.nix builds them and exposes them as packages. There's no preset for gqlgen, the Go server generator, because it loads your Go module and its dependencies, which a sandboxed build can't download.
+GraphQL Code Generator, GraphQL Inspector, genqlient, and ariadne-codegen aren't in Nixpkgs, so codegen.nix builds them and uses them automatically. They're also available as `pkgs.codegen.graphql.packages`. There's no preset for gqlgen, the Go server generator, because it loads your Go module and its dependencies, which a sandboxed build can't download.
 
 ## Development
 

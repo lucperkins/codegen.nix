@@ -1,8 +1,9 @@
 # Checks for codegen.openapi, the openapi flake's `checks`.
-{ pkgs, expectFailure }:
+{ pkgs }:
 
 let
   inherit (pkgs.codegen) openapi;
+  inherit (pkgs.testers) testBuildFailure';
   todo = openapi.spec {
     name = "todo";
     src = ./todo;
@@ -86,17 +87,23 @@ in
   single-file = openapi.validate ./single.yaml;
 
   validate = openapi.validate todo;
-  validate-detects-errors = expectFailure (openapi.validate (
-    openapi.spec {
-      name = "invalid";
-      src = ./invalid;
-    }
-  )) "attribute info is missing";
+  validate-detects-errors = testBuildFailure' {
+    drv = openapi.validate (
+      openapi.spec {
+        name = "invalid";
+        src = ./invalid;
+      }
+    );
+    expectedBuilderLogEntries = [ "attribute info is missing" ];
+  };
 
   lint = openapi.lint { spec = todo; };
-  lint-detects-violations = expectFailure (openapi.lint {
-    spec = lintBad;
-  }) "must be defined as part of the path";
+  lint-detects-violations = testBuildFailure' {
+    drv = openapi.lint {
+      spec = lintBad;
+    };
+    expectedBuilderLogEntries = [ "must be defined as part of the path" ];
+  };
 
   # A ruleset written in Nix can extend a built-in ruleset and turn rules
   # off; with the path and info rules off, only the operationId rule fails.
@@ -116,33 +123,39 @@ in
       };
     };
   };
-  lint-ruleset-rules = expectFailure (openapi.lint {
-    spec = lintBad;
-    ruleset = {
-      extends = [
-        [
-          "spectral:oas"
-          "recommended"
-        ]
-      ];
-      rules = {
-        info-description = "off";
-        path-params = "off";
+  lint-ruleset-rules = testBuildFailure' {
+    drv = openapi.lint {
+      spec = lintBad;
+      ruleset = {
+        extends = [
+          [
+            "spectral:oas"
+            "recommended"
+          ]
+        ];
+        rules = {
+          info-description = "off";
+          path-params = "off";
+        };
       };
     };
-  }) "does not contain an `operationId`";
+    expectedBuilderLogEntries = [ "does not contain an `operationId`" ];
+  };
 
   breaking = openapi.breaking {
     spec = todo;
     against = todo;
   };
-  breaking-detects-changes = expectFailure (openapi.breaking {
-    spec = openapi.spec {
-      name = "todo";
-      src = ./todo-breaking;
+  breaking-detects-changes = testBuildFailure' {
+    drv = openapi.breaking {
+      spec = openapi.spec {
+        name = "todo";
+        src = ./todo-breaking;
+      };
+      against = todo;
     };
-    against = todo;
-  }) "response-property-type-changed";
+    expectedBuilderLogEntries = [ "response-property-type-changed" ];
+  };
 
   changelog =
     let
@@ -159,14 +172,17 @@ in
       touch "$out"
     '';
 
-  generate-rejects-overlapping-generators = expectFailure (openapi.generate {
-    spec = todo;
-    generators = with openapi.plugins; [
-      (openapiTypescript { out = "ts"; })
-      (openapiTypescript {
-        out = "ts";
-        args = [ "--immutable" ];
-      })
-    ];
-  }) "more than one plugin wrote ts/schema.d.ts";
+  generate-rejects-overlapping-generators = testBuildFailure' {
+    drv = openapi.generate {
+      spec = todo;
+      generators = with openapi.plugins; [
+        (openapiTypescript { out = "ts"; })
+        (openapiTypescript {
+          out = "ts";
+          args = [ "--immutable" ];
+        })
+      ];
+    };
+    expectedBuilderLogEntries = [ "more than one plugin wrote ts/schema.d.ts" ];
+  };
 }

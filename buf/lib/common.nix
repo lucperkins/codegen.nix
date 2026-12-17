@@ -1,7 +1,6 @@
-# Helpers shared by every codegen.nix tool: assembling generated code,
-# syncing it into the working tree, and checking that the committed copy is up
-# to date. Each takes the tool's name, which goes into derivation names and
-# messages.
+# Helpers for assembling generated code, syncing it into the working tree, and
+# checking that the committed copy is up to date. The other codegen.nix tools have
+# their own versions of this file, so a fix here may apply there too.
 {
   pkgs,
   lib ? pkgs.lib,

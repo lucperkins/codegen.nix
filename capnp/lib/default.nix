@@ -28,7 +28,7 @@ let
       capnproto
       ;
   };
-  common = import ../../lib/common.nix { inherit pkgs lib; };
+  common = import ./common.nix { inherit pkgs lib; };
   inherit (common) sanitize depClosure;
 
   capnp = lib.getExe' capnproto "capnp";
@@ -254,7 +254,7 @@ let
     '';
 
   # A program that copies the output of `generate` into the working tree; see
-  # lib/common.nix at the repository root.
+  # common.nix.
   syncApp = common.syncApp "capnp";
 
   # Check derivation that fails if the generated code committed under `src`

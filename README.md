@@ -26,7 +26,7 @@ Each tool has a complete, standalone example flake, built around the same TODO d
 
 ## Development
 
-Each tool's tests are checks in its own flake. The root flake's checks cover the Nix code: nixfmt formatting, deadnix, and statix. Code that every tool shares lives in `lib/`.
+Each tool's tests are checks in its own flake. The root flake's checks cover the Nix code: nixfmt formatting, deadnix, and statix. Each tool's flake is self-contained, so each has its own `lib/common.nix` with the helpers it uses.
 
 ```shell
 nix flake check ./buf

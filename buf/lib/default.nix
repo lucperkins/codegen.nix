@@ -15,7 +15,7 @@ let
   # protoc plugins that aren't in Nixpkgs, and presets for every plugin.
   packages = import ./packages { inherit pkgs; };
   plugins = import ./plugins.nix { inherit pkgs lib packages; };
-  common = import ../../lib/common.nix { inherit pkgs lib; };
+  common = import ./common.nix { inherit pkgs lib; };
   inherit (common) sanitize depClosure;
 
   # --- helpers -------------------------------------------------------------
@@ -175,7 +175,7 @@ let
       }
       ''
         mkdir -p "$out/_deps" "$out/_policies"
-        # Not `cp --no-preserve=mode`; see mergeOutputs in lib/common.nix.
+        # Not `cp --no-preserve=mode`; see mergeOutputs in common.nix.
         cp -rL ${m.src} "$out/${mainPath m}"
         ${lib.concatMapStrings (d: ''
           cp -rL ${d.src} "$out/${depPath d}"
@@ -591,7 +591,7 @@ let
     };
 
   # A program that copies the output of `generate` into the working tree; see
-  # lib/common.nix at the repository root.
+  # common.nix.
   syncApp = common.syncApp "buf";
 
   # Check derivation that fails if the generated code committed under `src`

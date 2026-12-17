@@ -251,6 +251,19 @@
               }
             )
           );
+
+          # `buf format --write`: nix run .#format
+          format = app (
+            pkgs.lib.getExe (
+              pkgs.codegen.buf.formatApp {
+                paths = [
+                  "proto"
+                  "common"
+                ];
+                inherit subdir;
+              }
+            )
+          );
         }
         // pkgs.lib.mapAttrs (_: drv: app (pkgs.lib.getExe drv)) p.services
       );
@@ -277,16 +290,6 @@
         // pkgs.lib.mapAttrs' (n: v: pkgs.lib.nameValuePair "${n}-builds" v) p.services
       );
 
-      # `buf format --write`: nix fmt
-      formatter = forEachSupportedSystem (
-        { pkgs, ... }:
-        pkgs.codegen.buf.formatApp {
-          paths = [
-            "proto"
-            "common"
-          ];
-          inherit subdir;
-        }
-      );
+      formatter = forEachSupportedSystem ({ pkgs, ... }: pkgs.nixfmt-tree);
     };
 }

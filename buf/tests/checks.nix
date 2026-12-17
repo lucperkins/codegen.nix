@@ -1,8 +1,9 @@
 # Checks for codegen.buf, the buf flake's `checks`.
-{ pkgs, expectFailure }:
+{ pkgs }:
 
 let
   inherit (pkgs.codegen) buf;
+  inherit (pkgs.testers) testBuildFailure';
   # buf.yaml `deps: [buf.build/bufbuild/protovalidate]` plus its buf.lock pin.
   protovalidate = buf.fetchBsr {
     module = "buf.build/bufbuild/protovalidate";
@@ -134,24 +135,31 @@ in
     touch "$out"
   '';
 
-  lint-detects-violations = expectFailure (buf.lint (
-    buf.module {
-      name = "lint-bad";
-      src = ./lint-bad;
-      lint.use = [ "STANDARD" ];
-    }
-  )) "should be PascalCase";
+  lint-detects-violations = testBuildFailure' {
+    drv = buf.lint (
+      buf.module {
+        name = "lint-bad";
+        src = ./lint-bad;
+        lint.use = [ "STANDARD" ];
+      }
+    );
+    expectedBuilderExitCode = 100; # buf found violations
+    expectedBuilderLogEntries = [ "should be PascalCase" ];
+  };
 
-  generate-rejects-overlapping-plugins = expectFailure (buf.generate {
-    module = generateMain;
-    plugins = [
-      (buf.plugins.python { out = "gen"; })
-      (buf.plugins.python {
-        out = "gen";
-        opt = [ "pyi_out" ];
-      })
-    ];
-  }) "more than one plugin wrote gen/main/v1/main_pb2.py";
+  generate-rejects-overlapping-plugins = testBuildFailure' {
+    drv = buf.generate {
+      module = generateMain;
+      plugins = [
+        (buf.plugins.python { out = "gen"; })
+        (buf.plugins.python {
+          out = "gen";
+          opt = [ "pyi_out" ];
+        })
+      ];
+    };
+    expectedBuilderLogEntries = [ "more than one plugin wrote gen/main/v1/main_pb2.py" ];
+  };
 
   # Paths in `ignore`, `ignoreOnly`, and `excludes` are relative to `src`.
   lint-ignore-paths = buf.lint (
@@ -205,10 +213,14 @@ in
     '';
 
   # Check plugins add rules, configured with their options.
-  check-plugin-detects-violations = expectFailure (buf.lint (timestampModule {
-    lint.use = [ "TIMESTAMP_SUFFIX" ];
-    plugins = [ { package = timestampPlugin; } ];
-  })) ''must end in "_time"'';
+  check-plugin-detects-violations = testBuildFailure' {
+    drv = buf.lint (timestampModule {
+      lint.use = [ "TIMESTAMP_SUFFIX" ];
+      plugins = [ { package = timestampPlugin; } ];
+    });
+    expectedBuilderExitCode = 100; # buf found violations
+    expectedBuilderLogEntries = [ ''must end in "_time"'' ];
+  };
   check-plugin-options = buf.lint (timestampModule {
     lint.use = [ "TIMESTAMP_SUFFIX" ];
     plugins = [
@@ -220,14 +232,18 @@ in
   });
 
   # Policies apply their own rules, minus their `ignore` paths.
-  policy-detects-violations = expectFailure (buf.lint (timestampModule {
-    policies = [
-      {
-        lint.use = [ "TIMESTAMP_SUFFIX" ];
-        plugins = [ { package = timestampPlugin; } ];
-      }
-    ];
-  })) ''must end in "_time"'';
+  policy-detects-violations = testBuildFailure' {
+    drv = buf.lint (timestampModule {
+      policies = [
+        {
+          lint.use = [ "TIMESTAMP_SUFFIX" ];
+          plugins = [ { package = timestampPlugin; } ];
+        }
+      ];
+    });
+    expectedBuilderExitCode = 100; # buf found violations
+    expectedBuilderLogEntries = [ ''must end in "_time"'' ];
+  };
   policy-ignore = buf.lint (timestampModule {
     policies = [
       {
@@ -357,13 +373,17 @@ in
       ).success;
     pkgs.runCommand "generate-rejects-remote-plugins" { } "touch $out";
 
-  breaking-detects-changes = expectFailure (buf.breaking {
-    module = buf.module {
-      name = "thing";
-      src = ./breaking/after;
+  breaking-detects-changes = testBuildFailure' {
+    drv = buf.breaking {
+      module = buf.module {
+        name = "thing";
+        src = ./breaking/after;
+      };
+      against = breakingBefore;
     };
-    against = breakingBefore;
-  }) "changed type";
+    expectedBuilderExitCode = 100; # buf found violations
+    expectedBuilderLogEntries = [ "changed type" ];
+  };
 
   breaking-accepts-image = buf.breaking {
     module = breakingBefore;

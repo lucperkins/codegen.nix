@@ -1,8 +1,9 @@
 # Checks for codegen.capnp, the capnp flake's `checks`.
-{ pkgs, expectFailure }:
+{ pkgs }:
 
 let
   inherit (pkgs.codegen) capnp;
+  inherit (pkgs.testers) testBuildFailure';
   dep = capnp.module {
     name = "dep";
     src = ./dep;
@@ -87,12 +88,15 @@ in
   # A module that imports annotation schemas checks once they're in `deps`.
   check = capnp.check mainWithSchemas;
 
-  check-detects-errors = expectFailure (capnp.check (
-    capnp.module {
-      name = "bad";
-      src = ./bad;
-    }
-  )) "Not defined: NoSuchType";
+  check-detects-errors = testBuildFailure' {
+    drv = capnp.check (
+      capnp.module {
+        name = "bad";
+        src = ./bad;
+      }
+    );
+    expectedBuilderLogEntries = [ "Not defined: NoSuchType" ];
+  };
 
   # `files` limits what's compiled and generated.
   files =
@@ -154,13 +158,16 @@ in
       touch "$out"
     '';
 
-  generate-rejects-overlapping-plugins = expectFailure (capnp.generate {
-    module = mainWithSchemas;
-    plugins = with capnp.plugins; [
-      (ts { out = "gen"; })
-      (ts { out = "gen"; })
-    ];
-  }) "more than one plugin wrote gen/acme/todo.ts";
+  generate-rejects-overlapping-plugins = testBuildFailure' {
+    drv = capnp.generate {
+      module = mainWithSchemas;
+      plugins = with capnp.plugins; [
+        (ts { out = "gen"; })
+        (ts { out = "gen"; })
+      ];
+    };
+    expectedBuilderLogEntries = [ "more than one plugin wrote gen/acme/todo.ts" ];
+  };
 
   eval =
     let

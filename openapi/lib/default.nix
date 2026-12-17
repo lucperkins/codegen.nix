@@ -16,7 +16,7 @@
 let
   packages = import ./packages { inherit pkgs; };
   plugins = import ./plugins.nix { inherit pkgs lib packages; };
-  common = import ../../lib/common.nix { inherit pkgs lib; };
+  common = import ./common.nix { inherit pkgs lib; };
   inherit (common) sanitize;
 
   isSpecFile =
@@ -263,7 +263,7 @@ let
     };
 
   # A program that copies the output of `generate` into the working tree; see
-  # lib/common.nix at the repository root.
+  # common.nix.
   syncApp = common.syncApp "openapi";
 
   # Check derivation that fails if the generated code committed under `src`

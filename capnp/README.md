@@ -68,7 +68,7 @@ The plugins have their own requirements:
 - capnpc-java needs `$Java.package` and `$Java.outerClassname` in every file, and doesn't support interfaces.
 - capnp-es turns absolute imports into broken relative ones (`/common/x.capnp` becomes `.//common/x.js`), so use relative imports within one source tree for TypeScript. `js` and `dts` also typecheck their output, so they fail on imports they can't resolve.
 
-`capnpc-go` and `capnp-es` aren't in Nixpkgs, so codegen.nix builds them and exposes them as `packages`.
+`capnpc-go` and `capnp-es` aren't in Nixpkgs, so codegen.nix builds them, and the presets use them automatically. They're also available as `pkgs.codegen.capnp.packages`.
 
 ## Development
 

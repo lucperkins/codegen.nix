@@ -115,7 +115,7 @@ Everything in a v2 `buf.gen.yaml` has a codegen.nix equivalent, except where not
 
 Each plugin runs in its own derivation, so changing one plugin or its options reruns only that plugin. The per-plugin results are available as `generated.plugins`, and `generate` fails if two plugins write the same file.
 
-Plugins that Nixpkgs doesn't have are built by codegen.nix and exposed as `packages` (for example `nix build github:lucperkins/codegen.nix?dir=buf#protoc-gen-buffa`). Any other plugin works as a raw spec: `{ package = pkgs.protoc-gen-foo; out = "gen/foo"; }`, or `{ protocBuiltin = "cpp"; out = "gen/cpp"; }` for one built into protoc. Presets and raw specs can be mixed in one list.
+Plugins that Nixpkgs doesn't have are built by codegen.nix, and the presets use them automatically. They're also available as `pkgs.codegen.buf.packages` (for example `pkgs.codegen.buf.packages.protoc-gen-buffa`). Any other plugin works as a raw spec: `{ package = pkgs.protoc-gen-foo; out = "gen/foo"; }`, or `{ protocBuiltin = "cpp"; out = "gen/cpp"; }` for one built into protoc. Presets and raw specs can be mixed in one list.
 
 ## Dependencies from the Buf Schema Registry
 

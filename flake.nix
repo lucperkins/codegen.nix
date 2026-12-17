@@ -2,8 +2,8 @@
   description = "codegen.nix: schema-driven code generation tools, configured with Nix";
 
   # Each tool is its own flake in a subdirectory (use e.g.
-  # "github:lucperkins/codegen.nix?dir=buf" for just one). This flake combines
-  # them all.
+  # "github:lucperkins/codegen.nix?dir=buf" for just one). This flake
+  # combines them all.
   inputs = {
     nixpkgs.url = "https://flakehub.com/f/NixOS/nixpkgs/0.1";
     flake-schemas.url = "https://flakehub.com/f/DeterminateSystems/flake-schemas/0";
@@ -37,9 +37,21 @@
   outputs =
     inputs:
     let
-      helpers = import ./lib/flake.nix { inherit (inputs) nixpkgs flake-schemas; };
-      inherit (helpers) forEachSupportedSystem;
       inherit (inputs.nixpkgs) lib;
+      systems = [
+        "x86_64-linux"
+        "aarch64-linux"
+        "aarch64-darwin"
+      ];
+      forEachSupportedSystem =
+        f:
+        lib.genAttrs systems (
+          system:
+          f {
+            inherit system;
+            pkgs = import inputs.nixpkgs { inherit system; };
+          }
+        );
       tools = [
         "buf"
         "capnp"
@@ -50,22 +62,42 @@
       eachTool = f: map (name: f name inputs.${name}) tools;
     in
     {
-      schemas = helpers.schemas ''
-        The `lib` output provides codegen.nix's system-independent Nix functions.
+      # Declaring `schemas` replaces Determinate Nix's defaults, so this includes
+      # the default schemas for this flake's other outputs, plus one for `lib`.
+      schemas = {
+        inherit (inputs.flake-schemas.exportedSchemas)
+          checks
+          formatter
+          overlays
+          schemas
+          ;
+        lib = {
+          version = 1;
+          doc = ''
+            The `lib` output provides codegen.nix's system-independent Nix functions.
 
-        `lib.mkCodegen pkgs` (also available as `pkgs.codegen` via `overlays.default`) returns codegen.nix for a given Nixpkgs, with one attribute per tool:
-        `buf` for Protobuf with buf, `capnp` for Cap'n Proto, `flatbuffers` for FlatBuffers, `graphql` for GraphQL, and `openapi` for OpenAPI. Each tool is also its own flake, in the subdirectory of the same name.
-      '';
+            `lib.mkCodegen pkgs` (also available as `pkgs.codegen` via `overlays.default`) returns codegen.nix for a given Nixpkgs, with one attribute per tool:
+            `buf` for Protobuf with buf, `capnp` for Cap'n Proto, `flatbuffers` for FlatBuffers, `graphql` for GraphQL, and `openapi` for OpenAPI. Each tool is also its own flake, in the subdirectory of the same name.
+          '';
+          inventory = output: {
+            children = builtins.mapAttrs (name: value: {
+              what = "library function";
+              shortDescription =
+                {
+                  mkCodegen = "Instantiate codegen.nix for a Nixpkgs package set";
+                }
+                .${name} or "";
+              evalChecks.isFunction = builtins.isFunction value;
+            }) output;
+          };
+        };
+      };
 
       # Usage: codegen = inputs.codegen.lib.mkCodegen pkgs;
       lib.mkCodegen = pkgs: lib.mergeAttrsList (eachTool (_: tool: tool.lib.mkCodegen pkgs));
 
       # Adds `pkgs.codegen`, with every tool.
       overlays.default = lib.composeManyExtensions (eachTool (_: tool: tool.overlays.default));
-
-      packages = forEachSupportedSystem (
-        { system, ... }: lib.mergeAttrsList (eachTool (_: tool: tool.packages.${system} or { }))
-      );
 
       # Repository-wide checks over every Nix file, including the tool flakes
       # and examples. Each tool's tests are in its own flake.
@@ -85,7 +117,7 @@
             '';
         in
         {
-          # Formatted with nixfmt (`nix fmt -- <files>` fixes them).
+          # Formatted with nixfmt (`nix fmt` fixes them).
           nix-format =
             check "nix-format" pkgs.nixfmt
               "find . -name '*.nix' -print0 | xargs -0 nixfmt --check";
@@ -96,6 +128,6 @@
         }
       );
 
-      formatter = forEachSupportedSystem ({ pkgs, ... }: pkgs.nixfmt);
+      formatter = forEachSupportedSystem ({ pkgs, ... }: pkgs.nixfmt-tree);
     };
 }

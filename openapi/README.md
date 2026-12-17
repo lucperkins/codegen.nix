@@ -62,7 +62,7 @@ Attribute names are camelCase and are converted to the case each tool expects: k
 
 openapi-generator also writes boilerplate (`git_push.sh`, `.travis.yml`, `docs/`, `test/`) that most projects don't commit. Pass `ignore = [ "git_push.sh" ".travis.yml" "docs/**" "test/**" ];` to leave it out.
 
-openapi-typescript isn't in Nixpkgs, so codegen.nix builds it and exposes it as a package.
+openapi-typescript isn't in Nixpkgs, so codegen.nix builds it, and the preset uses it automatically. It's also available as `pkgs.codegen.openapi.packages.openapi-typescript`.
 
 ## Development
 

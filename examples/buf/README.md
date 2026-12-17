@@ -33,6 +33,6 @@ Each backend keeps its own list in memory, so switching backends in the page swi
 
 ```shell
 nix run .#generate   # regenerate code for every language
-nix fmt              # format the .proto files
+nix run .#format     # format the .proto files
 nix flake check      # lint, format, breaking changes, stale generated code, and every build
 ```

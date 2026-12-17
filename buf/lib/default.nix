@@ -13,7 +13,7 @@
 
 let
   # protoc plugins that aren't in Nixpkgs, and presets for every plugin.
-  packages = import ./packages { inherit pkgs; };
+  packages = import ./packages.nix { inherit pkgs; };
   plugins = import ./plugins.nix { inherit pkgs lib packages; };
   common = import ./common.nix { inherit pkgs lib; };
   inherit (common) sanitize depClosure;

@@ -42,3 +42,7 @@ nix flake check ./examples/openapi
 ```
 
 The tool flakes pin the same Nixpkgs as the root flake. After `nix flake update` at the root, update them too (`nix flake update --flake ./buf`, and the same for `./capnp`, `./flatbuffers`, `./graphql`, and `./openapi`).
+
+## License
+
+[MIT](./LICENSE)

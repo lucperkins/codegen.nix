@@ -36,6 +36,7 @@ jobs:
         with:
           persist-credentials: false
       - uses: DeterminateSystems/determinate-nix-action@d7938fe2aac02e4b32c5bbe01c7d508b2479ecdb # v3.26.0
+      - uses: DeterminateSystems/flakehub-cache-action@b3880bad5943bf8b201424119330c1af68998888 # v3.26.0
       - name: Check
         run: nix flake check -L "./${{ matrix.directory }}"
       - uses: DeterminateSystems/flakehub-push@e001ee821cdb763ef120c01f1048bfb2f938bb9c # v7

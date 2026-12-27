@@ -3,9 +3,8 @@
 
   inputs = {
     nixpkgs.url = "https://flakehub.com/f/NixOS/nixpkgs/0.1";
-    # Just the capnp tool. Outside this repo, use e.g.
-    # "https://flakehub.com/f/lucperkins/codegen-capnp/0.1", or
-    # "https://flakehub.com/f/lucperkins/codegen.nix/0.1" for every tool.
+    # Outside this repo, use
+    # "https://flakehub.com/f/lucperkins/codegen-capnp/0.1".
     codegen = {
       url = "path:../../capnp";
       inputs.nixpkgs.follows = "nixpkgs";

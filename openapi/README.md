@@ -1,6 +1,6 @@
 # OpenAPI
 
-Part of [codegen.nix](../README.md). Use this flake on its own with `https://flakehub.com/f/lucperkins/codegen-openapi/0.1`, or get every tool from `https://flakehub.com/f/lucperkins/codegen.nix/0.1`.
+Part of [codegen.nix](../README.md). This flake is published as `https://flakehub.com/f/lucperkins/codegen-openapi/0.1`.
 
 codegen.nix runs the usual open source OpenAPI tools as derivations and writes each tool's config file from Nix: the openapi-generator config, `oapi-codegen.yaml`, the openapi-python-client config, and `.spectral.yaml`. Specs can be one file or several, joined with relative `$ref`s.
 

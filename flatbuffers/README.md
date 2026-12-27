@@ -1,6 +1,6 @@
 # FlatBuffers
 
-Part of [codegen.nix](../README.md). Use this flake on its own with `https://flakehub.com/f/lucperkins/codegen-flatbuffers/0.1`, or get every tool from `https://flakehub.com/f/lucperkins/codegen.nix/0.1`.
+Part of [codegen.nix](../README.md). This flake is published as `https://flakehub.com/f/lucperkins/codegen-flatbuffers/0.1`.
 
 FlatBuffers has no config file either. Projects usually script `flatc` instead, with `-I` include paths, one flag per language, and `-o`, in a Makefile, CMake, or `build.rs`. codegen.nix replaces that script with Nix values, the same way it does for [Cap'n Proto](../capnp/README.md).
 

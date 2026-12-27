@@ -1,6 +1,6 @@
 # Cap'n Proto
 
-Part of [codegen.nix](../README.md). Use this flake on its own with `https://flakehub.com/f/lucperkins/codegen-capnp/0.1`, or get every tool from `https://flakehub.com/f/lucperkins/codegen.nix/0.1`.
+Part of [codegen.nix](../README.md). This flake is published as `https://flakehub.com/f/lucperkins/codegen-capnp/0.1`.
 
 Cap'n Proto has no config file. Projects usually script `capnp compile` instead, with `-I` import paths, `--src-prefix`, and one `-o` per language, in a Makefile or `build.rs`, with each plugin installed by hand. codegen.nix replaces that script with Nix values: imports are other modules pinned by your flake, and every plugin is a Nix package.
 

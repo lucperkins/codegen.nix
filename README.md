@@ -11,7 +11,7 @@ Each tool has its own flake, in a subdirectory of this repo with its own README:
 | <img src="https://github.com/graphql.png?size=40" width="20" height="20" alt="" align="center"> [GraphQL](https://graphql.org)             | [`codegen-graphql`](https://flakehub.com/flake/lucperkins/codegen-graphql)         |
 | <img src="https://github.com/OAI.png?size=40" width="20" height="20" alt="" align="center"> [OpenAPI](https://www.openapis.org)            | [`codegen-openapi`](https://flakehub.com/flake/lucperkins/codegen-openapi)         |
 
-Use a tool's flake, such as `https://flakehub.com/f/lucperkins/codegen-buf/0.1`, to depend on just that tool, or `https://flakehub.com/f/lucperkins/codegen.nix/0.1` for all of them. Either way, `lib.mkCodegen pkgs` returns one attribute per tool (`(inputs.codegen.lib.mkCodegen pkgs).buf`), and `overlays.default` adds them to `pkgs.codegen`. Each tool's overlay keeps what other tools' overlays added, so you can apply several.
+To use a tool, add its flake as an input, such as `https://flakehub.com/f/lucperkins/codegen-buf/0.1`. `lib.mkCodegen pkgs` returns the tool as an attribute (`(inputs.codegen.lib.mkCodegen pkgs).buf`), and `overlays.default` adds it to `pkgs.codegen`. Each tool's overlay keeps what other tools' overlays added, so you can apply several.
 
 ## Examples
 

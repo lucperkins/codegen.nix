@@ -1,5 +1,5 @@
-# Publishes the root flake and each tool's flake to FlakeHub as separate flakes,
-# with rolling 0.1.* versions. A flake is published only if its checks pass.
+# Publishes each tool's flake to FlakeHub, with rolling 0.1.* versions. A flake
+# is published only if its checks pass.
 name: Publish to FlakeHub
 
 on:
@@ -21,8 +21,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: codegen.nix
-            directory: .
           - name: codegen-buf
             directory: buf
           - name: codegen-capnp

@@ -26,7 +26,6 @@
         inputs.nixpkgs.lib.genAttrs systems (
           system:
           f {
-            inherit system;
             pkgs = import inputs.nixpkgs {
               inherit system;
               overlays = [
@@ -156,7 +155,7 @@
       };
 
       packages = forEachSupportedSystem (
-        { pkgs, ... }:
+        { pkgs }:
         let
           p = pkgs.todos;
         in
@@ -169,7 +168,7 @@
       );
 
       apps = forEachSupportedSystem (
-        { pkgs, ... }:
+        { pkgs }:
         let
           p = pkgs.todos;
           exe = name: pkgs.lib.getExe p.programs.${name};
@@ -222,7 +221,7 @@
       );
 
       checks = forEachSupportedSystem (
-        { pkgs, ... }:
+        { pkgs }:
         let
           p = pkgs.todos;
           names = builtins.attrNames p.programs;
@@ -289,6 +288,6 @@
         // pkgs.lib.mapAttrs' (n: v: pkgs.lib.nameValuePair "${n}-builds" v) p.programs
       );
 
-      formatter = forEachSupportedSystem ({ pkgs, ... }: pkgs.nixfmt-tree);
+      formatter = forEachSupportedSystem ({ pkgs }: pkgs.nixfmt-tree);
     };
 }

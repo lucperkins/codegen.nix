@@ -31,7 +31,6 @@
         inputs.nixpkgs.lib.genAttrs systems (
           system:
           f {
-            inherit system;
             pkgs = import inputs.nixpkgs {
               inherit system;
               overlays = [
@@ -181,7 +180,7 @@
       # Every backend plus the web frontend, with readiness probes so the
       # frontend starts once the backends answer. nix run .#processTrees.default
       processTrees = forEachSupportedSystem (
-        { pkgs, ... }: {
+        { pkgs }: {
           default =
             let
               inherit (pkgs.todos) services;
@@ -220,7 +219,7 @@
       );
 
       packages = forEachSupportedSystem (
-        { pkgs, ... }:
+        { pkgs }:
         let
           p = pkgs.todos;
         in
@@ -233,13 +232,13 @@
       );
 
       apps = forEachSupportedSystem (
-        { pkgs, system }:
+        { pkgs }:
         let
           p = pkgs.todos;
         in
         {
           # Everything at once: nix run
-          default = app (pkgs.lib.getExe inputs.self.processTrees.${system}.default);
+          default = app (pkgs.lib.getExe inputs.self.processTrees.${pkgs.stdenv.hostPlatform.system}.default);
 
           # `buf generate`: nix run .#generate
           generate = app (
@@ -268,7 +267,7 @@
       );
 
       checks = forEachSupportedSystem (
-        { pkgs, ... }:
+        { pkgs }:
         let
           p = pkgs.todos;
         in
@@ -292,6 +291,6 @@
         // pkgs.lib.mapAttrs' (n: v: pkgs.lib.nameValuePair "${n}-builds" v) p.services
       );
 
-      formatter = forEachSupportedSystem ({ pkgs, ... }: pkgs.nixfmt-tree);
+      formatter = forEachSupportedSystem ({ pkgs }: pkgs.nixfmt-tree);
     };
 }

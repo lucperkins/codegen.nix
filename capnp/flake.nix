@@ -20,7 +20,6 @@
         lib.genAttrs systems (
           system:
           f {
-            inherit system;
             pkgs = import inputs.nixpkgs {
               inherit system;
               overlays = [ inputs.self.overlays.default ];
@@ -71,7 +70,7 @@
       };
 
       checks = forEachSupportedSystem (
-        { pkgs, ... }:
+        { pkgs }:
         import ./tests/checks.nix { inherit pkgs; }
         // import ./tests/sync.nix { inherit pkgs; }
         // {
@@ -80,6 +79,6 @@
         }
       );
 
-      formatter = forEachSupportedSystem ({ pkgs, ... }: pkgs.nixfmt-tree);
+      formatter = forEachSupportedSystem ({ pkgs }: pkgs.nixfmt-tree);
     };
 }

@@ -243,16 +243,7 @@
         in
         {
           # Nix files are formatted with nixfmt (`nix fmt` fixes them).
-          nix-format =
-            pkgs.runCommand "nix-format"
-              {
-                src = pkgs.lib.sources.sourceFilesBySuffices ./. [ ".nix" ];
-                nativeBuildInputs = [ pkgs.nixfmt ];
-              }
-              ''
-                find "$src" -name '*.nix' -print0 | xargs -0 nixfmt --check
-                touch "$out"
-              '';
+          nix-format = pkgs.nixfmt-tree.check ./.;
 
           # `flatc` with no output: every schema compiles.
           schema = pkgs.codegen.flatbuffers.check p.todo;

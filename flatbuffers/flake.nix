@@ -76,16 +76,7 @@
         // import ./tests/sync.nix { inherit pkgs; }
         // {
           # Nix files are formatted with nixfmt (`nix fmt` fixes them).
-          nix-format =
-            pkgs.runCommand "nix-format"
-              {
-                src = lib.sources.sourceFilesBySuffices ./. [ ".nix" ];
-                nativeBuildInputs = [ pkgs.nixfmt ];
-              }
-              ''
-                find "$src" -name '*.nix' -print0 | xargs -0 nixfmt --check
-                touch "$out"
-              '';
+          nix-format = pkgs.nixfmt-tree.check ./.;
         }
       );
 

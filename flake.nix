@@ -1,19 +1,19 @@
 {
-  description = "Repository-wide checks for codegen.nix, whose tools are each their own flake";
+  description = "codegen.nix";
 
-  # Each tool's flake is in its own subdirectory, and is published to FlakeHub
-  # separately (e.g. "https://flakehub.com/f/lucperkins/codegen-buf/0.1").
   inputs.nixpkgs.url = "https://flakehub.com/f/NixOS/nixpkgs/0.1";
 
   outputs =
     inputs:
     let
       inherit (inputs.nixpkgs) lib;
+
       systems = [
         "x86_64-linux"
         "aarch64-linux"
         "aarch64-darwin"
       ];
+
       forEachSupportedSystem =
         f:
         lib.genAttrs systems (
@@ -25,8 +25,6 @@
         );
     in
     {
-      # Repository-wide checks over every Nix file, including the tool flakes
-      # and examples. Each tool's tests are in its own flake.
       checks = forEachSupportedSystem (
         { pkgs, ... }:
         let
@@ -44,9 +42,7 @@
         in
         {
           # Formatted with nixfmt (`nix fmt` fixes them).
-          nix-format =
-            check "nix-format" pkgs.nixfmt
-              "find . -name '*.nix' -print0 | xargs -0 nixfmt --check";
+          nix-format = pkgs.nixfmt-tree.check ./.;
           # No unused bindings or arguments.
           deadnix = check "deadnix" pkgs.deadnix "deadnix --fail .";
           # No statix lint warnings.

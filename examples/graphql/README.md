@@ -1,4 +1,4 @@
-# <img src="https://github.com/graphql.png?size=64" width="32" height="32" alt="" align="center"> codegen.nix GraphQL example: todos
+# <img src="https://github.com/graphql.png?size=80" width="40" height="40" alt="" align="texttop"> codegen.nix GraphQL example: todos
 
 One GraphQL schema, a TypeScript server, and clients in Go, Python, and Rust, with no `codegen.ts`, `genqlient.yaml`, or `[tool.ariadne-codegen]` section in a `pyproject.toml`.
 

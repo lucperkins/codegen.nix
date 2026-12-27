@@ -5,13 +5,13 @@ Replace those tools' config files with Nix and embed the codegen pipeline of you
 
 Each tool has its own flake in a subdirectory of this repo:
 
-| Tool                                                                                                                                       | Flake                                  |
-| ------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------- |
-| <img src="https://github.com/bufbuild.png?size=40" width="20" height="20" alt="" align="center"> [Buf](https://buf.build)                  | [`codegen-buf`](./buf)                 |
-| <img src="https://github.com/capnproto.png?size=40" width="20" height="20" alt="" align="center"> [Cap'n Proto](https://capnproto.org)     | [`codegen-capnp`](./capnp)             |
-| <img src="https://github.com/flatbuffers.png?size=40" width="20" height="20" alt="" align="center"> [FlatBuffers](https://flatbuffers.dev) | [`codegen-flatbuffers`](./flatbuffers) |
-| <img src="https://github.com/graphql.png?size=40" width="20" height="20" alt="" align="center"> [GraphQL](https://graphql.org)             | [`codegen-graphql`](./graphql)         |
-| <img src="https://github.com/OAI.png?size=40" width="20" height="20" alt="" align="center"> [OpenAPI](https://www.openapis.org)            | [`codegen-openapi`](./openapi)         |
+| Tool                                                                                                                                        | Flake                                  |
+| ------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| <img src="https://github.com/bufbuild.png?size=40" width="20" height="20" alt="" align="texttop"> [Buf](https://buf.build)                  | [`codegen-buf`](./buf)                 |
+| <img src="https://github.com/capnproto.png?size=40" width="20" height="20" alt="" align="texttop"> [Cap'n Proto](https://capnproto.org)     | [`codegen-capnp`](./capnp)             |
+| <img src="https://github.com/flatbuffers.png?size=40" width="20" height="20" alt="" align="texttop"> [FlatBuffers](https://flatbuffers.dev) | [`codegen-flatbuffers`](./flatbuffers) |
+| <img src="https://github.com/graphql.png?size=40" width="20" height="20" alt="" align="texttop"> [GraphQL](https://graphql.org)             | [`codegen-graphql`](./graphql)         |
+| <img src="https://github.com/OAI.png?size=40" width="20" height="20" alt="" align="texttop"> [OpenAPI](https://www.openapis.org)            | [`codegen-openapi`](./openapi)         |
 
 To use a tool, add its flake as an input, such as `https://flakehub.com/f/lucperkins/codegen-buf/0.1`.
 `lib.mkCodegen pkgs` returns the tool as an attribute (`(inputs.codegen.lib.mkCodegen pkgs).buf`), and `overlays.default` adds it to `pkgs.codegen`.

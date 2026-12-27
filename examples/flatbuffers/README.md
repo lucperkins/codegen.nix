@@ -1,4 +1,4 @@
-# <img src="https://github.com/flatbuffers.png?size=64" width="32" height="32" alt="" align="center"> codegen.nix FlatBuffers example: todos
+# <img src="https://github.com/flatbuffers.png?size=80" width="40" height="40" alt="" align="texttop"> codegen.nix FlatBuffers example: todos
 
 One FlatBuffers schema, three small programs that write and read TODO lists in its binary format, and a JSON fixture, with no Makefile, `build.rs`, or script around `flatc`.
 

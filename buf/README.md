@@ -1,4 +1,4 @@
-# <img src="https://github.com/bufbuild.png?size=64" width="32" height="32" alt="" align="center"> Buf
+# <img src="https://github.com/bufbuild.png?size=80" width="40" height="40" alt="" align="texttop"> Buf
 
 Part of [codegen.nix](../README.md).
 You can find this flake on FlakeHub at `https://flakehub.com/f/lucperkins/codegen-buf/0.1`.

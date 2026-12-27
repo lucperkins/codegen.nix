@@ -1,4 +1,4 @@
-# <img src="https://github.com/OAI.png?size=64" width="32" height="32" alt="" align="center"> codegen.nix OpenAPI example: todos
+# <img src="https://github.com/OAI.png?size=80" width="40" height="40" alt="" align="texttop"> codegen.nix OpenAPI example: todos
 
 One OpenAPI spec, a Go server, and clients in TypeScript, Python, and Rust, with no `oapi-codegen.yaml`, openapi-generator config, `.openapi-generator-ignore`, openapi-python-client config, or `.spectral.yaml`.
 

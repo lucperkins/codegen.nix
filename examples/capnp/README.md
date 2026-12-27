@@ -1,4 +1,4 @@
-# <img src="https://github.com/capnproto.png?size=64" width="32" height="32" alt="" align="center"> codegen.nix Cap'n Proto example: todos
+# <img src="https://github.com/capnproto.png?size=80" width="40" height="40" alt="" align="texttop"> codegen.nix Cap'n Proto example: todos
 
 One Cap'n Proto schema and two programs that pass a TODO list between Go and Rust, with no Makefile or `build.rs` scripting `capnp compile`.
 

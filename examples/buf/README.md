@@ -1,4 +1,4 @@
-# <img src="https://github.com/bufbuild.png?size=64" width="32" height="32" alt="" align="center"> codegen.nix Buf example: todos
+# <img src="https://github.com/bufbuild.png?size=80" width="40" height="40" alt="" align="texttop"> codegen.nix Buf example: todos
 
 One Protobuf schema, three interchangeable backends, and a web frontend, with no `buf.yaml`, `buf.gen.yaml`, or `buf.lock`.
 

@@ -1,15 +1,17 @@
 # 🧬 codegen.nix
 
-Nix expressions for a variety of schema-driven code generation tools.
-Each tool has its own flake, in a subdirectory of this repo with its own README:
+Nix functions for a variety of schema-driven code generation tools.
+Replace those tools' config files with Nix and embed the codegen pipeline of your dreams in your package builds.
 
-| Tool                                                                                                                                       | Flake                                                                              |
-| ------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------- |
-| <img src="https://github.com/bufbuild.png?size=40" width="20" height="20" alt="" align="center"> [Buf](https://buf.build)                  | [`codegen-buf`](https://flakehub.com/flake/lucperkins/codegen-buf)                 |
-| <img src="https://github.com/capnproto.png?size=40" width="20" height="20" alt="" align="center"> [Cap'n Proto](https://capnproto.org)     | [`codegen-capnp`](https://flakehub.com/flake/lucperkins/codegen-capnp)             |
-| <img src="https://github.com/flatbuffers.png?size=40" width="20" height="20" alt="" align="center"> [FlatBuffers](https://flatbuffers.dev) | [`codegen-flatbuffers`](https://flakehub.com/flake/lucperkins/codegen-flatbuffers) |
-| <img src="https://github.com/graphql.png?size=40" width="20" height="20" alt="" align="center"> [GraphQL](https://graphql.org)             | [`codegen-graphql`](https://flakehub.com/flake/lucperkins/codegen-graphql)         |
-| <img src="https://github.com/OAI.png?size=40" width="20" height="20" alt="" align="center"> [OpenAPI](https://www.openapis.org)            | [`codegen-openapi`](https://flakehub.com/flake/lucperkins/codegen-openapi)         |
+Each tool has its own flake in a subdirectory of this repo:
+
+| Tool                                                                                                                                       | Flake                                  |
+| ------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------- |
+| <img src="https://github.com/bufbuild.png?size=40" width="20" height="20" alt="" align="center"> [Buf](https://buf.build)                  | [`codegen-buf`](./buf)                 |
+| <img src="https://github.com/capnproto.png?size=40" width="20" height="20" alt="" align="center"> [Cap'n Proto](https://capnproto.org)     | [`codegen-capnp`](./capnp)             |
+| <img src="https://github.com/flatbuffers.png?size=40" width="20" height="20" alt="" align="center"> [FlatBuffers](https://flatbuffers.dev) | [`codegen-flatbuffers`](./flatbuffers) |
+| <img src="https://github.com/graphql.png?size=40" width="20" height="20" alt="" align="center"> [GraphQL](https://graphql.org)             | [`codegen-graphql`](./graphql)         |
+| <img src="https://github.com/OAI.png?size=40" width="20" height="20" alt="" align="center"> [OpenAPI](https://www.openapis.org)            | [`codegen-openapi`](./openapi)         |
 
 To use a tool, add its flake as an input, such as `https://flakehub.com/f/lucperkins/codegen-buf/0.1`. `lib.mkCodegen pkgs` returns the tool as an attribute (`(inputs.codegen.lib.mkCodegen pkgs).buf`), and `overlays.default` adds it to `pkgs.codegen`. Each tool's overlay keeps what other tools' overlays added, so you can apply several.
 

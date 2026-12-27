@@ -4,8 +4,8 @@
   inputs = {
     nixpkgs.url = "https://flakehub.com/f/NixOS/nixpkgs/0.1";
     # Just the buf tool. Outside this repo, use e.g.
-    # "github:lucperkins/codegen.nix?dir=buf", or "github:lucperkins/codegen.nix"
-    # for every tool.
+    # "https://flakehub.com/f/lucperkins/codegen-buf/0.1", or
+    # "https://flakehub.com/f/lucperkins/codegen.nix/0.1" for every tool.
     codegen = {
       url = "path:../../buf";
       inputs.nixpkgs.follows = "nixpkgs";

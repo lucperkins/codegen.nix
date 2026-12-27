@@ -1,9 +1,9 @@
 {
   description = "codegen.nix: schema-driven code generation tools, configured with Nix";
 
-  # Each tool is its own flake in a subdirectory (use e.g.
-  # "github:lucperkins/codegen.nix?dir=buf" for just one). This flake
-  # combines them all.
+  # Each tool is its own flake in a subdirectory, published to FlakeHub under its
+  # own name (use e.g. "https://flakehub.com/f/lucperkins/codegen-buf/0.1"
+  # for just one). This flake combines them all.
   inputs = {
     nixpkgs.url = "https://flakehub.com/f/NixOS/nixpkgs/0.1";
     flake-schemas.url = "https://flakehub.com/f/DeterminateSystems/flake-schemas/0";

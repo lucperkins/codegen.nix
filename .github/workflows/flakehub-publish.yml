@@ -1,0 +1,47 @@
+# Publishes the root flake and each tool's flake to FlakeHub as separate flakes,
+# with rolling 0.1.* versions. A flake is published only if its checks pass.
+name: Publish to FlakeHub
+
+on:
+  push:
+    branches:
+      - main
+
+concurrency:
+  group: flakehub-publish
+
+jobs:
+  publish:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # For authenticating with FlakeHub
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: codegen.nix
+            directory: .
+          - name: codegen-buf
+            directory: buf
+          - name: codegen-capnp
+            directory: capnp
+          - name: codegen-flatbuffers
+            directory: flatbuffers
+          - name: codegen-graphql
+            directory: graphql
+          - name: codegen-openapi
+            directory: openapi
+    steps:
+      - uses: actions/checkout@v6
+      - uses: DeterminateSystems/determinate-nix-action@main
+      - name: Check
+        run: nix flake check -L "./${{ matrix.directory }}"
+      - uses: DeterminateSystems/flakehub-push@main
+        with:
+          name: ${{ github.repository_owner }}/${{ matrix.name }}
+          directory: ${{ matrix.directory }}
+          visibility: public
+          rolling: true
+          spdx-expression: MIT

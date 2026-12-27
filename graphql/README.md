@@ -1,12 +1,12 @@
 # GraphQL
 
-Part of [codegen.nix](../README.md). Use this flake on its own with `github:lucperkins/codegen.nix?dir=graphql`, or get every tool from `github:lucperkins/codegen.nix`.
+Part of [codegen.nix](../README.md). Use this flake on its own with `https://flakehub.com/f/lucperkins/codegen-graphql/0.1`, or get every tool from `https://flakehub.com/f/lucperkins/codegen.nix/0.1`.
 
 codegen.nix runs GraphQL Code Generator, genqlient, ariadne-codegen, and graphql-client as derivations, and writes each tool's config from Nix: `codegen.ts`, `genqlient.yaml`, and the ariadne-codegen section of `pyproject.toml`. GraphQL Inspector validates operations and detects breaking changes.
 
 ## Usage
 
-With `inputs.codegen.url = "github:lucperkins/codegen.nix?dir=graphql";`:
+With `inputs.codegen.url = "https://flakehub.com/f/lucperkins/codegen-graphql/0.1";`:
 
 ```nix
 let

@@ -4,8 +4,8 @@
   inputs = {
     nixpkgs.url = "https://flakehub.com/f/NixOS/nixpkgs/0.1";
     # Just the flatbuffers tool. Outside this repo, use e.g.
-    # "github:lucperkins/codegen.nix?dir=flatbuffers", or
-    # "github:lucperkins/codegen.nix" for every tool.
+    # "https://flakehub.com/f/lucperkins/codegen-flatbuffers/0.1", or
+    # "https://flakehub.com/f/lucperkins/codegen.nix/0.1" for every tool.
     codegen = {
       url = "path:../../flatbuffers";
       inputs.nixpkgs.follows = "nixpkgs";

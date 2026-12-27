@@ -32,7 +32,7 @@ jobs:
           - name: codegen-openapi
             directory: openapi
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: DeterminateSystems/determinate-nix-action@main
       - name: Check
         run: nix flake check -L "./${{ matrix.directory }}"

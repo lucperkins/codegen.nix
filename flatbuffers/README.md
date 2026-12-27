@@ -1,15 +1,28 @@
 # <img src="https://github.com/flatbuffers.png?size=80" width="40" height="40" alt="" align="texttop"> FlatBuffers
 
 Part of [codegen.nix](../README.md).
-You can find this flake on FlakeHub at `https://flakehub.com/f/lucperkins/codegen-flatbuffers/0.1`.
+You can find this flake on FlakeHub at [`lucperkins/codegen-flatbuffers`](https://flakehub.com/flake/lucperkins/codegen-flatbuffers).
 
-Like Cap'n Proto, FlatBuffers has no config file.
-Projects usually script `flatc` instead, with `-I` include paths, one flag per language, and `-o`, in a Makefile, CMake, or `build.rs`.
-codegen.nix replaces that script with Nix values, as it does for [Cap'n Proto](../capnp/README.md).
+```nix
+{
+  inputs = {
+    nixpkgs.url = "https://flakehub.com/f/NixOS/nixpkgs/0.1";
+    codegen.url = "https://flakehub.com/f/lucperkins/codegen-flatbuffers/0.1";
+  };
+
+  outputs = inputs: {
+    # Your outputs here
+  };
+}
+```
+
+Like [Cap'n Proto](../capnp/README.md), [FlatBuffers](https://flatbuffers.dev) has no config file.
+Projects usually script [`flatc`](https://flatbuffers.dev/flatc/) instead, with `-I` include paths, one flag per language, and `-o`, in a Makefile, CMake, or `build.rs`.
+codegen.nix replaces that script with Nix values, as it does for Cap'n Proto.
 
 ## Usage
 
-With `inputs.codegen.url = "https://flakehub.com/f/lucperkins/codegen-flatbuffers/0.1";`:
+With the `codegen` input from the example above:
 
 ```nix
 let

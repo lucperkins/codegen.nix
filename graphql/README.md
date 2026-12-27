@@ -1,14 +1,28 @@
 # <img src="https://github.com/graphql.png?size=80" width="40" height="40" alt="" align="texttop"> GraphQL
 
 Part of [codegen.nix](../README.md).
-You can find this flake on FlakeHub at `https://flakehub.com/f/lucperkins/codegen-graphql/0.1`.
+You can find this flake on FlakeHub at [`lucperkins/codegen-graphql`](https://flakehub.com/flake/lucperkins/codegen-graphql).
 
-codegen.nix runs [GraphQL Code Generator](https://the-guild.dev/graphql/codegen), [genqlient](https://github.com/Khan/genqlient), [ariadne-codegen](https://github.com/mirumee/ariadne-codegen), and [graphql-client](https://github.com/graphql-rust/graphql-client) as derivations, and writes each tool's config from Nix: `codegen.ts`, `genqlient.yaml`, and the ariadne-codegen section of `pyproject.toml`.
+```nix
+{
+  inputs = {
+    nixpkgs.url = "https://flakehub.com/f/NixOS/nixpkgs/0.1";
+    codegen.url = "https://flakehub.com/f/lucperkins/codegen-graphql/0.1";
+  };
+
+  outputs = inputs: {
+    # Your outputs here
+  };
+}
+```
+
+codegen.nix generates code from [GraphQL](https://graphql.org) schemas and operations.
+It runs [GraphQL Code Generator](https://the-guild.dev/graphql/codegen), [genqlient](https://github.com/Khan/genqlient), [ariadne-codegen](https://github.com/mirumee/ariadne-codegen), and [graphql-client](https://github.com/graphql-rust/graphql-client) as derivations, and writes each tool's config from Nix: `codegen.ts`, `genqlient.yaml`, and the ariadne-codegen section of `pyproject.toml`.
 [GraphQL Inspector](https://the-guild.dev/graphql/inspector) validates operations and detects breaking changes.
 
 ## Usage
 
-With `inputs.codegen.url = "https://flakehub.com/f/lucperkins/codegen-graphql/0.1";`:
+With the `codegen` input from the example above:
 
 ```nix
 let

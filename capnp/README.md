@@ -1,15 +1,28 @@
 # <img src="https://github.com/capnproto.png?size=80" width="40" height="40" alt="" align="texttop"> Cap'n Proto
 
 Part of [codegen.nix](../README.md).
-You can find this flake on FlakeHub at `https://flakehub.com/f/lucperkins/codegen-capnp/0.1`.
+You can find this flake on FlakeHub at [`lucperkins/codegen-capnp`](https://flakehub.com/flake/lucperkins/codegen-capnp).
 
-Cap'n Proto has no config file.
+```nix
+{
+  inputs = {
+    nixpkgs.url = "https://flakehub.com/f/NixOS/nixpkgs/0.1";
+    codegen.url = "https://flakehub.com/f/lucperkins/codegen-capnp/0.1";
+  };
+
+  outputs = inputs: {
+    # Your outputs here
+  };
+}
+```
+
+[Cap'n Proto](https://capnproto.org) has no config file.
 Projects usually script `capnp compile` instead, with `-I` import paths, `--src-prefix`, and one `-o` per language, in a Makefile or `build.rs`, with each plugin installed by hand.
 codegen.nix replaces that script with Nix values: imports are other modules pinned by your flake, and every plugin is a Nix package.
 
 ## Usage
 
-With `inputs.codegen.url = "https://flakehub.com/f/lucperkins/codegen-capnp/0.1";`:
+With the `codegen` input from the example above:
 
 ```nix
 let
@@ -61,13 +74,13 @@ Give each `out` a directory that holds only generated code, because [`syncApp` r
 
 ## Plugins
 
-| Language               | Preset            | Plugin                                            |
-| ---------------------- | ----------------- | ------------------------------------------------- |
-| C++                    | `cpp`             | capnpc-c++, from the same release as the compiler |
-| Rust                   | `rust`            | capnpc-rust (capnproto-rust)                      |
-| Java                   | `java`            | capnpc-java (capnproto-java)                      |
-| Go                     | `go`              | capnpc-go (go-capnp)                              |
-| TypeScript, JavaScript | `ts`, `js`, `dts` | capnpc-ts, capnpc-js, capnpc-dts (capnp-es)       |
+| Language               | Preset            | Plugin                                                                               |
+| ---------------------- | ----------------- | ------------------------------------------------------------------------------------ |
+| C++                    | `cpp`             | capnpc-c++, from the same release as the compiler                                    |
+| Rust                   | `rust`            | capnpc-rust ([capnproto-rust](https://github.com/capnproto/capnproto-rust))          |
+| Java                   | `java`            | capnpc-java ([capnproto-java](https://dwrensha.github.io/capnproto-java/index.html)) |
+| Go                     | `go`              | capnpc-go ([go-capnp](https://github.com/capnproto/go-capnp))                        |
+| TypeScript, JavaScript | `ts`, `js`, `dts` | capnpc-ts, capnpc-js, capnpc-dts ([capnp-es](https://github.com/unjs/capnp-es))      |
 
 A preset adds the import path of its plugin's annotation schema, so a schema can `import "/go.capnp"`, `"/capnp/rust.capnp"`, or `"/capnp/java.capnp"` without a dependency.
 To use those schemas with `check`, `eval`, or another plugin, add `c.schemas.go`, `c.schemas.rust`, or `c.schemas.java` to `deps`.
@@ -81,7 +94,7 @@ The plugins have their own requirements:
 - capnp-es turns absolute imports into broken relative ones (`/common/x.capnp` becomes `.//common/x.js`), so use relative imports within one source tree for TypeScript.
   `js` and `dts` also typecheck their output, so they fail on imports they can't resolve.
 
-[capnpc-go](https://github.com/capnproto/go-capnp) and [capnp-es](https://github.com/unjs/capnp-es) aren't in Nixpkgs, so codegen.nix builds them, and the presets use them automatically.
+capnpc-go and capnp-es aren't in Nixpkgs, so codegen.nix builds them, and the presets use them automatically.
 You can also use them directly from `pkgs.codegen.capnp.packages`.
 
 ## Development

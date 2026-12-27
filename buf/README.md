@@ -1,11 +1,24 @@
 # <img src="https://github.com/bufbuild.png?size=80" width="40" height="40" alt="" align="texttop"> Buf
 
 Part of [codegen.nix](../README.md).
-You can find this flake on FlakeHub at `https://flakehub.com/f/lucperkins/codegen-buf/0.1`.
+You can find this flake on FlakeHub at [`lucperkins/codegen-buf`](https://flakehub.com/flake/lucperkins/codegen-buf).
 
-codegen.nix turns Nix values into Buf v2 configuration inside the Nix sandbox, enabling you to provide your Buf configuration in Nix.
+```nix
+{
+  inputs = {
+    nixpkgs.url = "https://flakehub.com/f/NixOS/nixpkgs/0.1";
+    codegen.url = "https://flakehub.com/f/lucperkins/codegen-buf/0.1";
+  };
+
+  outputs = inputs: {
+    # Your outputs here
+  };
+}
+```
+
+codegen.nix turns Nix values into [Buf](https://buf.build) v2 configuration inside the Nix sandbox, enabling you to provide your Buf configuration in Nix.
 Buf builds, code generation, linting, breaking change detection, and format checks are all ordinary derivations.
-Dependencies come from flake inputs or from the [Buf Schema Registry](https://buf.build/docs/bsr/) (BSR), Buf's hosted registry of Protobuf modules.
+Dependencies come from flake inputs or from the [Buf Schema Registry](https://buf.build/docs/bsr/) (BSR), Buf's hosted registry of [Protobuf](https://protobuf.dev) modules.
 Either way, you pin them in Nix instead of `buf.lock`.
 
 ## Usage
@@ -116,7 +129,7 @@ Everything in a v2 `buf.yaml` has a codegen.nix equivalent, except where noted:
 
 Everything in a v2 `buf.gen.yaml` has a codegen.nix equivalent, except where noted:
 
-- `plugins`: `local` (`package` or `bin`, plus `args`), `protoc_builtin` (`protocBuiltin`, with protoc from Nixpkgs), `out`, `opt`, `strategy`, `include_imports`, `include_wkt`, `types`, and `exclude_types`.
+- `plugins`: `local` (`package` or `bin`, plus `args`), `protoc_builtin` (`protocBuiltin`, with [protoc](https://github.com/protocolbuffers/protobuf) from Nixpkgs), `out`, `opt`, `strategy`, `include_imports`, `include_wkt`, `types`, and `exclude_types`.
 - `managed`: `enabled`, `disable`, and `override`, with every rule key.
   `path` values are relative to the module's `src`, and `module` values match a module's `bsrName`.
   `fetchBsr` sets that name for you.
@@ -135,17 +148,17 @@ Everything in a v2 `buf.gen.yaml` has a codegen.nix equivalent, except where not
 Each one fills in the plugin package and its usual options, and takes the same attributes as a raw plugin spec (`out`, `opt`, `includeImports`, `strategy`, and so on).
 Your `opt` values add to the preset's defaults.
 
-| Language               | Preset                                           | Plugin                                                         |
-| ---------------------- | ------------------------------------------------ | -------------------------------------------------------------- |
-| Go                     | `go { paths ? "source_relative"; }`              | protoc-gen-go                                                  |
-| Go                     | `connectGo { paths ? "source_relative"; }`       | protoc-gen-connect-go                                          |
-| Go                     | `goGrpc { paths ? "source_relative"; }`          | protoc-gen-go-grpc                                             |
-| Python                 | `python`, `pyi`                                  | protoc's built-in generators (Google's Protobuf runtime)       |
-| Python                 | `protobufPy`                                     | protoc-gen-py (protobuf-py runtime)                            |
-| Python                 | `connectPython`                                  | protoc-gen-connectrpc (connect-python)                         |
-| Rust                   | `buffa { packaging ? true; }`                    | protoc-gen-buffa, plus protoc-gen-buffa-packaging for `mod.rs` |
-| Rust                   | `connectRust { buffaModule; packaging ? true; }` | protoc-gen-connect-rust, plus protoc-gen-buffa-packaging       |
-| JavaScript, TypeScript | `es { target ? "ts"; }`                          | protoc-gen-es (protobuf-es and connect-es)                     |
+| Language               | Preset                                           | Plugin                                                                                                                            |
+| ---------------------- | ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
+| Go                     | `go { paths ? "source_relative"; }`              | [protoc-gen-go](https://pkg.go.dev/google.golang.org/protobuf/cmd/protoc-gen-go)                                                  |
+| Go                     | `connectGo { paths ? "source_relative"; }`       | [protoc-gen-connect-go](https://github.com/connectrpc/connect-go)                                                                 |
+| Go                     | `goGrpc { paths ? "source_relative"; }`          | [protoc-gen-go-grpc](https://pkg.go.dev/google.golang.org/grpc/cmd/protoc-gen-go-grpc)                                            |
+| Python                 | `python`, `pyi`                                  | protoc's built-in generators (Google's Protobuf runtime)                                                                          |
+| Python                 | `protobufPy`                                     | protoc-gen-py ([protobuf-py](https://protobufpy.com) runtime)                                                                     |
+| Python                 | `connectPython`                                  | protoc-gen-connectrpc ([connect-python](https://github.com/connectrpc/connect-python))                                            |
+| Rust                   | `buffa { packaging ? true; }`                    | protoc-gen-buffa, plus protoc-gen-buffa-packaging for `mod.rs`                                                                    |
+| Rust                   | `connectRust { buffaModule; packaging ? true; }` | [protoc-gen-connect-rust](https://github.com/connectrpc/connect-rust), plus protoc-gen-buffa-packaging                            |
+| JavaScript, TypeScript | `es { target ? "ts"; }`                          | protoc-gen-es ([protobuf-es](https://github.com/bufbuild/protobuf-es) and [connect-es](https://github.com/connectrpc/connect-es)) |
 
 Each plugin runs in its own derivation, so changing one plugin or its options reruns only that plugin.
 You can get the per-plugin results from `generated.plugins`, and `generate` fails if two plugins write the same file.

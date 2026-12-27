@@ -1,14 +1,27 @@
 # <img src="https://github.com/OAI.png?size=80" width="40" height="40" alt="" align="texttop"> OpenAPI
 
 Part of [codegen.nix](../README.md).
-You can find this flake on FlakeHub at `https://flakehub.com/f/lucperkins/codegen-openapi/0.1`.
+You can find this flake on FlakeHub at [`lucperkins/codegen-openapi`](https://flakehub.com/flake/lucperkins/codegen-openapi).
 
-codegen.nix runs the usual open source OpenAPI tools as derivations and writes each tool's config file from Nix: the [openapi-generator](https://openapi-generator.tech) config, `oapi-codegen.yaml` for [oapi-codegen](https://github.com/oapi-codegen/oapi-codegen), the [openapi-python-client](https://github.com/openapi-generators/openapi-python-client) config, and `.spectral.yaml`.
+```nix
+{
+  inputs = {
+    nixpkgs.url = "https://flakehub.com/f/NixOS/nixpkgs/0.1";
+    codegen.url = "https://flakehub.com/f/lucperkins/codegen-openapi/0.1";
+  };
+
+  outputs = inputs: {
+    # Your outputs here
+  };
+}
+```
+
+codegen.nix runs the usual open source [OpenAPI](https://www.openapis.org) tools as derivations and writes each tool's config file from Nix: the [openapi-generator](https://openapi-generator.tech) config, `oapi-codegen.yaml` for [oapi-codegen](https://github.com/oapi-codegen/oapi-codegen), the [openapi-python-client](https://github.com/openapi-generators/openapi-python-client) config, and `.spectral.yaml`.
 Specs can be one file or several, joined with relative `$ref`s.
 
 ## Usage
 
-With `inputs.codegen.url = "https://flakehub.com/f/lucperkins/codegen-openapi/0.1";`:
+With the `codegen` input from the example above:
 
 ```nix
 let
@@ -37,15 +50,15 @@ in {
 
 [`examples/openapi`](../examples/openapi) is a complete, standalone example flake: a Go server from `oapiCodegen`, plus TypeScript (`openapiTypescript`), Python (`pythonClient`), and Rust (`openapiGenerator`) clients, with a check that runs every client against the server.
 
-| Function                                                            | Tool                               | Does                                               |
-| ------------------------------------------------------------------- | ---------------------------------- | -------------------------------------------------- |
-| `spec { name; src; entry ? "openapi.yaml"; }`                       |                                    | A spec file, or a directory with an entry file     |
-| `bundle { spec; composed ? true; format ? "yaml"; }`                | vacuum                             | Joins a multi-file spec into one document          |
-| `validate spec`                                                     | openapi-generator (swagger-parser) | Fails unless the spec is valid OpenAPI             |
-| `lint { spec; ruleset; failSeverity ? "error"; hardMode ? false; }` | vacuum                             | Lints with a Spectral-style ruleset written in Nix |
-| `breaking { spec; against; failOn ? "ERR"; }`                       | oasdiff                            | Fails if `spec` breaks clients of `against`        |
-| `changelog { spec; against; format ? "markdown"; }`                 | oasdiff                            | Writes the changes between two versions            |
-| `generate { spec; generators; }`                                    | see below                          | Generates code from the composed bundle            |
+| Function                                                            | Tool                                                                                | Does                                                                                          |
+| ------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `spec { name; src; entry ? "openapi.yaml"; }`                       |                                                                                     | A spec file, or a directory with an entry file                                                |
+| `bundle { spec; composed ? true; format ? "yaml"; }`                | [vacuum](https://quobix.com/vacuum)                                                 | Joins a multi-file spec into one document                                                     |
+| `validate spec`                                                     | openapi-generator ([swagger-parser](https://github.com/swagger-api/swagger-parser)) | Fails unless the spec is valid OpenAPI                                                        |
+| `lint { spec; ruleset; failSeverity ? "error"; hardMode ? false; }` | vacuum                                                                              | Lints with a [Spectral](https://github.com/stoplightio/spectral)-style ruleset written in Nix |
+| `breaking { spec; against; failOn ? "ERR"; }`                       | [oasdiff](https://github.com/oasdiff/oasdiff)                                       | Fails if `spec` breaks clients of `against`                                                   |
+| `changelog { spec; against; format ? "markdown"; }`                 | oasdiff                                                                             | Writes the changes between two versions                                                       |
+| `generate { spec; generators; }`                                    | see below                                                                           | Generates code from the composed bundle                                                       |
 
 `generate` bundles the spec first, so every generator gets the same single document.
 Composed mode turns each referenced file into a named component (`schemas/todo.yaml` becomes `#/components/schemas/todo`), so generated types get proper names.
@@ -59,12 +72,12 @@ codegen.nix passes rule IDs and severities as you write them.
 
 ## Generators
 
-| Preset                                                                                              | Tool                                                                  | Replaces                                                                          |
-| --------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| `openapiGenerator { generator; additionalProperties; globalProperties; typeMappings; ignore; ... }` | openapi-generator, with 50+ generators (`openapi-generator-cli list`) | its config file, `--global-property` and friends, and `.openapi-generator-ignore` |
-| `oapiCodegen { package; generate; outputFile; outputOptions; compatibility; importMapping; }`       | oapi-codegen (Go types, clients, and servers)                         | `oapi-codegen.yaml`                                                               |
-| `pythonClient { config; meta; }`                                                                    | openapi-python-client                                                 | its config file                                                                   |
-| `openapiTypescript { outputFile ? "schema.d.ts"; args; }`                                           | openapi-typescript (for openapi-fetch)                                | command-line flags                                                                |
+| Preset                                                                                              | Tool                                                                                                      | Replaces                                                                          |
+| --------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `openapiGenerator { generator; additionalProperties; globalProperties; typeMappings; ignore; ... }` | openapi-generator, with 50+ generators (`openapi-generator-cli list`)                                     | its config file, `--global-property` and friends, and `.openapi-generator-ignore` |
+| `oapiCodegen { package; generate; outputFile; outputOptions; compatibility; importMapping; }`       | oapi-codegen (Go types, clients, and servers)                                                             | `oapi-codegen.yaml`                                                               |
+| `pythonClient { config; meta; }`                                                                    | openapi-python-client                                                                                     | its config file                                                                   |
+| `openapiTypescript { outputFile ? "schema.d.ts"; args; }`                                           | [openapi-typescript](https://openapi-ts.dev) (for [openapi-fetch](https://openapi-ts.dev/openapi-fetch/)) | command-line flags                                                                |
 
 Attribute names are camelCase, and codegen.nix converts them to the case each tool expects: kebab-case for oapi-codegen and snake_case for openapi-python-client.
 Write openapi-generator's `additionalProperties` as the generator spells them.

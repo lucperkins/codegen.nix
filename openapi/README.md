@@ -1,8 +1,10 @@
 # OpenAPI
 
-Part of [codegen.nix](../README.md). This flake is published as `https://flakehub.com/f/lucperkins/codegen-openapi/0.1`.
+Part of [codegen.nix](../README.md).
+This flake is published as `https://flakehub.com/f/lucperkins/codegen-openapi/0.1`.
 
-codegen.nix runs the usual open source OpenAPI tools as derivations and writes each tool's config file from Nix: the openapi-generator config, `oapi-codegen.yaml`, the openapi-python-client config, and `.spectral.yaml`. Specs can be one file or several, joined with relative `$ref`s.
+codegen.nix runs the usual open source OpenAPI tools as derivations and writes each tool's config file from Nix: the openapi-generator config, `oapi-codegen.yaml`, the openapi-python-client config, and `.spectral.yaml`.
+Specs can be one file or several, joined with relative `$ref`s.
 
 ## Usage
 
@@ -45,9 +47,15 @@ in {
 | `changelog { spec; against; format ? "markdown"; }`                 | oasdiff                            | Writes the changes between two versions            |
 | `generate { spec; generators; }`                                    | see below                          | Generates code from the composed bundle            |
 
-`generate` bundles the spec first, so every generator gets the same single document. Composed mode turns each referenced file into a named component (`schemas/todo.yaml` becomes `#/components/schemas/todo`), so generated types get proper names. Each generator runs in its own derivation. `syncApp` and `checkGenerated` work as they do for [buf](../buf/README.md). Give each `out` a directory that holds only generated code, because [`syncApp` replaces it](../buf/README.md#what-syncapp-deletes).
+`generate` bundles the spec first, so every generator gets the same single document.
+Composed mode turns each referenced file into a named component (`schemas/todo.yaml` becomes `#/components/schemas/todo`), so generated types get proper names.
+Each generator runs in its own derivation.
+`syncApp` and `checkGenerated` work as they do for [buf](../buf/README.md).
+Give each `out` a directory that holds only generated code, because [`syncApp` replaces it](../buf/README.md#what-syncapp-deletes).
 
-`lint` defaults to vacuum's recommended rules. A `ruleset` replaces them, so to adjust the recommended rules, extend them as in the example. Rule IDs and severities are passed as written.
+`lint` defaults to vacuum's recommended rules.
+A `ruleset` replaces them, so to adjust the recommended rules, extend them as in the example.
+Rule IDs and severities are passed as written.
 
 ## Generators
 
@@ -58,15 +66,20 @@ in {
 | `pythonClient { config; meta; }`                                                                    | openapi-python-client                                                 | its config file                                                                   |
 | `openapiTypescript { outputFile ? "schema.d.ts"; args; }`                                           | openapi-typescript (for openapi-fetch)                                | command-line flags                                                                |
 
-Attribute names are camelCase and are converted to the case each tool expects: kebab-case for oapi-codegen and snake_case for openapi-python-client. openapi-generator's `additionalProperties` are passed as the generator spells them. A raw generator is `{ out; script; packages ? [ ]; }`, where `script` is a shell snippet that turns `"$spec"` (the bundled spec) into files under `"$dest"`.
+Attribute names are camelCase and are converted to the case each tool expects: kebab-case for oapi-codegen and snake_case for openapi-python-client.
+openapi-generator's `additionalProperties` are passed as the generator spells them.
+A raw generator is `{ out; script; packages ? [ ]; }`, where `script` is a shell snippet that turns `"$spec"` (the bundled spec) into files under `"$dest"`.
 
-openapi-generator also writes boilerplate (`git_push.sh`, `.travis.yml`, `docs/`, `test/`) that most projects don't commit. Pass `ignore = [ "git_push.sh" ".travis.yml" "docs/**" "test/**" ];` to leave it out.
+openapi-generator also writes boilerplate (`git_push.sh`, `.travis.yml`, `docs/`, `test/`) that most projects don't commit.
+Pass `ignore = [ "git_push.sh" ".travis.yml" "docs/**" "test/**" ];` to leave it out.
 
-openapi-typescript isn't in Nixpkgs, so codegen.nix builds it, and the preset uses it automatically. It's also available as `pkgs.codegen.openapi.packages.openapi-typescript`.
+openapi-typescript isn't in Nixpkgs, so codegen.nix builds it, and the preset uses it automatically.
+It's also available as `pkgs.codegen.openapi.packages.openapi-typescript`.
 
 ## Development
 
-This flake's tests are its checks, and the example has its own. From the repository root:
+This flake's tests are its checks, and the example has its own.
+From the repository root:
 
 ```shell
 nix flake check ./openapi

@@ -1,8 +1,12 @@
 # buf
 
-Part of [codegen.nix](../README.md). This flake is published as `https://flakehub.com/f/lucperkins/codegen-buf/0.1`.
+Part of [codegen.nix](../README.md).
+This flake is published as `https://flakehub.com/f/lucperkins/codegen-buf/0.1`.
 
-codegen.nix turns plain Nix values into buf v2 configuration inside the build sandbox, so no buf config files live in your repo. Builds, code generation, linting, breaking-change detection, and format checks are all ordinary derivations. Dependencies come from flake inputs or from the [Buf Schema Registry](https://buf.build/docs/bsr/) (BSR), Buf's hosted registry of Protobuf modules. Either way, they're pinned in Nix instead of `buf.lock`.
+codegen.nix turns plain Nix values into buf v2 configuration inside the build sandbox, so no buf config files live in your repo.
+Builds, code generation, linting, breaking-change detection, and format checks are all ordinary derivations.
+Dependencies come from flake inputs or from the [Buf Schema Registry](https://buf.build/docs/bsr/) (BSR), Buf's hosted registry of Protobuf modules.
+Either way, they're pinned in Nix instead of `buf.lock`.
 
 ## Usage
 
@@ -53,7 +57,8 @@ codegen.nix turns plain Nix values into buf v2 configuration inside the build sa
 
 You can also apply `inputs.codegen.overlays.default` to Nixpkgs and use `pkgs.codegen.buf` in place of `(inputs.codegen.lib.mkCodegen pkgs).buf`.
 
-[`examples/buf`](../examples/buf) is a complete, standalone example flake: a TODO service implemented in Go, Python, and Rust, plus a TypeScript frontend, all generated from one schema. It uses the presets for every language, including [buffa](https://github.com/anthropics/buffa) for Rust.
+[`examples/buf`](../examples/buf) is a complete, standalone example flake: a TODO service implemented in Go, Python, and Rust, plus a TypeScript frontend, all generated from one schema.
+It uses the presets for every language, including [buffa](https://github.com/anthropics/buffa) for Rust.
 
 ## From buf to codegen.nix
 
@@ -71,19 +76,28 @@ You can also apply `inputs.codegen.overlays.default` to Nixpkgs and use `pkgs.co
 | `buf format --diff --exit-code`        | `formatCheck module`                                                       |
 | `buf format --write`                   | `formatApp { paths; }`                                                     |
 
-Config attribute names use camelCase (`ignoreOnly`, `enumZeroValueSuffix`, `fileOption`, `includeImports`) and are converted to buf's snake_case. Values such as rule IDs and option names stay as buf spells them. Paths in `excludes`, `ignore`, and `ignoreOnly` are relative to the module's `src`.
+Config attribute names use camelCase (`ignoreOnly`, `enumZeroValueSuffix`, `fileOption`, `includeImports`) and are converted to buf's snake_case.
+Values such as rule IDs and option names stay as buf spells them.
+Paths in `excludes`, `ignore`, and `ignoreOnly` are relative to the module's `src`.
 
-`syncApp` and `formatApp` write relative to the git root. If your flake lives in a subdirectory of its repo, pass `subdir = "path/to/flake";`.
+`syncApp` and `formatApp` write relative to the git root.
+If your flake lives in a subdirectory of its repo, pass `subdir = "path/to/flake";`.
 
 ### What `syncApp` deletes
 
-Give each plugin an `out` directory that holds only generated code. `syncApp` replaces the whole directory, so code for a schema you removed doesn't linger. Files in it that aren't part of the new output are handled like this:
+Give each plugin an `out` directory that holds only generated code.
+`syncApp` replaces the whole directory, so code for a schema you removed doesn't linger.
+Files in it that aren't part of the new output are handled like this:
 
-- Files that match your last commit are deleted, and their names are printed. You can get them back from git.
+- Files that match your last commit are deleted, and their names are printed.
+  You can get them back from git.
 - Files that git ignores, such as build caches, are kept.
-- If there are any others (untracked files, or files with uncommitted changes), `syncApp` lists them and stops before it changes anything. Commit or move them, or run `nix run .#generate -- --force` to delete them.
+- If there are any others (untracked files, or files with uncommitted changes), `syncApp` lists them and stops before it changes anything.
+  Commit or move them, or run `nix run .#generate -- --force` to delete them.
 
-Files that are part of the new output are always overwritten, even if you edited them. With `clean = false`, or `out = "."`, nothing is deleted. `out` and `subdir` must be relative paths that stay inside the project: absolute paths and `..` are errors.
+Files that are part of the new output are always overwritten, even if you edited them.
+With `clean = false`, or `out = "."`, nothing is deleted.
+`out` and `subdir` must be relative paths that stay inside the project: absolute paths and `..` are errors.
 
 ## buf.yaml coverage
 
@@ -91,25 +105,35 @@ Everything in a v2 `buf.yaml` has a codegen.nix equivalent, except where noted:
 
 - Module entries: `path` (managed by codegen.nix), `name` (`bsrName`), `includes`, `excludes`, and module-level `lint` and `breaking` with every option.
 - `deps` and `buf.lock`: `deps`, with `fetchBsr` for BSR modules.
-- Check `plugins`: `{ package; args; options; }`, or `bin` for a binary or `.wasm` file. Their rules go in `lint.use` and `breaking.use` as usual.
+- Check `plugins`: `{ package; args; options; }`, or `bin` for a binary or `.wasm` file.
+  Their rules go in `lint.use` and `breaking.use` as usual.
 - `policies`: each one is a `buf.policy.yaml` written as Nix (`name`, `lint`, `breaking`, `plugins`), plus the `ignore` and `ignoreOnly` that apply it.
 - Top-level `lint` and `breaking`: each module is its own workspace, so its own `lint` and `breaking` cover these.
-- Not supported: remote BSR check plugins and remote policies. See [Limitations](#limitations).
+- Not supported: remote BSR check plugins and remote policies.
+  See [Limitations](#limitations).
 
 ## buf.gen.yaml coverage
 
 Everything in a v2 `buf.gen.yaml` has a codegen.nix equivalent, except where noted:
 
 - `plugins`: `local` (`package` or `bin`, plus `args`), `protoc_builtin` (`protocBuiltin`, with protoc from Nixpkgs), `out`, `opt`, `strategy`, `include_imports`, `include_wkt`, `types`, and `exclude_types`.
-- `managed`: `enabled`, `disable`, and `override`, with every rule key. `path` values are relative to the module's `src`, and `module` values match a module's `bsrName`. `fetchBsr` sets that name for you.
-- `inputs`: modules (`{ module; paths; excludePaths; types; excludeTypes; }`), single files (`{ module; protoFile; includePackageFiles; }`), and buf images (`{ image; format; compression; ... }`). `module = m;` is shorthand for one module input.
-- `clean`: `syncApp` replaces each `out` directory unless you pass `clean = false`. See [What `syncApp` deletes](#what-syncapp-deletes).
-- `git_repo`, `tarball`, and `zip_archive` inputs: fetch the source with a Nix fetcher and wrap it in a `module`. It gets pinned in `flake.lock` or by hash, and cached.
-- Not supported: `remote` plugins. See [Limitations](#limitations).
+- `managed`: `enabled`, `disable`, and `override`, with every rule key.
+  `path` values are relative to the module's `src`, and `module` values match a module's `bsrName`.
+  `fetchBsr` sets that name for you.
+- `inputs`: modules (`{ module; paths; excludePaths; types; excludeTypes; }`), single files (`{ module; protoFile; includePackageFiles; }`), and buf images (`{ image; format; compression; ... }`).
+  `module = m;` is shorthand for one module input.
+- `clean`: `syncApp` replaces each `out` directory unless you pass `clean = false`.
+  See [What `syncApp` deletes](#what-syncapp-deletes).
+- `git_repo`, `tarball`, and `zip_archive` inputs: fetch the source with a Nix fetcher and wrap it in a `module`.
+  It gets pinned in `flake.lock` or by hash, and cached.
+- Not supported: `remote` plugins.
+  See [Limitations](#limitations).
 
 ## Plugins
 
-`plugins` has presets for common plugins. Each one fills in the plugin package and its usual options, and takes the same attributes as a raw plugin spec (`out`, `opt`, `includeImports`, `strategy`, and so on). `opt` is added to the preset's defaults.
+`plugins` has presets for common plugins.
+Each one fills in the plugin package and its usual options, and takes the same attributes as a raw plugin spec (`out`, `opt`, `includeImports`, `strategy`, and so on).
+`opt` is added to the preset's defaults.
 
 | Language               | Preset                                           | Plugin                                                         |
 | ---------------------- | ------------------------------------------------ | -------------------------------------------------------------- |
@@ -123,13 +147,18 @@ Everything in a v2 `buf.gen.yaml` has a codegen.nix equivalent, except where not
 | Rust                   | `connectRust { buffaModule; packaging ? true; }` | protoc-gen-connect-rust, plus protoc-gen-buffa-packaging       |
 | JavaScript, TypeScript | `es { target ? "ts"; }`                          | protoc-gen-es (protobuf-es and connect-es)                     |
 
-Each plugin runs in its own derivation, so changing one plugin or its options reruns only that plugin. The per-plugin results are available as `generated.plugins`, and `generate` fails if two plugins write the same file.
+Each plugin runs in its own derivation, so changing one plugin or its options reruns only that plugin.
+The per-plugin results are available as `generated.plugins`, and `generate` fails if two plugins write the same file.
 
-Plugins that Nixpkgs doesn't have are built by codegen.nix, and the presets use them automatically. They're also available as `pkgs.codegen.buf.packages` (for example `pkgs.codegen.buf.packages.protoc-gen-buffa`). Any other plugin works as a raw spec: `{ package = pkgs.protoc-gen-foo; out = "gen/foo"; }`, or `{ protocBuiltin = "cpp"; out = "gen/cpp"; }` for one built into protoc. Presets and raw specs can be mixed in one list.
+Plugins that Nixpkgs doesn't have are built by codegen.nix, and the presets use them automatically.
+They're also available as `pkgs.codegen.buf.packages` (for example `pkgs.codegen.buf.packages.protoc-gen-buffa`).
+Any other plugin works as a raw spec: `{ package = pkgs.protoc-gen-foo; out = "gen/foo"; }`, or `{ protocBuiltin = "cpp"; out = "gen/cpp"; }` for one built into protoc.
+Presets and raw specs can be mixed in one list.
 
 ## Dependencies from the Buf Schema Registry
 
-`fetchBsr` replaces a `deps` entry and its `buf.lock` pin. It runs `buf export` in a fixed-output derivation, so the commit and hash live in your Nix code:
+`fetchBsr` replaces a `deps` entry and its `buf.lock` pin.
+It runs `buf export` in a fixed-output derivation, so the commit and hash live in your Nix code:
 
 ```nix
 protovalidate = n.fetchBsr {
@@ -141,7 +170,9 @@ protovalidate = n.fetchBsr {
 api = n.module { name = "acme"; src = ./proto; deps = [ protovalidate ]; };
 ```
 
-To add or update a dependency, set `hash = pkgs.lib.fakeHash;`, build, and copy the hash from the error. A BSR module's own dependencies aren't fetched for you: fetch each one and pass it as that module's `deps`. Only public modules work, because the build has no `BUF_TOKEN`.
+To add or update a dependency, set `hash = pkgs.lib.fakeHash;`, build, and copy the hash from the error.
+A BSR module's own dependencies aren't fetched for you: fetch each one and pass it as that module's `deps`.
+Only public modules work, because the build has no `BUF_TOKEN`.
 
 ## Breaking changes against main
 
@@ -149,20 +180,39 @@ To check for breaking changes against your main branch, add the branch as a flak
 
 ## Limitations
 
-A few buf features don't fit into codegen.nix, and they won't in the future either: each one conflicts with how Nix builds things. A Nix build runs in a sandbox with no network access, and it sees only the inputs it declares, each pinned by hash. The same inputs always give the same output, which is what lets Nix cache builds and reproduce them anywhere. Downloads are the one exception, through fixed-output derivations such as `fetchBsr`, and only because their hash is known in advance. Anything that depends on a remote service when it runs, on state that changes, or on secrets breaks that model:
+A few buf features don't fit into codegen.nix, and they won't in the future either: each one conflicts with how Nix builds things.
+A Nix build runs in a sandbox with no network access, and it sees only the inputs it declares, each pinned by hash.
+The same inputs always give the same output, which is what lets Nix cache builds and reproduce them anywhere.
+Downloads are the one exception, through fixed-output derivations such as `fetchBsr`, and only because their hash is known in advance.
+Anything that depends on a remote service when it runs, on state that changes, or on secrets breaks that model:
 
-- **Remote plugins** (`remote:` in `buf.gen.yaml`). The plugin runs on the BSR, not on your machine, so a build would send your schema to a service and depend on whatever that service returns, which you can't pin or reproduce offline. Use a local plugin `package` instead. `generate` rejects remote plugins with an error.
-- **Remote check plugins and remote policies** in `buf.yaml`. buf downloads them while it runs, so a lint or breaking check would depend on something that's neither declared nor pinned. Package the plugin with Nix and pass it as `{ package; }` or `{ bin; }`, and write the policy in Nix.
-- **Private BSR modules.** Fetching one needs a `BUF_TOKEN`, and a secret given to a derivation is copied into the Nix store, where every user on the machine can read it. `fetchBsr` only works with public modules. For a private module, pull its source in with a flake input that your own Git credentials can fetch, and wrap it in `module`.
-- **Labels and `buf dep update`.** A label such as `main` points to different commits over time, so its hash stops matching as soon as it moves. Pin a commit ID in `fetchBsr`, and update it on purpose by changing `commit` and `hash`.
-- **Checking breaking changes against a Git ref** (`--against '.git#branch=main'`). The sandbox has no `.git` directory and no network. Add the branch as a flake input instead, as described in [Breaking changes against main](#breaking-changes-against-main). `flake.lock` pins it then, so the check is reproducible.
-- **Commands that change things outside the build**, such as `buf push` and `buf registry ...`. They change state on a remote service, and that's not what a build is for. You can run them from a dev shell or wrap them in an app, but they can't be checks or packages.
+- **Remote plugins** (`remote:` in `buf.gen.yaml`).
+  The plugin runs on the BSR, not on your machine, so a build would send your schema to a service and depend on whatever that service returns, which you can't pin or reproduce offline.
+  Use a local plugin `package` instead.
+  `generate` rejects remote plugins with an error.
+- **Remote check plugins and remote policies** in `buf.yaml`.
+  buf downloads them while it runs, so a lint or breaking check would depend on something that's neither declared nor pinned.
+  Package the plugin with Nix and pass it as `{ package; }` or `{ bin; }`, and write the policy in Nix.
+- **Private BSR modules.** Fetching one needs a `BUF_TOKEN`, and a secret given to a derivation is copied into the Nix store, where every user on the machine can read it.
+  `fetchBsr` only works with public modules.
+  For a private module, pull its source in with a flake input that your own Git credentials can fetch, and wrap it in `module`.
+- **Labels and `buf dep update`.** A label such as `main` points to different commits over time, so its hash stops matching as soon as it moves.
+  Pin a commit ID in `fetchBsr`, and update it on purpose by changing `commit` and `hash`.
+- **Checking breaking changes against a Git ref** (`--against '.git#branch=main'`).
+  The sandbox has no `.git` directory and no network.
+  Add the branch as a flake input instead, as described in [Breaking changes against main](#breaking-changes-against-main).
+  `flake.lock` pins it then, so the check is reproducible.
+- **Commands that change things outside the build**, such as `buf push` and `buf registry ...`.
+  They change state on a remote service, and that's not what a build is for.
+  You can run them from a dev shell or wrap them in an app, but they can't be checks or packages.
 
-Interactive tools such as `buf curl`, `buf convert`, and `buf lsp` don't produce build outputs, so codegen.nix doesn't wrap them. Run them from a dev shell with `pkgs.buf`.
+Interactive tools such as `buf curl`, `buf convert`, and `buf lsp` don't produce build outputs, so codegen.nix doesn't wrap them.
+Run them from a dev shell with `pkgs.buf`.
 
 ## Development
 
-This flake's tests are its checks, and the example has its own. From the repository root:
+This flake's tests are its checks, and the example has its own.
+From the repository root:
 
 ```shell
 nix flake check ./buf

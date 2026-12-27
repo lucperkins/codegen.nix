@@ -1,8 +1,11 @@
 # FlatBuffers
 
-Part of [codegen.nix](../README.md). This flake is published as `https://flakehub.com/f/lucperkins/codegen-flatbuffers/0.1`.
+Part of [codegen.nix](../README.md).
+This flake is published as `https://flakehub.com/f/lucperkins/codegen-flatbuffers/0.1`.
 
-FlatBuffers has no config file either. Projects usually script `flatc` instead, with `-I` include paths, one flag per language, and `-o`, in a Makefile, CMake, or `build.rs`. codegen.nix replaces that script with Nix values, the same way it does for [Cap'n Proto](../capnp/README.md).
+FlatBuffers has no config file either.
+Projects usually script `flatc` instead, with `-I` include paths, one flag per language, and `-o`, in a Makefile, CMake, or `build.rs`.
+codegen.nix replaces that script with Nix values, the same way it does for [Cap'n Proto](../capnp/README.md).
 
 ## Usage
 
@@ -33,7 +36,8 @@ in {
 }
 ```
 
-[`examples/flatbuffers`](../examples/flatbuffers) is a complete, standalone example flake: Go, Rust, and TypeScript programs that write and read each other's TODO lists. It also uses `toBinary` and `toJson` to convert a JSON fixture and the programs' output.
+[`examples/flatbuffers`](../examples/flatbuffers) is a complete, standalone example flake: Go, Rust, and TypeScript programs that write and read each other's TODO lists.
+It also uses `toBinary` and `toJson` to convert a JSON fixture and the programs' output.
 
 | flatc                                           | codegen.nix                                            |
 | ----------------------------------------------- | ------------------------------------------------------ |
@@ -47,26 +51,36 @@ in {
 | `flatc -t --strict-json schema.fbs -- data.bin` | `toJson { module; file; binary; rootType; defaults; }` |
 | `--require-explicit-ids`                        | `module { requireExplicitIds = true; }`                |
 
-Only `src`'s files are generated, not those of its dependencies. The exception is `ts`, which passes `--gen-all`: flatc's TypeScript entry points re-export the dependencies' files, which would otherwise be missing.
+Only `src`'s files are generated, not those of its dependencies.
+The exception is `ts`, which passes `--gen-all`: flatc's TypeScript entry points re-export the dependencies' files, which would otherwise be missing.
 
-`syncApp` and `checkGenerated` work as they do for [buf](../buf/README.md). Give each `out` a directory that holds only generated code, because [`syncApp` replaces it](../buf/README.md#what-syncapp-deletes).
+`syncApp` and `checkGenerated` work as they do for [buf](../buf/README.md).
+Give each `out` a directory that holds only generated code, because [`syncApp` replaces it](../buf/README.md#what-syncapp-deletes).
 
-`breaking` runs `flatc --conform` on each schema file that exists in both versions, paired by path. `against` is a module, such as one from a flake input pinned to your main branch, or the output of `schema`. flatc checks wire compatibility. A changed field type, a removed or reordered field, or a changed enum base type fails. Renames, deprecations, removed enum values, and removed tables or files pass.
+`breaking` runs `flatc --conform` on each schema file that exists in both versions, paired by path.
+`against` is a module, such as one from a flake input pinned to your main branch, or the output of `schema`.
+flatc checks wire compatibility.
+A changed field type, a removed or reordered field, or a changed enum base type fails.
+Renames, deprecations, removed enum values, and removed tables or files pass.
 
 ## Plugins
 
-flatc has every code generator built in, so each preset is flatc's flag for that language: `cpp`, `csharp`, `dart`, `go`, `java`, `kotlin`, `kotlinKmp`, `lobster`, `lua`, `nim`, `php`, `python`, `rust`, `swift`, `ts`, and `jsonschema`. Each takes `out` and `args`, extra flatc flags such as `--gen-object-api`. A raw spec is `{ out; args; }`.
+flatc has every code generator built in, so each preset is flatc's flag for that language: `cpp`, `csharp`, `dart`, `go`, `java`, `kotlin`, `kotlinKmp`, `lobster`, `lua`, `nim`, `php`, `python`, `rust`, `swift`, `ts`, and `jsonschema`.
+Each takes `out` and `args`, extra flatc flags such as `--gen-object-api`.
+A raw spec is `{ out; args; }`.
 
 | Layout                             | Languages                                | Example            |
 | ---------------------------------- | ---------------------------------------- | ------------------ |
 | By namespace                       | Go, Java, Kotlin, C#, Python, TypeScript | `acme/Todo.go`     |
 | One file per schema file, in `out` | C++, Rust, Swift, Dart, and the rest     | `todo_generated.h` |
 
-For the second group, schema files in different directories need different names. `jsonschema` needs a `root_type` in every file, so limit the module with `files` to those that have one.
+For the second group, schema files in different directories need different names.
+`jsonschema` needs a `root_type` in every file, so limit the module with `files` to those that have one.
 
 ## Development
 
-This flake's tests are its checks, and the example has its own. From the repository root:
+This flake's tests are its checks, and the example has its own.
+From the repository root:
 
 ```shell
 nix flake check ./flatbuffers

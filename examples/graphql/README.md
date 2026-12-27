@@ -4,12 +4,14 @@ One GraphQL schema, a TypeScript server, and clients in Go, Python, and Rust, wi
 
 - [`schema`](./schema) defines the todo API across two files: [`common.graphql`](./schema/common.graphql) has the `Priority` enum and a `Date` scalar, and [`todo.graphql`](./schema/todo.graphql) has the `Todo` type, its queries, and its mutations.
 - [`operations`](./operations) has the queries and mutations the clients run, plus a fragment they share.
-- [`server`](./server) implements the schema in TypeScript on Node.js with [GraphQL Yoga](https://the-guild.dev/graphql/yoga-server), using resolver types from GraphQL Code Generator. It keeps todos in memory.
+- [`server`](./server) implements the schema in TypeScript on Node.js with [GraphQL Yoga](https://the-guild.dev/graphql/yoga-server), using resolver types from GraphQL Code Generator.
+  It keeps todos in memory.
 - [`clients/go`](./clients/go) runs the operations with genqlient.
 - [`clients/python`](./clients/python) runs them with ariadne-codegen.
 - [`clients/rust`](./clients/rust) runs them with graphql-client.
 
-All of the code generation is configured in [`flake.nix`](./flake.nix), using the graphql presets (`pkgs.codegen.graphql.plugins`). Each language's generated code is committed next to the code that uses it.
+All of the code generation is configured in [`flake.nix`](./flake.nix), using the graphql presets (`pkgs.codegen.graphql.plugins`).
+Each language's generated code is committed next to the code that uses it.
 
 ## Run it
 
@@ -19,9 +21,11 @@ Start the server:
 nix run
 ```
 
-It listens on <http://127.0.0.1:4000/graphql>, which also serves GraphiQL in a browser. Set `PORT` to use another port.
+It listens on <http://127.0.0.1:4000/graphql>, which also serves GraphiQL in a browser.
+Set `PORT` to use another port.
 
-Then, in another terminal, run a client. Each one adds a todo, marks it completed, lists the completed todos, and deletes the todo again:
+Then, in another terminal, run a client.
+Each one adds a todo, marks it completed, lists the completed todos, and deletes the todo again:
 
 ```shell
 nix run .#todos-client-go

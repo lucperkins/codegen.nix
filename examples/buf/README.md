@@ -2,13 +2,16 @@
 
 One Protobuf schema, three interchangeable backends, and a web frontend, with no `buf.yaml`, `buf.gen.yaml`, or `buf.lock`.
 
-- [`proto`](./proto) defines `acme.todo.v1.TodoService`. It has two dependencies: [`common`](./common), a local module, and `google/type/date.proto` from [googleapis](https://buf.build/googleapis/googleapis), fetched from the Buf Schema Registry with `fetchBsr` and pinned by commit and hash in `flake.nix`.
+- [`proto`](./proto) defines `acme.todo.v1.TodoService`.
+  It has two dependencies: [`common`](./common), a local module, and `google/type/date.proto` from [googleapis](https://buf.build/googleapis/googleapis), fetched from the Buf Schema Registry with `fetchBsr` and pinned by commit and hash in `flake.nix`.
 - [`services/go`](./services/go) implements it with connect-go.
 - [`services/python`](./services/python) implements it with connect-python.
 - [`services/rust`](./services/rust) implements it with connect-rust and buffa.
 - [`web`](./web) is a TypeScript frontend built on connect-es that can talk to any of the three.
 
-All of the code generation is configured in [`flake.nix`](./flake.nix). Plugins come from the buf presets (`pkgs.codegen.buf.plugins`), which use Nixpkgs where it has a plugin and codegen.nix's own pinned builds where it doesn't. Each language's generated code is committed next to the code that uses it.
+All of the code generation is configured in [`flake.nix`](./flake.nix).
+Plugins come from the buf presets (`pkgs.codegen.buf.plugins`), which use Nixpkgs where it has a plugin and codegen.nix's own pinned builds where it doesn't.
+Each language's generated code is committed next to the code that uses it.
 
 ## Run it
 
@@ -18,7 +21,8 @@ Start all three backends and the web frontend together as a [process-compose](ht
 nix run
 ```
 
-Then open <http://127.0.0.1:8080>. The frontend starts once every backend answers its readiness probe.
+Then open <http://127.0.0.1:8080>.
+The frontend starts once every backend answers its readiness probe.
 
 | Process        | Address               |
 | -------------- | --------------------- |
@@ -27,7 +31,8 @@ Then open <http://127.0.0.1:8080>. The frontend starts once every backend answer
 | `todos-rust`   | <http://127.0.0.1:8083> |
 | `todos-web`    | <http://127.0.0.1:8080> |
 
-Each backend keeps its own list in memory, so switching backends in the page switches lists. To run one process on its own, use its name, e.g. `nix run .#todos-go`.
+Each backend keeps its own list in memory, so switching backends in the page switches lists.
+To run one process on its own, use its name, e.g. `nix run .#todos-go`.
 
 ## Change the schema
 

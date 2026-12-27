@@ -1,8 +1,11 @@
 # Cap'n Proto
 
-Part of [codegen.nix](../README.md). This flake is published as `https://flakehub.com/f/lucperkins/codegen-capnp/0.1`.
+Part of [codegen.nix](../README.md).
+This flake is published as `https://flakehub.com/f/lucperkins/codegen-capnp/0.1`.
 
-Cap'n Proto has no config file. Projects usually script `capnp compile` instead, with `-I` import paths, `--src-prefix`, and one `-o` per language, in a Makefile or `build.rs`, with each plugin installed by hand. codegen.nix replaces that script with Nix values: imports are other modules pinned by your flake, and every plugin is a Nix package.
+Cap'n Proto has no config file.
+Projects usually script `capnp compile` instead, with `-I` import paths, `--src-prefix`, and one `-o` per language, in a Makefile or `build.rs`, with each plugin installed by hand.
+codegen.nix replaces that script with Nix values: imports are other modules pinned by your flake, and every plugin is a Nix package.
 
 ## Usage
 
@@ -33,7 +36,8 @@ in {
 }
 ```
 
-[`examples/capnp`](../examples/capnp) is a complete, standalone example flake: a Go program writes a TODO list that a Rust program reads, from one schema with a dependency module. It also uses `eval` to turn a schema constant into a binary message.
+[`examples/capnp`](../examples/capnp) is a complete, standalone example flake: a Go program writes a TODO list that a Rust program reads, from one schema with a dependency module.
+It also uses `eval` to turn a schema constant into a binary message.
 
 | capnp                                   | codegen.nix                                            |
 | --------------------------------------- | ------------------------------------------------------ |
@@ -45,9 +49,15 @@ in {
 | `capnp compile` with no output          | `check module`                                         |
 | `capnp eval file.capnp name -o<format>` | `eval { module; file; name; format; }`                 |
 
-The standard import paths (`/usr/include`, `/usr/local/include`) are replaced by the module's `src`, its `deps`, and Cap'n Proto's own schemas, so `import "/capnp/c++.capnp"` and `import "/capnp/schema.capnp"` resolve without a dependency. Every file in `src` can import the others with absolute paths such as `"/acme/todo.capnp"`. Only `src`'s files are generated, not those of its dependencies.
+The standard import paths (`/usr/include`, `/usr/local/include`) are replaced by the module's `src`, its `deps`, and Cap'n Proto's own schemas, so `import "/capnp/c++.capnp"` and `import "/capnp/schema.capnp"` resolve without a dependency.
+Every file in `src` can import the others with absolute paths such as `"/acme/todo.capnp"`.
+Only `src`'s files are generated, not those of its dependencies.
 
-`generate` compiles the module into a CodeGeneratorRequest once, then runs each plugin on it in its own derivation, in the plugin's `out` directory. This is what `capnp compile` does, so plugins behave as they do there. Because codegen.nix runs the plugins itself, it can also pass them `args`, which `capnp compile` can't. `syncApp` and `checkGenerated` work as they do for [buf](../buf/README.md). Give each `out` a directory that holds only generated code, because [`syncApp` replaces it](../buf/README.md#what-syncapp-deletes).
+`generate` compiles the module into a CodeGeneratorRequest once, then runs each plugin on it in its own derivation, in the plugin's `out` directory.
+This is what `capnp compile` does, so plugins behave as they do there.
+Because codegen.nix runs the plugins itself, it can also pass them `args`, which `capnp compile` can't.
+`syncApp` and `checkGenerated` work as they do for [buf](../buf/README.md).
+Give each `out` a directory that holds only generated code, because [`syncApp` replaces it](../buf/README.md#what-syncapp-deletes).
 
 ## Plugins
 
@@ -59,20 +69,25 @@ The standard import paths (`/usr/include`, `/usr/local/include`) are replaced by
 | Go                     | `go`              | capnpc-go (go-capnp)                              |
 | TypeScript, JavaScript | `ts`, `js`, `dts` | capnpc-ts, capnpc-js, capnpc-dts (capnp-es)       |
 
-A preset adds the import path of its plugin's annotation schema, so a schema can `import "/go.capnp"`, `"/capnp/rust.capnp"`, or `"/capnp/java.capnp"` without a dependency. To use those schemas with `check`, `eval`, or another plugin, add `c.schemas.go`, `c.schemas.rust`, or `c.schemas.java` to `deps`. A raw spec is `{ package; out; args ? [ ]; importPaths ? [ ]; }`, plus `bin` to choose a binary.
+A preset adds the import path of its plugin's annotation schema, so a schema can `import "/go.capnp"`, `"/capnp/rust.capnp"`, or `"/capnp/java.capnp"` without a dependency.
+To use those schemas with `check`, `eval`, or another plugin, add `c.schemas.go`, `c.schemas.rust`, or `c.schemas.java` to `deps`.
+A raw spec is `{ package; out; args ? [ ]; importPaths ? [ ]; }`, plus `bin` to choose a binary.
 
 The plugins have their own requirements:
 
 - Code from capnpc-c++ only builds against the C++ runtime from the same Cap'n Proto release (`pkgs.capnproto`).
 - capnpc-go needs `$Go.package` and `$Go.import` in every file.
 - capnpc-java needs `$Java.package` and `$Java.outerClassname` in every file, and doesn't support interfaces.
-- capnp-es turns absolute imports into broken relative ones (`/common/x.capnp` becomes `.//common/x.js`), so use relative imports within one source tree for TypeScript. `js` and `dts` also typecheck their output, so they fail on imports they can't resolve.
+- capnp-es turns absolute imports into broken relative ones (`/common/x.capnp` becomes `.//common/x.js`), so use relative imports within one source tree for TypeScript.
+  `js` and `dts` also typecheck their output, so they fail on imports they can't resolve.
 
-`capnpc-go` and `capnp-es` aren't in Nixpkgs, so codegen.nix builds them, and the presets use them automatically. They're also available as `pkgs.codegen.capnp.packages`.
+`capnpc-go` and `capnp-es` aren't in Nixpkgs, so codegen.nix builds them, and the presets use them automatically.
+They're also available as `pkgs.codegen.capnp.packages`.
 
 ## Development
 
-This flake's tests are its checks, and the example has its own. From the repository root:
+This flake's tests are its checks, and the example has its own.
+From the repository root:
 
 ```shell
 nix flake check ./capnp

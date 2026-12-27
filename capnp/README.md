@@ -47,7 +47,7 @@ in {
 
 The standard import paths (`/usr/include`, `/usr/local/include`) are replaced by the module's `src`, its `deps`, and Cap'n Proto's own schemas, so `import "/capnp/c++.capnp"` and `import "/capnp/schema.capnp"` resolve without a dependency. Every file in `src` can import the others with absolute paths such as `"/acme/todo.capnp"`. Only `src`'s files are generated, not those of its dependencies.
 
-`generate` compiles the module into a CodeGeneratorRequest once, then runs each plugin on it in its own derivation, in the plugin's `out` directory. This is what `capnp compile` does, so plugins behave as they do there. Because codegen.nix runs the plugins itself, it can also pass them `args`, which `capnp compile` can't. `syncApp` and `checkGenerated` work as they do for [buf](../buf/README.md).
+`generate` compiles the module into a CodeGeneratorRequest once, then runs each plugin on it in its own derivation, in the plugin's `out` directory. This is what `capnp compile` does, so plugins behave as they do there. Because codegen.nix runs the plugins itself, it can also pass them `args`, which `capnp compile` can't. `syncApp` and `checkGenerated` work as they do for [buf](../buf/README.md). Give each `out` a directory that holds only generated code, because [`syncApp` replaces it](../buf/README.md#what-syncapp-deletes).
 
 ## Plugins
 

@@ -45,7 +45,7 @@ in {
 | `changelog { spec; against; format ? "markdown"; }`                 | oasdiff                            | Writes the changes between two versions            |
 | `generate { spec; generators; }`                                    | see below                          | Generates code from the composed bundle            |
 
-`generate` bundles the spec first, so every generator gets the same single document. Composed mode turns each referenced file into a named component (`schemas/todo.yaml` becomes `#/components/schemas/todo`), so generated types get proper names. Each generator runs in its own derivation. `syncApp` and `checkGenerated` work as they do for [buf](../buf/README.md).
+`generate` bundles the spec first, so every generator gets the same single document. Composed mode turns each referenced file into a named component (`schemas/todo.yaml` becomes `#/components/schemas/todo`), so generated types get proper names. Each generator runs in its own derivation. `syncApp` and `checkGenerated` work as they do for [buf](../buf/README.md). Give each `out` a directory that holds only generated code, because [`syncApp` replaces it](../buf/README.md#what-syncapp-deletes).
 
 `lint` defaults to vacuum's recommended rules. A `ruleset` replaces them, so to adjust the recommended rules, extend them as in the example. Rule IDs and severities are passed as written.
 

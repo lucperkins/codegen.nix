@@ -52,7 +52,7 @@ in {
 | `diff { schema; against; format ? "markdown"; rules; }` | GraphQL Inspector | Writes the changes between two versions, in Markdown or JSON   |
 | `generate { schema; documents; generators; }`           | see below         | Generates code from the schema and operations                  |
 
-`breaking` and `diff` take GraphQL Inspector's diff rules by name, such as `suppressRemovalOfDeprecatedField`, `ignoreDescriptionChanges`, and `safeUnreachable`. `failOnDangerous` also fails on dangerous changes, like adding an enum value. `syncApp` and `checkGenerated` work as they do for [buf](../buf/README.md).
+`breaking` and `diff` take GraphQL Inspector's diff rules by name, such as `suppressRemovalOfDeprecatedField`, `ignoreDescriptionChanges`, and `safeUnreachable`. `failOnDangerous` also fails on dangerous changes, like adding an enum value. `syncApp` and `checkGenerated` work as they do for [buf](../buf/README.md). Give each `out` a directory that holds only generated code, because [`syncApp` replaces it](../buf/README.md#what-syncapp-deletes).
 
 ## Generators
 

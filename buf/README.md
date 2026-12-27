@@ -75,6 +75,16 @@ Config attribute names use camelCase (`ignoreOnly`, `enumZeroValueSuffix`, `file
 
 `syncApp` and `formatApp` write relative to the git root. If your flake lives in a subdirectory of its repo, pass `subdir = "path/to/flake";`.
 
+### What `syncApp` deletes
+
+Give each plugin an `out` directory that holds only generated code. `syncApp` replaces the whole directory, so code for a schema you removed doesn't linger. Files in it that aren't part of the new output are handled like this:
+
+- Files that match your last commit are deleted, and their names are printed. You can get them back from git.
+- Files that git ignores, such as build caches, are kept.
+- If there are any others (untracked files, or files with uncommitted changes), `syncApp` lists them and stops before it changes anything. Commit or move them, or run `nix run .#generate -- --force` to delete them.
+
+Files that are part of the new output are always overwritten, even if you edited them. With `clean = false`, or `out = "."`, nothing is deleted. `out` and `subdir` must be relative paths that stay inside the project: absolute paths and `..` are errors.
+
 ## buf.yaml coverage
 
 Everything in a v2 `buf.yaml` has a codegen.nix equivalent, except where noted:
@@ -93,7 +103,7 @@ Everything in a v2 `buf.gen.yaml` has a codegen.nix equivalent, except where not
 - `plugins`: `local` (`package` or `bin`, plus `args`), `protoc_builtin` (`protocBuiltin`, with protoc from Nixpkgs), `out`, `opt`, `strategy`, `include_imports`, `include_wkt`, `types`, and `exclude_types`.
 - `managed`: `enabled`, `disable`, and `override`, with every rule key. `path` values are relative to the module's `src`, and `module` values match a module's `bsrName`. `fetchBsr` sets that name for you.
 - `inputs`: modules (`{ module; paths; excludePaths; types; excludeTypes; }`), single files (`{ module; protoFile; includePackageFiles; }`), and buf images (`{ image; format; compression; ... }`). `module = m;` is shorthand for one module input.
-- `clean`: `syncApp` replaces each `out` directory unless you pass `clean = false`.
+- `clean`: `syncApp` replaces each `out` directory unless you pass `clean = false`. See [What `syncApp` deletes](#what-syncapp-deletes).
 - `git_repo`, `tarball`, and `zip_archive` inputs: fetch the source with a Nix fetcher and wrap it in a `module`. It gets pinned in `flake.lock` or by hash, and cached.
 - Not supported: `remote` plugins. See [Limitations](#limitations).
 

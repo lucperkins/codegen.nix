@@ -73,6 +73,7 @@
       checks = forEachSupportedSystem (
         { pkgs, ... }:
         import ./tests/checks.nix { inherit pkgs; }
+        // import ./tests/sync.nix { inherit pkgs; }
         // {
           # Nix files are formatted with nixfmt (`nix fmt` fixes them).
           nix-format =

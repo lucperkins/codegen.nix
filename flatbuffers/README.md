@@ -49,6 +49,8 @@ in {
 
 Only `src`'s files are generated, not those of its dependencies. The exception is `ts`, which passes `--gen-all`: flatc's TypeScript entry points re-export the dependencies' files, which would otherwise be missing.
 
+`syncApp` and `checkGenerated` work as they do for [buf](../buf/README.md). Give each `out` a directory that holds only generated code, because [`syncApp` replaces it](../buf/README.md#what-syncapp-deletes).
+
 `breaking` runs `flatc --conform` on each schema file that exists in both versions, paired by path. `against` is a module, such as one from a flake input pinned to your main branch, or the output of `schema`. flatc checks wire compatibility. A changed field type, a removed or reordered field, or a changed enum base type fails. Renames, deprecations, removed enum values, and removed tables or files pass.
 
 ## Plugins

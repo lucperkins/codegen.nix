@@ -10,8 +10,8 @@ One OpenAPI spec, a Go server, and clients in TypeScript, Python, and Rust, with
 - [`clients/python`](./clients/python) calls it with a client package from openapi-python-client.
 - [`clients/rust`](./clients/rust) calls it with a client crate from openapi-generator's `rust` generator.
 
-All of the code generation, linting, and breaking-change detection is configured in [`flake.nix`](./flake.nix), with the generator presets in `pkgs.codegen.openapi.plugins`.
-Each generator runs on the same bundled spec, and its output is committed next to the code that uses it.
+[`flake.nix`](./flake.nix) configures all of the code generation, linting, and breaking change detection, with the generator presets in `pkgs.codegen.openapi.plugins`.
+Each generator runs on the same bundled spec, and we commit its output next to the code that uses it.
 
 ## Run it
 
@@ -54,4 +54,4 @@ nix flake check      # validate, lint, breaking changes, stale generated code, b
 A change to the spec that the server or a client doesn't keep up with fails there.
 
 The `breaking` check and the `changelog` package compare the spec with itself, so they always pass and the changelog is empty.
-In a real project, compare with your main branch instead; `flake.nix` shows how.
+In a real project, compare with your main branch instead (`flake.nix` shows how).

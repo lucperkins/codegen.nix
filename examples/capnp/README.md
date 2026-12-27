@@ -7,9 +7,9 @@ One Cap'n Proto schema and two programs that pass a TODO list between Go and Rus
 - [`go`](./go) is `todos-write`, which writes a `TodoList` message to stdout with go-capnp.
 - [`rust`](./rust) is `todos-read`, which reads a `TodoList` message from stdin with capnproto-rust and prints it.
 
-All of the code generation is configured in [`flake.nix`](./flake.nix).
-Plugins come from the capnp presets (`pkgs.codegen.capnp.plugins`), which use Nixpkgs where it has a plugin and codegen.nix's own pinned builds where it doesn't.
-Each language's generated code is committed next to the code that uses it.
+[`flake.nix`](./flake.nix) configures all of the code generation.
+Plugins come from the Cap'n Proto presets (`pkgs.codegen.capnp.plugins`), which use Nixpkgs where it has a plugin and codegen.nix's own pinned builds where it doesn't.
+We commit each language's generated code next to the code that uses it.
 
 ## Run it
 
@@ -26,7 +26,7 @@ Each argument is a todo instead, optionally prefixed with its priority:
 nix run . -- "high:Fix the build" "Water the plants"
 ```
 
-To run one program on its own, use its name, e.g. `nix run .#todos-go > todos.bin`.
+To run one program on its own, use its name, for example `nix run .#todos-go > todos.bin`.
 `nix build .#sample` evaluates `sampleTodos` into a binary message with `capnp eval`, which `todos-read` also reads.
 
 ## Change the schema

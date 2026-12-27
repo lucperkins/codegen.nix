@@ -10,8 +10,8 @@ One FlatBuffers schema, three small programs that write and read TODO lists in i
   `toBinary` converts it to a FlatBuffer, checked against the schema, like `flatc -b`, and the programs read the result.
   `toJson` converts buffers back to JSON, like `flatc -t`.
 
-All of the code generation is configured in [`flake.nix`](./flake.nix), with one `pkgs.codegen.flatbuffers.plugins` preset per language.
-Each language's generated code is committed next to the code that uses it.
+[`flake.nix`](./flake.nix) configures all of the code generation, with one `pkgs.codegen.flatbuffers.plugins` preset per language.
+We commit each language's generated code next to the code that uses it.
 
 ## Run it
 
@@ -21,7 +21,7 @@ Pipe each program's output into another, read the JSON fixture, and convert a bu
 nix run
 ```
 
-To run one program on its own, use its name, e.g. `nix run .#todos-rust -- write | nix run .#todos-go -- read`.
+To run one program on its own, use its name, for example `nix run .#todos-rust -- write | nix run .#todos-go -- read`.
 
 ## Change the schema
 

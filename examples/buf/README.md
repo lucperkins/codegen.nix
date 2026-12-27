@@ -9,9 +9,9 @@ One Protobuf schema, three interchangeable backends, and a web frontend, with no
 - [`services/rust`](./services/rust) implements it with connect-rust and buffa.
 - [`web`](./web) is a TypeScript frontend built on connect-es that can talk to any of the three.
 
-All of the code generation is configured in [`flake.nix`](./flake.nix).
+[`flake.nix`](./flake.nix) configures all of the code generation.
 Plugins come from the Buf presets (`pkgs.codegen.buf.plugins`), which use Nixpkgs where it has a plugin and codegen.nix's own pinned builds where it doesn't.
-Each language's generated code is committed next to the code that uses it.
+We commit each language's generated code next to the code that uses it.
 
 ## Run it
 
@@ -24,15 +24,15 @@ nix run
 Then open <http://127.0.0.1:8080>.
 The frontend starts once every backend answers its readiness probe.
 
-| Process        | Address               |
-| -------------- | --------------------- |
+| Process        | Address                 |
+| -------------- | ----------------------- |
 | `todos-go`     | <http://127.0.0.1:8081> |
 | `todos-python` | <http://127.0.0.1:8082> |
 | `todos-rust`   | <http://127.0.0.1:8083> |
 | `todos-web`    | <http://127.0.0.1:8080> |
 
 Each backend keeps its own list in memory, so switching backends in the page switches lists.
-To run one process on its own, use its name, e.g. `nix run .#todos-go`.
+To run one process on its own, use its name, for example `nix run .#todos-go`.
 
 ## Change the schema
 

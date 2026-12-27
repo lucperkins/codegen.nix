@@ -1,7 +1,7 @@
 # <img src="https://github.com/capnproto.png?size=64" width="32" height="32" alt="" align="center"> Cap'n Proto
 
 Part of [codegen.nix](../README.md).
-This flake is published as `https://flakehub.com/f/lucperkins/codegen-capnp/0.1`.
+You can find this flake on FlakeHub at `https://flakehub.com/f/lucperkins/codegen-capnp/0.1`.
 
 Cap'n Proto has no config file.
 Projects usually script `capnp compile` instead, with `-I` import paths, `--src-prefix`, and one `-o` per language, in a Makefile or `build.rs`, with each plugin installed by hand.
@@ -49,9 +49,9 @@ It also uses `eval` to turn a schema constant into a binary message.
 | `capnp compile` with no output          | `check module`                                         |
 | `capnp eval file.capnp name -o<format>` | `eval { module; file; name; format; }`                 |
 
-The standard import paths (`/usr/include`, `/usr/local/include`) are replaced by the module's `src`, its `deps`, and Cap'n Proto's own schemas, so `import "/capnp/c++.capnp"` and `import "/capnp/schema.capnp"` resolve without a dependency.
+The module's `src`, its `deps`, and Cap'n Proto's own schemas replace the standard import paths (`/usr/include`, `/usr/local/include`), so `import "/capnp/c++.capnp"` and `import "/capnp/schema.capnp"` resolve without a dependency.
 Every file in `src` can import the others with absolute paths such as `"/acme/todo.capnp"`.
-Only `src`'s files are generated, not those of its dependencies.
+codegen.nix generates code only for the files in `src`, not for those of its dependencies.
 
 `generate` compiles the module into a CodeGeneratorRequest once, then runs each plugin on it in its own derivation, in the plugin's `out` directory.
 This is what `capnp compile` does, so plugins behave as they do there.
@@ -81,8 +81,8 @@ The plugins have their own requirements:
 - capnp-es turns absolute imports into broken relative ones (`/common/x.capnp` becomes `.//common/x.js`), so use relative imports within one source tree for TypeScript.
   `js` and `dts` also typecheck their output, so they fail on imports they can't resolve.
 
-`capnpc-go` and `capnp-es` aren't in Nixpkgs, so codegen.nix builds them, and the presets use them automatically.
-They're also available as `pkgs.codegen.capnp.packages`.
+[capnpc-go](https://github.com/capnproto/go-capnp) and [capnp-es](https://github.com/unjs/capnp-es) aren't in Nixpkgs, so codegen.nix builds them, and the presets use them automatically.
+You can also use them directly from `pkgs.codegen.capnp.packages`.
 
 ## Development
 

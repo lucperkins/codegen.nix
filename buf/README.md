@@ -1,12 +1,12 @@
 # <img src="https://github.com/bufbuild.png?size=64" width="32" height="32" alt="" align="center"> Buf
 
 Part of [codegen.nix](../README.md).
-This flake is published as `https://flakehub.com/f/lucperkins/codegen-buf/0.1`.
+You can find this flake on FlakeHub at `https://flakehub.com/f/lucperkins/codegen-buf/0.1`.
 
 codegen.nix turns Nix values into Buf v2 configuration inside the Nix sandbox, enabling you to provide your Buf configuration in Nix.
 Buf builds, code generation, linting, breaking change detection, and format checks are all ordinary derivations.
 Dependencies come from flake inputs or from the [Buf Schema Registry](https://buf.build/docs/bsr/) (BSR), Buf's hosted registry of Protobuf modules.
-Either way, they're pinned in Nix instead of `buf.lock`.
+Either way, you pin them in Nix instead of `buf.lock`.
 
 ## Usage
 
@@ -76,27 +76,27 @@ It uses the presets for every language, including [buffa](https://github.com/ant
 | `buf format --diff --exit-code`        | `formatCheck module`                                                       |
 | `buf format --write`                   | `formatApp { paths; }`                                                     |
 
-Config attribute names use camelCase (`ignoreOnly`, `enumZeroValueSuffix`, `fileOption`, `includeImports`) and are converted to Buf's snake_case.
+Config attribute names use camelCase (`ignoreOnly`, `enumZeroValueSuffix`, `fileOption`, `includeImports`), and codegen.nix converts them to Buf's snake_case.
 Values such as rule IDs and option names stay as Buf spells them.
 Paths in `excludes`, `ignore`, and `ignoreOnly` are relative to the module's `src`.
 
-`syncApp` and `formatApp` write relative to the git root.
+`syncApp` and `formatApp` write relative to the Git root.
 If your flake lives in a subdirectory of its repo, pass `subdir = "path/to/flake";`.
 
 ### What `syncApp` deletes
 
 Give each plugin an `out` directory that holds only generated code.
 `syncApp` replaces the whole directory, so code for a schema you removed doesn't linger.
-Files in it that aren't part of the new output are handled like this:
+Here's what happens to files in it that aren't part of the new output:
 
-- Files that match your last commit are deleted, and their names are printed.
-  You can get them back from git.
-- Files that git ignores, such as build caches, are kept.
+- `syncApp` deletes files that match your last commit and prints their names.
+  You can get them back from Git.
+- `syncApp` keeps files that Git ignores, such as build caches.
 - If there are any others (untracked files, or files with uncommitted changes), `syncApp` lists them and stops before it changes anything.
   Commit or move them, or run `nix run .#generate -- --force` to delete them.
 
-Files that are part of the new output are always overwritten, even if you edited them.
-With `clean = false`, or `out = "."`, nothing is deleted.
+`syncApp` always overwrites files that are part of the new output, even if you edited them.
+With `clean = false`, or `out = "."`, it deletes nothing.
 `out` and `subdir` must be relative paths that stay inside the project: absolute paths and `..` are errors.
 
 ## buf.yaml coverage
@@ -125,7 +125,7 @@ Everything in a v2 `buf.gen.yaml` has a codegen.nix equivalent, except where not
 - `clean`: `syncApp` replaces each `out` directory unless you pass `clean = false`.
   See [What `syncApp` deletes](#what-syncapp-deletes).
 - `git_repo`, `tarball`, and `zip_archive` inputs: fetch the source with a Nix fetcher and wrap it in a `module`.
-  It gets pinned in `flake.lock` or by hash, and cached.
+  Nix pins it in `flake.lock` or by hash, and caches it.
 - Not supported: `remote` plugins.
   See [Limitations](#limitations).
 
@@ -133,14 +133,14 @@ Everything in a v2 `buf.gen.yaml` has a codegen.nix equivalent, except where not
 
 `plugins` has presets for common plugins.
 Each one fills in the plugin package and its usual options, and takes the same attributes as a raw plugin spec (`out`, `opt`, `includeImports`, `strategy`, and so on).
-`opt` is added to the preset's defaults.
+Your `opt` values add to the preset's defaults.
 
 | Language               | Preset                                           | Plugin                                                         |
 | ---------------------- | ------------------------------------------------ | -------------------------------------------------------------- |
 | Go                     | `go { paths ? "source_relative"; }`              | protoc-gen-go                                                  |
 | Go                     | `connectGo { paths ? "source_relative"; }`       | protoc-gen-connect-go                                          |
 | Go                     | `goGrpc { paths ? "source_relative"; }`          | protoc-gen-go-grpc                                             |
-| Python                 | `python`, `pyi`                                  | protoc's built-in generators (Google's protobuf runtime)       |
+| Python                 | `python`, `pyi`                                  | protoc's built-in generators (Google's Protobuf runtime)       |
 | Python                 | `protobufPy`                                     | protoc-gen-py (protobuf-py runtime)                            |
 | Python                 | `connectPython`                                  | protoc-gen-connectrpc (connect-python)                         |
 | Rust                   | `buffa { packaging ? true; }`                    | protoc-gen-buffa, plus protoc-gen-buffa-packaging for `mod.rs` |
@@ -148,12 +148,12 @@ Each one fills in the plugin package and its usual options, and takes the same a
 | JavaScript, TypeScript | `es { target ? "ts"; }`                          | protoc-gen-es (protobuf-es and connect-es)                     |
 
 Each plugin runs in its own derivation, so changing one plugin or its options reruns only that plugin.
-The per-plugin results are available as `generated.plugins`, and `generate` fails if two plugins write the same file.
+You can get the per-plugin results from `generated.plugins`, and `generate` fails if two plugins write the same file.
 
-Plugins that Nixpkgs doesn't have are built by codegen.nix, and the presets use them automatically.
-They're also available as `pkgs.codegen.buf.packages` (for example `pkgs.codegen.buf.packages.protoc-gen-buffa`).
+codegen.nix builds the plugins that Nixpkgs doesn't have, and the presets use them automatically.
+You can also use them directly from `pkgs.codegen.buf.packages` (for example `pkgs.codegen.buf.packages.protoc-gen-buffa`).
 Any other plugin works as a raw spec: `{ package = pkgs.protoc-gen-foo; out = "gen/foo"; }`, or `{ protocBuiltin = "cpp"; out = "gen/cpp"; }` for one built into protoc.
-Presets and raw specs can be mixed in one list.
+You can mix presets and raw specs in one list.
 
 ## Dependencies from the Buf Schema Registry
 
@@ -171,7 +171,7 @@ api = n.module { name = "acme"; src = ./proto; deps = [ protovalidate ]; };
 ```
 
 To add or update a dependency, set `hash = pkgs.lib.fakeHash;`, build, and copy the hash from the error.
-A BSR module's own dependencies aren't fetched for you: fetch each one and pass it as that module's `deps`.
+`fetchBsr` doesn't fetch a module's own dependencies: fetch each one and pass it as that module's `deps`.
 Only public modules work, because the build has no `BUF_TOKEN`.
 
 ## Breaking changes against main
@@ -193,7 +193,7 @@ Anything that depends on a remote service when it runs, on state that changes, o
 - **Remote check plugins and remote policies** in `buf.yaml`.
   Buf downloads them while it runs, so a lint or breaking check would depend on something that's neither declared nor pinned.
   Package the plugin with Nix and pass it as `{ package; }` or `{ bin; }`, and write the policy in Nix.
-- **Private BSR modules.** Fetching one needs a `BUF_TOKEN`, and a secret given to a derivation is copied into the Nix store, where every user on the machine can read it.
+- **Private BSR modules.** Fetching one needs a `BUF_TOKEN`, and Nix copies any secret you give a derivation into the Nix store, where every user on the machine can read it.
   `fetchBsr` only works with public modules.
   For a private module, pull its source in with a flake input that your own Git credentials can fetch, and wrap it in `module`.
 - **Labels and `buf dep update`.** A label such as `main` points to different commits over time, so its hash stops matching as soon as it moves.

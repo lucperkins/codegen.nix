@@ -1,11 +1,11 @@
 # <img src="https://github.com/flatbuffers.png?size=64" width="32" height="32" alt="" align="center"> FlatBuffers
 
 Part of [codegen.nix](../README.md).
-This flake is published as `https://flakehub.com/f/lucperkins/codegen-flatbuffers/0.1`.
+You can find this flake on FlakeHub at `https://flakehub.com/f/lucperkins/codegen-flatbuffers/0.1`.
 
-FlatBuffers has no config file either.
+Like Cap'n Proto, FlatBuffers has no config file.
 Projects usually script `flatc` instead, with `-I` include paths, one flag per language, and `-o`, in a Makefile, CMake, or `build.rs`.
-codegen.nix replaces that script with Nix values, the same way it does for [Cap'n Proto](../capnp/README.md).
+codegen.nix replaces that script with Nix values, as it does for [Cap'n Proto](../capnp/README.md).
 
 ## Usage
 
@@ -51,7 +51,7 @@ It also uses `toBinary` and `toJson` to convert a JSON fixture and the programs'
 | `flatc -t --strict-json schema.fbs -- data.bin` | `toJson { module; file; binary; rootType; defaults; }` |
 | `--require-explicit-ids`                        | `module { requireExplicitIds = true; }`                |
 
-Only `src`'s files are generated, not those of its dependencies.
+codegen.nix generates code only for the files in `src`, not for those of its dependencies.
 The exception is `ts`, which passes `--gen-all`: flatc's TypeScript entry points re-export the dependencies' files, which would otherwise be missing.
 
 `syncApp` and `checkGenerated` work as they do for [Buf](../buf/README.md).

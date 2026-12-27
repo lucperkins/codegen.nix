@@ -10,8 +10,8 @@ One GraphQL schema, a TypeScript server, and clients in Go, Python, and Rust, wi
 - [`clients/python`](./clients/python) runs them with ariadne-codegen.
 - [`clients/rust`](./clients/rust) runs them with graphql-client.
 
-All of the code generation is configured in [`flake.nix`](./flake.nix), using the graphql presets (`pkgs.codegen.graphql.plugins`).
-Each language's generated code is committed next to the code that uses it.
+[`flake.nix`](./flake.nix) configures all of the code generation, using the GraphQL presets (`pkgs.codegen.graphql.plugins`).
+We commit each language's generated code next to the code that uses it.
 
 ## Run it
 

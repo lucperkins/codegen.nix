@@ -132,7 +132,7 @@ let
 
   # Compile a module into a CodeGeneratorRequest, the binary message (defined
   # in /capnp/schema.capnp) that `capnp compile -o-` writes and every plugin
-  # reads on stdin. It's Cap'n Proto's equivalent of a buf image. The output
+  # reads on stdin. It's Cap'n Proto's equivalent of a Buf image. The output
   # is a single file.
   #
   #   importPaths  Extra import paths, e.g. a plugin's annotation schemas.

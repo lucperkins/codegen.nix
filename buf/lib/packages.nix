@@ -53,7 +53,7 @@ in
       "--package"
       "protoc-gen-buffa-packaging"
     ];
-    # The workspace test suite needs protoc, buf, and network-free fixtures that
+    # The workspace test suite needs protoc, Buf, and network-free fixtures that
     # aren't worth wiring up here; codegen.nix's checks exercise the plugins
     # instead.
     doCheck = false;

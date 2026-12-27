@@ -1,4 +1,4 @@
-# codegen.nix buf example: todos
+# <img src="https://github.com/bufbuild.png?size=64" width="32" height="32" alt="" align="center"> codegen.nix Buf example: todos
 
 One Protobuf schema, three interchangeable backends, and a web frontend, with no `buf.yaml`, `buf.gen.yaml`, or `buf.lock`.
 
@@ -10,7 +10,7 @@ One Protobuf schema, three interchangeable backends, and a web frontend, with no
 - [`web`](./web) is a TypeScript frontend built on connect-es that can talk to any of the three.
 
 All of the code generation is configured in [`flake.nix`](./flake.nix).
-Plugins come from the buf presets (`pkgs.codegen.buf.plugins`), which use Nixpkgs where it has a plugin and codegen.nix's own pinned builds where it doesn't.
+Plugins come from the Buf presets (`pkgs.codegen.buf.plugins`), which use Nixpkgs where it has a plugin and codegen.nix's own pinned builds where it doesn't.
 Each language's generated code is committed next to the code that uses it.
 
 ## Run it

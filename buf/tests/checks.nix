@@ -1,4 +1,4 @@
-# Checks for codegen.buf, the buf flake's `checks`.
+# Checks for codegen.buf, the Buf flake's `checks`.
 { pkgs }:
 
 let
@@ -143,7 +143,7 @@ in
         lint.use = [ "STANDARD" ];
       }
     );
-    expectedBuilderExitCode = 100; # buf found violations
+    expectedBuilderExitCode = 100; # Buf found violations
     expectedBuilderLogEntries = [ "should be PascalCase" ];
   };
 
@@ -218,7 +218,7 @@ in
       lint.use = [ "TIMESTAMP_SUFFIX" ];
       plugins = [ { package = timestampPlugin; } ];
     });
-    expectedBuilderExitCode = 100; # buf found violations
+    expectedBuilderExitCode = 100; # Buf found violations
     expectedBuilderLogEntries = [ ''must end in "_time"'' ];
   };
   check-plugin-options = buf.lint (timestampModule {
@@ -241,7 +241,7 @@ in
         }
       ];
     });
-    expectedBuilderExitCode = 100; # buf found violations
+    expectedBuilderExitCode = 100; # Buf found violations
     expectedBuilderLogEntries = [ ''must end in "_time"'' ];
   };
   policy-ignore = buf.lint (timestampModule {
@@ -381,7 +381,7 @@ in
       };
       against = breakingBefore;
     };
-    expectedBuilderExitCode = 100; # buf found violations
+    expectedBuilderExitCode = 100; # Buf found violations
     expectedBuilderLogEntries = [ "changed type" ];
   };
 

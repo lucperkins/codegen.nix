@@ -1,4 +1,4 @@
-# FlatBuffers
+# <img src="https://github.com/flatbuffers.png?size=64" width="32" height="32" alt="" align="center"> FlatBuffers
 
 Part of [codegen.nix](../README.md).
 This flake is published as `https://flakehub.com/f/lucperkins/codegen-flatbuffers/0.1`.
@@ -54,7 +54,7 @@ It also uses `toBinary` and `toJson` to convert a JSON fixture and the programs'
 Only `src`'s files are generated, not those of its dependencies.
 The exception is `ts`, which passes `--gen-all`: flatc's TypeScript entry points re-export the dependencies' files, which would otherwise be missing.
 
-`syncApp` and `checkGenerated` work as they do for [buf](../buf/README.md).
+`syncApp` and `checkGenerated` work as they do for [Buf](../buf/README.md).
 Give each `out` a directory that holds only generated code, because [`syncApp` replaces it](../buf/README.md#what-syncapp-deletes).
 
 `breaking` runs `flatc --conform` on each schema file that exists in both versions, paired by path.

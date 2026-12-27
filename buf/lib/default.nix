@@ -1,6 +1,6 @@
-# codegen.nix for buf: Protobuf code generation, configured with Nix.
+# codegen.nix for Buf: Protobuf code generation, configured with Nix.
 #
-# Every function here turns Nix values into the equivalent buf v2 configuration
+# Every function here turns Nix values into the equivalent Buf v2 configuration
 # *inside the build sandbox*, so no buf.yaml, buf.gen.yaml, or buf.lock ever
 # lives in your repository. Dependencies are other modules (or plain source
 # trees), pinned by your flake inputs or by `fetchBsr` instead of buf.lock.
@@ -26,7 +26,7 @@ let
       lib.stringToCharacters s
     );
 
-  # Rename the attribute names of a set from camelCase to buf's snake_case,
+  # Rename the attribute names of a set from camelCase to Buf's snake_case,
   # recursing into nested sets and lists. Values (rule IDs, paths, options) are
   # never touched.
   snakeKeys =
@@ -96,13 +96,13 @@ let
     }
     // lib.optionalAttrs (p.options or { } != { }) { inherit (p) options; };
 
-  # Lay out a module and its dependency closure as a buf v2 workspace, with a
+  # Lay out a module and its dependency closure as a Buf v2 workspace, with a
   # buf.yaml generated from Nix. JSON is valid YAML, so we write JSON.
   workspace =
     m:
     let
       deps = depClosure m;
-      # buf v2 resolves `excludes` and lint/breaking `ignore` paths against
+      # Buf v2 resolves `excludes` and lint/breaking `ignore` paths against
       # the workspace root, but users write them relative to the module's
       # `src`, so prefix them with the module's directory in the workspace.
       under = path: p: if p == "." || p == "" then path else "${path}/${lib.removePrefix "./" p}";
@@ -136,7 +136,7 @@ let
         // lib.optionalAttrs (p.lint or { } != { }) { lint = snakeTopKeys p.lint; }
         // lib.optionalAttrs (p.breaking or { } != { }) { breaking = snakeTopKeys p.breaking; }
         // lib.optionalAttrs (p.plugins or [ ] != [ ]) { plugins = map checkPluginEntry p.plugins; };
-      # Unlike module-level `ignore` paths, buf (as of 1.75) resolves policy
+      # Unlike module-level `ignore` paths, Buf (as of 1.75) resolves policy
       # `ignore` and `ignore_only` paths against the module, despite its docs
       # saying the workspace root, so they're passed through unchanged.
       policyEntry =
@@ -187,7 +187,7 @@ let
         cp "$configPath" "$out/buf.yaml"
       '';
 
-  # Run a buf command against a module's workspace as a check derivation.
+  # Run a Buf command against a module's workspace as a check derivation.
   bufCheck =
     name: m: command:
     pkgs.runCommand name { nativeBuildInputs = [ buf ]; } ''
@@ -209,10 +209,10 @@ let
   #             module `name`). Managed mode's `module` rules match on it.
   #   includes  Directories under `src` to limit the module to, relative to `src`.
   #   excludes  Directories under `src` to leave out, relative to `src`.
-  #   lint      buf lint config in camelCase: { use, except, ignore, ignoreOnly,
+  #   lint      Buf lint config in camelCase: { use, except, ignore, ignoreOnly,
   #             enumZeroValueSuffix, serviceSuffix, ... }. Paths in `ignore`
   #             and `ignoreOnly` are relative to `src`.
-  #   breaking  buf breaking config in camelCase: { use, except, ignore, ... }
+  #   breaking  Buf breaking config in camelCase: { use, except, ignore, ... }
   #   plugins   Buf check plugins providing custom lint and breaking rules:
   #               [ { package = pkgs.buf-plugin-foo;   # or `bin`, e.g. a .wasm
   #                   args = [ ];                       # optional
@@ -228,7 +228,7 @@ let
   # buf.yaml's top-level `lint` and `breaking` are covered by each module's own
   # settings, since each module is its own workspace, and top-level `deps` by
   # `deps`. Remote BSR check plugins and policies aren't supported: they're
-  # fetched when buf runs, so they can't be pinned.
+  # fetched when Buf runs, so they can't be pinned.
   module =
     {
       name,
@@ -309,7 +309,7 @@ let
       bsr = { inherit ref commit; };
     };
 
-  # Compile a module into a buf image (a superset of a FileDescriptorSet), like
+  # Compile a module into a Buf image (a superset of a FileDescriptorSet), like
   # `buf build`. The output is a single file.
   image =
     {
@@ -342,9 +342,9 @@ let
   #               { module; protoFile; includePackageFiles; }
   #                   one file of a module, relative to its `src`
   #               { image; format ? "binpb"; compression; types; paths; ... }
-  #                   a buf image, e.g. from `image`; format is binpb, json,
+  #                   a Buf image, e.g. from `image`; format is binpb, json,
   #                   txtpb, or yaml
-  #             All filters are optional. buf's git_repo, tarball, and
+  #             All filters are optional. Buf's git_repo, tarball, and
   #             zip_archive inputs are sources, so use a Nix fetcher and a
   #             module instead, e.g.
   #               module { name = "x"; src = "${fetchFromGitHub { ... }}/proto"; }
@@ -358,12 +358,12 @@ let
   #             (string or list), strategy, includeImports, includeWkt, types,
   #             excludeTypes. Remote BSR plugins aren't supported: they run
   #             on the BSR, so their output can't be pinned or reproduced.
-  #   managed   buf managed mode in camelCase: { enabled; disable; override; }, e.g.
+  #   managed   Buf managed mode in camelCase: { enabled; disable; override; }, e.g.
   #               { enabled = true;
   #                 override = [ { fileOption = "go_package_prefix";
   #                                value = "example.com/gen/go"; } ]; }
   #             Only attribute names are converted to snake_case; values such
-  #             as "go_package_prefix" stay exactly as buf spells them. `path`
+  #             as "go_package_prefix" stay exactly as Buf spells them. `path`
   #             values are relative to the module's `src`, and `module` values
   #             match a module's `bsrName`.
   #
@@ -400,7 +400,7 @@ let
           "codegen-buf-generated";
 
       # Inputs as buf.gen.yaml entries, with absolute paths into each module's
-      # workspace (buf finds the workspace's buf.yaml from the directory).
+      # workspace (Buf finds the workspace's buf.yaml from the directory).
       inputEntry =
         x:
         let
@@ -515,7 +515,7 @@ let
           }
           ''
             ${bufEnv}
-            # buf only reads --template as a file when it has a known extension.
+            # Buf only reads --template as a file when it has a known extension.
             cp "$templatePath" "$TMPDIR/buf.gen.json"
             buf generate --template "$TMPDIR/buf.gen.json" -o "$out"
             mkdir -p "$out"

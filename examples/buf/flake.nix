@@ -1,5 +1,5 @@
 {
-  description = "A codegen.nix buf example: a TODO service in Go, Python, and Rust, plus a TypeScript web frontend, all from one Protobuf schema";
+  description = "A codegen.nix Buf example: a TODO service in Go, Python, and Rust, plus a TypeScript web frontend, all from one Protobuf schema";
 
   inputs = {
     nixpkgs.url = "https://flakehub.com/f/NixOS/nixpkgs/0.1";

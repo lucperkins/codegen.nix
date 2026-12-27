@@ -1,10 +1,10 @@
-# buf
+# <img src="https://github.com/bufbuild.png?size=64" width="32" height="32" alt="" align="center"> Buf
 
 Part of [codegen.nix](../README.md).
 This flake is published as `https://flakehub.com/f/lucperkins/codegen-buf/0.1`.
 
-codegen.nix turns plain Nix values into buf v2 configuration inside the build sandbox, so no buf config files live in your repo.
-Builds, code generation, linting, breaking-change detection, and format checks are all ordinary derivations.
+codegen.nix turns Nix values into Buf v2 configuration inside the Nix sandbox, enabling you to provide your Buf configuration in Nix.
+Buf builds, code generation, linting, breaking change detection, and format checks are all ordinary derivations.
 Dependencies come from flake inputs or from the [Buf Schema Registry](https://buf.build/docs/bsr/) (BSR), Buf's hosted registry of Protobuf modules.
 Either way, they're pinned in Nix instead of `buf.lock`.
 
@@ -60,9 +60,9 @@ You can also apply `inputs.codegen.overlays.default` to Nixpkgs and use `pkgs.co
 [`examples/buf`](../examples/buf) is a complete, standalone example flake: a TODO service implemented in Go, Python, and Rust, plus a TypeScript frontend, all generated from one schema.
 It uses the presets for every language, including [buffa](https://github.com/anthropics/buffa) for Rust.
 
-## From buf to codegen.nix
+## From Buf to codegen.nix
 
-| buf                                    | codegen.nix                                                                |
+| Buf                                    | codegen.nix                                                                |
 | -------------------------------------- | -------------------------------------------------------------------------- |
 | `buf.yaml` module entry                | `module { name; src; deps; bsrName; includes; excludes; lint; breaking; }` |
 | `buf.yaml` `plugins`, `policies`       | `module { plugins; policies; }`, with policies written as Nix              |
@@ -76,8 +76,8 @@ It uses the presets for every language, including [buffa](https://github.com/ant
 | `buf format --diff --exit-code`        | `formatCheck module`                                                       |
 | `buf format --write`                   | `formatApp { paths; }`                                                     |
 
-Config attribute names use camelCase (`ignoreOnly`, `enumZeroValueSuffix`, `fileOption`, `includeImports`) and are converted to buf's snake_case.
-Values such as rule IDs and option names stay as buf spells them.
+Config attribute names use camelCase (`ignoreOnly`, `enumZeroValueSuffix`, `fileOption`, `includeImports`) and are converted to Buf's snake_case.
+Values such as rule IDs and option names stay as Buf spells them.
 Paths in `excludes`, `ignore`, and `ignoreOnly` are relative to the module's `src`.
 
 `syncApp` and `formatApp` write relative to the git root.
@@ -120,7 +120,7 @@ Everything in a v2 `buf.gen.yaml` has a codegen.nix equivalent, except where not
 - `managed`: `enabled`, `disable`, and `override`, with every rule key.
   `path` values are relative to the module's `src`, and `module` values match a module's `bsrName`.
   `fetchBsr` sets that name for you.
-- `inputs`: modules (`{ module; paths; excludePaths; types; excludeTypes; }`), single files (`{ module; protoFile; includePackageFiles; }`), and buf images (`{ image; format; compression; ... }`).
+- `inputs`: modules (`{ module; paths; excludePaths; types; excludeTypes; }`), single files (`{ module; protoFile; includePackageFiles; }`), and Buf images (`{ image; format; compression; ... }`).
   `module = m;` is shorthand for one module input.
 - `clean`: `syncApp` replaces each `out` directory unless you pass `clean = false`.
   See [What `syncApp` deletes](#what-syncapp-deletes).
@@ -180,7 +180,7 @@ To check for breaking changes against your main branch, add the branch as a flak
 
 ## Limitations
 
-A few buf features don't fit into codegen.nix, and they won't in the future either: each one conflicts with how Nix builds things.
+A few Buf features don't fit into codegen.nix, and they're unlikely to in the future either, as they conflict with how Nix builds things.
 A Nix build runs in a sandbox with no network access, and it sees only the inputs it declares, each pinned by hash.
 The same inputs always give the same output, which is what lets Nix cache builds and reproduce them anywhere.
 Downloads are the one exception, through fixed-output derivations such as `fetchBsr`, and only because their hash is known in advance.
@@ -191,7 +191,7 @@ Anything that depends on a remote service when it runs, on state that changes, o
   Use a local plugin `package` instead.
   `generate` rejects remote plugins with an error.
 - **Remote check plugins and remote policies** in `buf.yaml`.
-  buf downloads them while it runs, so a lint or breaking check would depend on something that's neither declared nor pinned.
+  Buf downloads them while it runs, so a lint or breaking check would depend on something that's neither declared nor pinned.
   Package the plugin with Nix and pass it as `{ package; }` or `{ bin; }`, and write the policy in Nix.
 - **Private BSR modules.** Fetching one needs a `BUF_TOKEN`, and a secret given to a derivation is copied into the Nix store, where every user on the machine can read it.
   `fetchBsr` only works with public modules.

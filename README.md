@@ -19,7 +19,7 @@ Each tool's overlay keeps what other tools' overlays added, so you can apply sev
 
 ## Examples
 
-Each tool has a complete, standalone example flake, built around the same TODO domain:
+Each tool has its own example flake, each of which builds a TODO-style project:
 
 - [`examples/buf`](./examples/buf): a TODO service in Go, Python, and Rust, plus a TypeScript frontend, all from one Protobuf schema.
 - [`examples/capnp`](./examples/capnp): Go and Rust programs that pass a TODO list between them in Cap'n Proto.

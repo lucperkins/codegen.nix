@@ -1,5 +1,5 @@
 {
-  description = "codegen.nix for buf: Protobuf code generation, configured with Nix";
+  description = "codegen.nix for Buf: Protobuf code generation, configured with Nix";
 
   inputs = {
     nixpkgs.url = "https://flakehub.com/f/NixOS/nixpkgs/0.1";

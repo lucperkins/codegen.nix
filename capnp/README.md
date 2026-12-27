@@ -1,4 +1,4 @@
-# Cap'n Proto
+# <img src="https://github.com/capnproto.png?size=64" width="32" height="32" alt="" align="center"> Cap'n Proto
 
 Part of [codegen.nix](../README.md).
 This flake is published as `https://flakehub.com/f/lucperkins/codegen-capnp/0.1`.
@@ -56,7 +56,7 @@ Only `src`'s files are generated, not those of its dependencies.
 `generate` compiles the module into a CodeGeneratorRequest once, then runs each plugin on it in its own derivation, in the plugin's `out` directory.
 This is what `capnp compile` does, so plugins behave as they do there.
 Because codegen.nix runs the plugins itself, it can also pass them `args`, which `capnp compile` can't.
-`syncApp` and `checkGenerated` work as they do for [buf](../buf/README.md).
+`syncApp` and `checkGenerated` work as they do for [Buf](../buf/README.md).
 Give each `out` a directory that holds only generated code, because [`syncApp` replaces it](../buf/README.md#what-syncapp-deletes).
 
 ## Plugins

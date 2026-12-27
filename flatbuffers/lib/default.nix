@@ -96,7 +96,7 @@ let
 
   # Compile a module into binary schemas (.bfbs, FlatBuffers' reflection
   # format), one per schema file, like `flatc -b --schema`. They're
-  # FlatBuffers' equivalent of a buf image, and `breaking` accepts them.
+  # FlatBuffers' equivalent of a Buf image, and `breaking` accepts them.
   schema =
     module:
     let

@@ -1,4 +1,4 @@
-# OpenAPI
+# <img src="https://github.com/OAI.png?size=64" width="32" height="32" alt="" align="center"> OpenAPI
 
 Part of [codegen.nix](../README.md).
 This flake is published as `https://flakehub.com/f/lucperkins/codegen-openapi/0.1`.
@@ -50,7 +50,7 @@ in {
 `generate` bundles the spec first, so every generator gets the same single document.
 Composed mode turns each referenced file into a named component (`schemas/todo.yaml` becomes `#/components/schemas/todo`), so generated types get proper names.
 Each generator runs in its own derivation.
-`syncApp` and `checkGenerated` work as they do for [buf](../buf/README.md).
+`syncApp` and `checkGenerated` work as they do for [Buf](../buf/README.md).
 Give each `out` a directory that holds only generated code, because [`syncApp` replaces it](../buf/README.md#what-syncapp-deletes).
 
 `lint` defaults to vacuum's recommended rules.

@@ -1,4 +1,4 @@
-# GraphQL
+# <img src="https://github.com/graphql.png?size=64" width="32" height="32" alt="" align="center"> GraphQL
 
 Part of [codegen.nix](../README.md).
 This flake is published as `https://flakehub.com/f/lucperkins/codegen-graphql/0.1`.
@@ -56,7 +56,7 @@ in {
 
 `breaking` and `diff` take GraphQL Inspector's diff rules by name, such as `suppressRemovalOfDeprecatedField`, `ignoreDescriptionChanges`, and `safeUnreachable`.
 `failOnDangerous` also fails on dangerous changes, like adding an enum value.
-`syncApp` and `checkGenerated` work as they do for [buf](../buf/README.md).
+`syncApp` and `checkGenerated` work as they do for [Buf](../buf/README.md).
 Give each `out` a directory that holds only generated code, because [`syncApp` replaces it](../buf/README.md#what-syncapp-deletes).
 
 ## Generators

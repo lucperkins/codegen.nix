@@ -29,7 +29,10 @@
         let
           src = lib.fileset.toSource {
             root = ./.;
-            fileset = lib.fileset.fileFilter (f: f.hasExt "nix") ./.;
+            fileset = lib.fileset.unions [
+              (lib.fileset.fileFilter (f: f.hasExt "nix") ./.)
+              ./.github
+            ];
           };
           check =
             name: tool: command:
@@ -43,6 +46,7 @@
           nix-format = pkgs.nixfmt-tree.check ./.;
           deadnix = check "deadnix" pkgs.deadnix "deadnix --fail .";
           statix = check "statix" pkgs.statix "statix check .";
+          zizmor = check "zizmor" pkgs.zizmor "zizmor --offline --no-progress .";
         }
       );
 

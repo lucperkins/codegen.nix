@@ -88,9 +88,9 @@
             # need in order to compile (the `ts` preset always passes it).
             generated = fb.generate {
               module = todo;
-              plugins = with fb.plugins; [
+              plugins = [
                 # A mod.rs tree, one module per namespace.
-                (rust {
+                (fb.plugins.rust {
                   out = "programs/rust/src/gen";
                   args = [
                     "--gen-all"
@@ -99,7 +99,7 @@
                 })
                 # Packages per namespace, importing each other under the Go
                 # module's path.
-                (go {
+                (fb.plugins.go {
                   out = "programs/go/gen";
                   args = [
                     "--gen-all"
@@ -107,7 +107,7 @@
                     "example.com/todos/gen"
                   ];
                 })
-                (ts { out = "programs/ts/src/gen"; })
+                (fb.plugins.ts { out = "programs/ts/src/gen"; })
               ];
             };
 

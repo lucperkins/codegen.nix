@@ -37,10 +37,10 @@ let
 
   generated = s.generate {
     model = api;
-    plugins = with s.plugins; [
-      (rustServer { inherit service; out = "server/sdk"; module = "todo-server-sdk"; })
-      (typescriptClient { inherit service; out = "web/todo-client"; package = "@acme/todos"; })
-      (openapi { inherit service; out = "openapi"; })
+    plugins = [
+      (s.plugins.rustServer { inherit service; out = "server/sdk"; module = "todo-server-sdk"; })
+      (s.plugins.typescriptClient { inherit service; out = "web/todo-client"; package = "@acme/todos"; })
+      (s.plugins.openapi { inherit service; out = "openapi"; })
     ];
   };
 in {

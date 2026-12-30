@@ -89,10 +89,10 @@
             generated = graphql.generate {
               inherit schema;
               documents = operations;
-              generators = with graphql.plugins; [
+              generators = [
                 # TypeScript (codegen.ts): resolver types for the server, plus
                 # the schema as one file, which the server serves.
-                (graphqlCodegen {
+                (graphql.plugins.graphqlCodegen {
                   out = "server/src/gen";
                   generates = {
                     "resolvers.ts".plugins = [
@@ -112,7 +112,7 @@
                 })
 
                 # Go (genqlient.yaml): a function per operation.
-                (genqlient {
+                (graphql.plugins.genqlient {
                   out = "clients/go/api";
                   package = "api";
                   bindings.Date.type = "string";
@@ -121,7 +121,7 @@
 
                 # Python (pyproject.toml): pydantic models and a client class
                 # with a method per operation.
-                (ariadneCodegen {
+                (graphql.plugins.ariadneCodegen {
                   out = "clients/python/gen";
                   package = "todo_client";
                   config = {
@@ -135,7 +135,7 @@
                 # file per operations file. graphql-client only sees one file at
                 # a time, so the operations and the fragment they use share
                 # ./operations/todos.graphql.
-                (rustGraphqlClient {
+                (graphql.plugins.rustGraphqlClient {
                   out = "clients/rust/src/gen";
                   responseDerives = [ "Debug" ];
                   # Where the Rust types for custom scalars (Date) are.

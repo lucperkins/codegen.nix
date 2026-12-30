@@ -23,18 +23,18 @@ let
     };
   presets = flatbuffers.generate {
     module = main;
-    plugins = with flatbuffers.plugins; [
-      (cpp {
+    plugins = [
+      (flatbuffers.plugins.cpp {
         out = "cpp";
         args = [ "--gen-object-api" ];
       })
-      (go { out = "go"; })
-      (java { out = "java"; })
-      (kotlin { out = "kotlin"; })
-      (python { out = "python"; })
-      (rust { out = "rust"; })
-      (swift { out = "swift"; })
-      (ts { out = "ts"; })
+      (flatbuffers.plugins.go { out = "go"; })
+      (flatbuffers.plugins.java { out = "java"; })
+      (flatbuffers.plugins.kotlin { out = "kotlin"; })
+      (flatbuffers.plugins.python { out = "python"; })
+      (flatbuffers.plugins.rust { out = "rust"; })
+      (flatbuffers.plugins.swift { out = "swift"; })
+      (flatbuffers.plugins.ts { out = "ts"; })
     ];
   };
 in
@@ -149,9 +149,9 @@ in
   generate-rejects-overlapping-plugins = testBuildFailure' {
     drv = flatbuffers.generate {
       module = main;
-      plugins = with flatbuffers.plugins; [
-        (go { out = "gen"; })
-        (go {
+      plugins = [
+        (flatbuffers.plugins.go { out = "gen"; })
+        (flatbuffers.plugins.go {
           out = "gen";
           args = [ "--gen-object-api" ];
         })

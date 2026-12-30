@@ -34,14 +34,14 @@ let
   generated = g.generate {
     inherit schema;
     documents = operations;
-    generators = with g.plugins; [
-      (graphqlCodegen {
+    generators = [
+      (g.plugins.graphqlCodegen {
         out = "web/src/gql";
         generates."client/".preset = "client";
         config.enumsAsTypes = true;
       })
-      (genqlient { out = "cli/api"; package = "api"; config.optional = "pointer"; })
-      (ariadneCodegen { out = "scripts"; package = "todo_client"; })
+      (g.plugins.genqlient { out = "cli/api"; package = "api"; config.optional = "pointer"; })
+      (g.plugins.ariadneCodegen { out = "scripts"; package = "todo_client"; })
     ];
   };
 in {

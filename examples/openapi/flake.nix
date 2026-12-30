@@ -81,10 +81,10 @@
             # committed next to the code that uses it.
             generated = openapi.generate {
               spec = api;
-              generators = with openapi.plugins; [
+              generators = [
                 # Go: models, a net/http server interface, and the strict
                 # wrapper that turns it into typed request and response objects.
-                (oapiCodegen {
+                (openapi.plugins.oapiCodegen {
                   package = "api";
                   out = "server/api";
                   generate = {
@@ -95,11 +95,11 @@
                 })
 
                 # TypeScript: path and schema types for openapi-fetch.
-                (openapiTypescript { out = "clients/typescript/src/api"; })
+                (openapi.plugins.openapiTypescript { out = "clients/typescript/src/api"; })
 
                 # Python: an httpx-based client package, without packaging
                 # metadata, since clients/python is the project.
-                (pythonClient {
+                (openapi.plugins.pythonClient {
                   out = "clients/python/todo_client";
                   meta = "none";
                   config.projectNameOverride = "todo-client";
@@ -108,7 +108,7 @@
                 # Rust: a blocking reqwest client crate, over plain HTTP. `ignore`
                 # replaces .openapi-generator-ignore and leaves out the
                 # boilerplate that a crate inside this repo doesn't need.
-                (openapiGenerator {
+                (openapi.plugins.openapiGenerator {
                   generator = "rust";
                   out = "clients/rust/todo-client";
                   additionalProperties = {

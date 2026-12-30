@@ -33,10 +33,10 @@ let
 
   generated = c.generate {
     module = schema;
-    plugins = with c.plugins; [
-      (go { out = "gen/go"; })
-      (rust { out = "src/gen"; })
-      (ts { out = "web/src/gen"; })
+    plugins = [
+      (c.plugins.go { out = "gen/go"; })
+      (c.plugins.rust { out = "src/gen"; })
+      (c.plugins.ts { out = "web/src/gen"; })
     ];
   };
 in {

@@ -70,23 +70,23 @@ let
         }
       ];
     };
-    plugins = with buf.plugins; [
-      (go { out = "go"; })
-      (connectGo { out = "go"; })
-      (goGrpc { out = "go"; })
-      (python { out = "python"; })
-      (pyi { out = "python"; })
-      (protobufPy { out = "protobuf-py"; })
-      (connectPython { out = "protobuf-py"; })
-      (buffa {
+    plugins = [
+      (buf.plugins.go { out = "go"; })
+      (buf.plugins.connectGo { out = "go"; })
+      (buf.plugins.goGrpc { out = "go"; })
+      (buf.plugins.python { out = "python"; })
+      (buf.plugins.pyi { out = "python"; })
+      (buf.plugins.protobufPy { out = "protobuf-py"; })
+      (buf.plugins.connectPython { out = "protobuf-py"; })
+      (buf.plugins.buffa {
         out = "rust/buffa";
         opt = [ "views=true" ];
       })
-      (connectRust {
+      (buf.plugins.connectRust {
         out = "rust/connect";
         buffaModule = "crate::proto";
       })
-      (es { out = "es"; })
+      (buf.plugins.es { out = "es"; })
     ];
   };
 in

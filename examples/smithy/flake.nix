@@ -90,10 +90,10 @@
             # next to the code that uses it.
             generated = smithy.generate {
               model = api;
-              plugins = with smithy.plugins; [
+              plugins = [
                 # Rust: a server crate that routes requests to typed handlers,
                 # on hyper 1.
-                (rustServer {
+                (smithy.plugins.rustServer {
                   inherit service;
                   out = "server/todo-server-sdk";
                   module = "todo-server-sdk";
@@ -101,21 +101,21 @@
                 })
 
                 # Rust: a client crate.
-                (rustClient {
+                (smithy.plugins.rustClient {
                   inherit service;
                   out = "clients/rust/todo-client";
                   module = "todo-client";
                 })
 
                 # TypeScript: a client package.
-                (typescriptClient {
+                (smithy.plugins.typescriptClient {
                   inherit service;
                   out = "clients/typescript/todo-client";
                   package = "@acme/todos";
                 })
 
                 # The same API as an OpenAPI spec.
-                (openapi {
+                (smithy.plugins.openapi {
                   inherit service;
                   out = "openapi";
                 })

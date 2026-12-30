@@ -22,8 +22,8 @@ let
   generated = graphql.generate {
     inherit schema;
     documents = operations;
-    generators = with graphql.plugins; [
-      (graphqlCodegen {
+    generators = [
+      (graphql.plugins.graphqlCodegen {
         out = "ts";
         generates = {
           "client/" = {
@@ -40,15 +40,15 @@ let
         };
         config.enumsAsTypes = true;
       })
-      (genqlient {
+      (graphql.plugins.genqlient {
         out = "go";
         package = "todo";
       })
-      (ariadneCodegen {
+      (graphql.plugins.ariadneCodegen {
         out = "python";
         package = "todo_client";
       })
-      (rustGraphqlClient {
+      (graphql.plugins.rustGraphqlClient {
         out = "rust";
         responseDerives = [ "Debug" ];
       })
@@ -109,12 +109,12 @@ in
   generate-rejects-overlapping-plugins = testBuildFailure' {
     drv = graphql.generate {
       inherit schema;
-      generators = with graphql.plugins; [
-        (graphqlCodegen {
+      generators = [
+        (graphql.plugins.graphqlCodegen {
           out = "gen";
           generates."types.ts".plugins = [ "typescript" ];
         })
-        (graphqlCodegen {
+        (graphql.plugins.graphqlCodegen {
           out = "gen";
           generates."types.ts".plugins = [ "typescript" ];
           config.enumsAsTypes = true;

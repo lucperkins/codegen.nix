@@ -31,10 +31,10 @@ let
 
   generated = o.generate {
     spec = api;
-    generators = with o.plugins; [
-      (oapiCodegen { package = "api"; out = "server/api"; generate = { models = true; stdHttpServer = true; strictServer = true; }; })
-      (openapiTypescript { out = "web/src/api"; })
-      (openapiGenerator { generator = "kotlin"; out = "android/api"; additionalProperties.packageName = "com.example.api"; })
+    generators = [
+      (o.plugins.oapiCodegen { package = "api"; out = "server/api"; generate = { models = true; stdHttpServer = true; strictServer = true; }; })
+      (o.plugins.openapiTypescript { out = "web/src/api"; })
+      (o.plugins.openapiGenerator { generator = "kotlin"; out = "android/api"; additionalProperties.packageName = "com.example.api"; })
     ];
   };
 in {

@@ -33,10 +33,10 @@ let
 
   generated = fb.generate {
     module = schema;
-    plugins = with fb.plugins; [
-      (cpp { out = "gen/cpp"; args = [ "--gen-object-api" ]; })
-      (go { out = "gen/go"; })
-      (ts { out = "web/src/gen"; })
+    plugins = [
+      (fb.plugins.cpp { out = "gen/cpp"; args = [ "--gen-object-api" ]; })
+      (fb.plugins.go { out = "gen/go"; })
+      (fb.plugins.ts { out = "web/src/gen"; })
     ];
   };
 in {

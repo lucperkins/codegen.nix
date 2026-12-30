@@ -26,33 +26,33 @@ let
   service = "acme.todo#Todos";
   generated = smithy.generate {
     model = todo;
-    plugins = with smithy.plugins; [
-      (openapi {
+    plugins = [
+      (smithy.plugins.openapi {
         inherit service;
         out = "openapi";
       })
-      (typescriptClient {
+      (smithy.plugins.typescriptClient {
         inherit service;
         out = "ts-client";
         package = "@acme/todos";
       })
-      (typescriptServer {
+      (smithy.plugins.typescriptServer {
         inherit service;
         out = "ts-server";
         package = "@acme/todos-server";
         path = "src";
       })
-      (rustClient {
+      (smithy.plugins.rustClient {
         inherit service;
         out = "rust-client";
         module = "todo-client";
       })
-      (rustServer {
+      (smithy.plugins.rustServer {
         inherit service;
         out = "rust-server";
         module = "todo-server";
       })
-      (java {
+      (smithy.plugins.java {
         inherit service;
         out = "java";
         namespace = "com.acme.todo";
@@ -241,12 +241,12 @@ in
   generate-rejects-overlapping-plugins = testBuildFailure' {
     drv = smithy.generate {
       model = todo;
-      plugins = with smithy.plugins; [
-        (openapi {
+      plugins = [
+        (smithy.plugins.openapi {
           inherit service;
           out = "openapi";
         })
-        (openapi {
+        (smithy.plugins.openapi {
           inherit service;
           out = "openapi";
           version = "3.0.2";

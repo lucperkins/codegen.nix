@@ -89,9 +89,9 @@
 
             # `-ogo:go/gen -orust:rust/src/gen`. Each language's generated code
             # lives next to the code that uses it.
-            plugins = with capnp.plugins; [
-              (go { out = "go/gen"; })
-              (rust { out = "rust/src/gen"; })
+            plugins = [
+              (capnp.plugins.go { out = "go/gen"; })
+              (capnp.plugins.rust { out = "rust/src/gen"; })
             ];
 
             # `capnp compile` only generates the files you pass it, and so does

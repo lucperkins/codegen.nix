@@ -14,8 +14,8 @@ let
   };
   generated = openapi.generate {
     spec = todo;
-    generators = with openapi.plugins; [
-      (openapiGenerator {
+    generators = [
+      (openapi.plugins.openapiGenerator {
         generator = "go";
         out = "go-client";
         additionalProperties.packageName = "todo";
@@ -26,7 +26,7 @@ let
           "docs/**"
         ];
       })
-      (oapiCodegen {
+      (openapi.plugins.oapiCodegen {
         package = "todo";
         out = "go-server";
         generate = {
@@ -34,11 +34,11 @@ let
           stdHttpServer = true;
         };
       })
-      (pythonClient {
+      (openapi.plugins.pythonClient {
         out = "python";
         config.projectNameOverride = "todo-client";
       })
-      (openapiTypescript { out = "ts"; })
+      (openapi.plugins.openapiTypescript { out = "ts"; })
     ];
   };
 in
@@ -175,9 +175,9 @@ in
   generate-rejects-overlapping-generators = testBuildFailure' {
     drv = openapi.generate {
       spec = todo;
-      generators = with openapi.plugins; [
-        (openapiTypescript { out = "ts"; })
-        (openapiTypescript {
+      generators = [
+        (openapi.plugins.openapiTypescript { out = "ts"; })
+        (openapi.plugins.openapiTypescript {
           out = "ts";
           args = [ "--immutable" ];
         })

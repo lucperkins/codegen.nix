@@ -50,10 +50,10 @@ Either way, you pin them in Nix instead of `buf.lock`.
           enabled = true;
           override = [ { fileOption = "go_package_prefix"; value = "example.com/acme/gen/go"; } ];
         };
-        plugins = with n.plugins; [
-          (go { out = "gen/go"; })
-          (connectGo { out = "gen/go"; })
-          (python { out = "gen/python"; })
+        plugins = [
+          (n.plugins.go { out = "gen/go"; })
+          (n.plugins.connectGo { out = "gen/go"; })
+          (n.plugins.python { out = "gen/python"; })
         ];
       };
     in {

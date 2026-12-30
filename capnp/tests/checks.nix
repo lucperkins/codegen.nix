@@ -27,12 +27,12 @@ let
   };
   presets = capnp.generate {
     module = main;
-    plugins = with capnp.plugins; [
-      (cpp { out = "cpp"; })
-      (rust { out = "rust"; })
-      (java { out = "java"; })
-      (go { out = "go"; })
-      (ts { out = "ts"; })
+    plugins = [
+      (capnp.plugins.cpp { out = "cpp"; })
+      (capnp.plugins.rust { out = "rust"; })
+      (capnp.plugins.java { out = "java"; })
+      (capnp.plugins.go { out = "go"; })
+      (capnp.plugins.ts { out = "ts"; })
     ];
   };
 in
@@ -73,9 +73,9 @@ in
             capnp.schemas.java
           ];
         };
-        plugins = with capnp.plugins; [
-          (js { out = "js"; })
-          (dts { out = "js"; })
+        plugins = [
+          (capnp.plugins.js { out = "js"; })
+          (capnp.plugins.dts { out = "js"; })
         ];
       };
     in
@@ -161,9 +161,9 @@ in
   generate-rejects-overlapping-plugins = testBuildFailure' {
     drv = capnp.generate {
       module = mainWithSchemas;
-      plugins = with capnp.plugins; [
-        (ts { out = "gen"; })
-        (ts { out = "gen"; })
+      plugins = [
+        (capnp.plugins.ts { out = "gen"; })
+        (capnp.plugins.ts { out = "gen"; })
       ];
     };
     expectedBuilderLogEntries = [ "more than one plugin wrote gen/acme/todo.ts" ];

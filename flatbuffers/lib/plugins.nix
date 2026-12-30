@@ -2,9 +2,9 @@
 # a preset is just flatc's flag for that language plus its usual defaults. Each
 # takes `out` and `args` (extra flatc flags, appended), e.g.
 #
-#   plugins = with codegen.flatbuffers.plugins; [
-#     (go { out = "gen/go"; })
-#     (cpp { out = "gen/cpp"; args = [ "--gen-object-api" "--scoped-enums" ]; })
+#   plugins = [
+#     (codegen.flatbuffers.plugins.go { out = "gen/go"; })
+#     (codegen.flatbuffers.plugins.cpp { out = "gen/cpp"; args = [ "--gen-object-api" "--scoped-enums" ]; })
 #   ];
 #
 # A raw spec is `{ out; args; }`, run as `flatc <args> -o <out> <files>`.

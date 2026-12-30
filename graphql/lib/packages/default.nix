@@ -117,12 +117,12 @@ in
       hash = "sha256-UXAk4CtbuS6w0Tb+SQK1k6XKRbi6OKLGg+JGKQJJRxQ=";
     };
     build-system = [ pkgs.python3Packages.hatchling ];
-    dependencies = with pkgs.python3Packages; [
-      click
-      graphql-core
-      httpx
-      pydantic
-      toml
+    dependencies = [
+      pkgs.python3Packages.click
+      pkgs.python3Packages.graphql-core
+      pkgs.python3Packages.httpx
+      pkgs.python3Packages.pydantic
+      pkgs.python3Packages.toml
     ];
     # It formats its output by running ruff, which Nixpkgs packages as a
     # program rather than a Python library.

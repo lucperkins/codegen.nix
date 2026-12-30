@@ -116,30 +116,30 @@
                   }
                 ];
               };
-              plugins = with final.codegen.buf.plugins; [
+              plugins = [
                 # Go: messages and Connect handlers.
-                (go {
+                (final.codegen.buf.plugins.go {
                   out = "services/go/gen";
                   includeImports = true;
                 })
-                (connectGo {
+                (final.codegen.buf.plugins.connectGo {
                   out = "services/go/gen";
                   includeImports = true;
                 })
 
                 # Python: protobuf-py messages and connect-python stubs.
-                (protobufPy {
+                (final.codegen.buf.plugins.protobufPy {
                   out = "services/python/gen";
                   includeImports = true;
                 })
-                (connectPython {
+                (final.codegen.buf.plugins.connectPython {
                   out = "services/python/gen";
                   includeImports = true;
                 })
 
                 # Rust: buffa messages and connect-rust stubs. Each preset also
                 # assembles its output into a mod.rs tree.
-                (buffa {
+                (final.codegen.buf.plugins.buffa {
                   out = "services/rust/src/gen/buffa";
                   opt = [
                     "views=true"
@@ -147,14 +147,14 @@
                   ];
                   includeImports = true;
                 })
-                (connectRust {
+                (final.codegen.buf.plugins.connectRust {
                   out = "services/rust/src/gen/connect";
                   buffaModule = "crate::proto";
                 })
 
                 # TypeScript: protobuf-es messages and service descriptors, which
                 # connect-es uses directly.
-                (es {
+                (final.codegen.buf.plugins.es {
                   out = "web/src/gen";
                   includeImports = true;
                 })

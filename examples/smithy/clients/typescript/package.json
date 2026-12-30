@@ -1,0 +1,28 @@
+{
+  "name": "todos-typescript",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "bin": {
+    "todos-typescript": "dist/main.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc && esbuild src/main.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/main.js"
+  },
+  "dependencies": {
+    "@aws-sdk/core": "^3.981.1",
+    "@smithy/core": "^3.41.1",
+    "@smithy/fetch-http-handler": "^5.8.1",
+    "@smithy/node-http-handler": "^4.14.2",
+    "@smithy/types": "^4.20.0"
+  },
+  "devDependencies": {
+    "@tsconfig/node20": "20.1.8",
+    "@types/node": "^24.0.0",
+    "esbuild": "^0.28.0",
+    "typescript": "^5.9.3"
+  }
+}

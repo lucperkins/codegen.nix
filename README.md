@@ -12,6 +12,7 @@ Each tool has its own flake in a subdirectory of this repo:
 | <img src="https://github.com/flatbuffers.png?size=40" width="20" height="20" alt="" align="texttop"> [FlatBuffers](https://flatbuffers.dev) | [`codegen-flatbuffers`](./flatbuffers) |
 | <img src="https://github.com/graphql.png?size=40" width="20" height="20" alt="" align="texttop"> [GraphQL](https://graphql.org)             | [`codegen-graphql`](./graphql)         |
 | <img src="https://github.com/OAI.png?size=40" width="20" height="20" alt="" align="texttop"> [OpenAPI](https://www.openapis.org)            | [`codegen-openapi`](./openapi)         |
+| <img src="https://github.com/smithy-lang.png?size=40" width="20" height="20" alt="" align="texttop"> [Smithy](https://smithy.io)            | [`codegen-smithy`](./smithy)           |
 
 To use a tool, add its flake as an input, such as `https://flakehub.com/f/lucperkins/codegen-buf/0.1`.
 `lib.mkCodegen pkgs` returns the tool as an attribute (`(inputs.codegen.lib.mkCodegen pkgs).buf`), and `overlays.default` adds it to `pkgs.codegen`.
@@ -26,3 +27,4 @@ Each tool has its own example flake, each of which builds a TODO-style project:
 - [`examples/flatbuffers`](./examples/flatbuffers): Go, Rust, and TypeScript programs that read each other's FlatBuffers, plus JSON conversion.
 - [`examples/graphql`](./examples/graphql): a TypeScript GraphQL server, with Go, Python, and Rust clients.
 - [`examples/openapi`](./examples/openapi): a Go server from an OpenAPI spec, with TypeScript, Python, and Rust clients.
+- [`examples/smithy`](./examples/smithy): a Rust server from a Smithy model, with Rust and TypeScript clients.
